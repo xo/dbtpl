@@ -15,6 +15,14 @@ import (
 	_ "github.com/xo/dbtpl/internal/drivers" // the drivers and the dbmeta models
 )
 
+// name and version are the name and the version of the command. build.sh
+// sets them. When version is empty, ox takes the version from the build
+// info.
+var (
+	name    = "dbtpl"
+	version = ""
+)
+
 func main() {
-	cmd.Run(context.Background(), "dbtpl")
+	cmd.Run(context.Background(), name, version)
 }

@@ -94,12 +94,9 @@ writes code for it, and the generated code was not run against it.
 
 ## Installing
 
-`dbtpl` can be installed [via Release][], [via Homebrew][], [via Scoop][] or
-[via Go][]:
+`dbtpl` can be installed [via Release][] or [via Go][]:
 
 [via Release]: #installing-via-release
-[via Homebrew]: #installing-via-homebrew-macos-and-linux
-[via Scoop]: #installing-via-scoop-windows
 [via Go]: #installing-via-go
 
 ### Installing via Release
@@ -108,31 +105,6 @@ writes code for it, and the generated code was not run against it.
 2. Extract the `dbtpl` or `dbtpl.exe` file from the `.tar.bz2` or `.zip` file
 3. Move the extracted executable to somewhere on your `$PATH` (Linux/macOS) or
    `%PATH%` (Windows)
-
-### Installing via Homebrew (macOS and Linux)
-
-Install `dbtpl` from the [`xo/xo` tap][xo-tap] in the usual way with the [`brew`
-command][homebrew]:
-
-```sh
-# install
-$ brew install xo/xo/dbtpl
-```
-
-### Installing via Scoop (Windows)
-
-Install `dbtpl` using [Scoop](https://scoop.sh):
-
-```powershell
-# Optional: Needed to run a remote script the first time
-> Set-ExecutionPolicy RemoteSigned -Scope CurrentUser
-
-# install scoop if not already installed
-> irm get.scoop.sh | iex
-
-# install dbtpl with scoop
-> scoop install dbtpl
-```
 
 ### Installing via Go
 
@@ -184,154 +156,164 @@ $ go build ./mssqlmodels/
 
 The following are `dbtpl`'s command-line commands, arguments, and options:
 
-```sh
-$ dbtpl --help-long
-usage: dbtpl [<flags>] <command> [<args> ...]
+```text
+$ dbtpl --help
+dbtpl the templated code generator for databases.
+
+Usage:
+  dbtpl [flags] [command] [args]
+
+Available Commands:
+  completion  generate completion script for a specified shell
+  dump        dump template to path
+  help        show help for any command
+  query       generate code for a database query from a template
+  schema      generate code for a database schema from a template
+  version     show dbtpl version information
 
 Flags:
-      --help     Show context-sensitive help (also try --help-long and
-                 --help-man).
-  -v, --verbose  enable verbose output
-      --version  display version and exit
+  -v, --verbose   enable verbose output
+  -h, --help      show help, then exit
 
-Commands:
-  help [<command>...]
-    Show help.
+Use "dbtpl [command] --help" for more information about a command.
 
+$ dbtpl query --help
+Generate code for a database query from a template.
 
-  query [<flags>] <DSN>
-    Generate code for a database custom query from a template.
+Usage:
+  dbtpl query [flags] <database url>
 
-    -s, --schema=<name>            database schema name
-    -t, --template=go              template type (createdb, dot, go, json,
-                                   mermaid, yaml; default: go)
-    -f, --suffix=<ext>             file extension suffix for generated files
-                                   (otherwise set by template type)
-    -o, --out=models               out path (default: models)
-    -a, --append                   enable append mode
-    -S, --single=<file>            enable single file output
-    -D, --debug                    debug generated code (writes generated code
-                                   to disk without post processing)
-    -Q, --query=""                 custom database query (uses stdin if not
-                                   provided)
-    -T, --type=<name>              type name
-        --type-comment=""          type comment
-    -F, --func=<name>              func name
-        --func-comment=""          func comment
-    -M, --trim                     enable trimming whitespace
-    -B, --strip                    enable stripping type casts
-    -1, --one                      enable returning single (only one) result
-    -l, --flat                     enable returning unstructured values
-    -X, --exec                     enable exec (no introspection performed)
-    -I, --interpolate              enable interpolation of embedded params
-    -L, --delimiter=%%             delimiter used for embedded params (default:
-                                   %%)
-    -Z, --fields=<field>           override field names for results
-    -U, --allow-nulls              allow result fields with NULL values
-    -d, --src=<path>               template source directory
-    -2, --go-not-first             disable package comment (ie, not first
-                                   generated file)
-        --go-int32=int             int32 type (default: int)
-        --go-uint32=uint           uint32 type (default: uint)
-        --go-pkg=<name>            package name
-        --go-tag="" ...            build tags
-        --go-import="" ...         package imports
-        --go-uuid=uuid             uuid type package (default: uuid)
-        --go-custom=<name>         package name for custom types
-        --go-conflict=Val          name conflict suffix (default: Val)
-        --go-initialism=<val> ...  add initialism (i.e ID, API, URI)
-        --go-esc=none ...          escape fields (none, schema, table, column,
-                                   all; default: none)
-    -g, --go-field-tag=<tag>       field tag
-        --go-context=only          context mode (disable, both, only; default:
-                                   only)
-        --go-inject=""             insert code into generated file headers
-        --go-inject-file=<file>    insert code into generated file headers from
-                                   a file
-        --go-legacy                enables legacy v1 template funcs
-        --go-enum-table-prefix     enables table name prefix to enums
-        --json-indent="  "         indent spacing
-        --json-ugly                disable indentation
+Flags:
+  -s, --schema string               database schema name
+  -o, --out string                  out path (default: models)
+  -a, --append                      enable append mode (dependent on template support)
+  -S, --single string               output all contents to the specified file
+  -D, --debug                       debug generated code (writes generated code to disk without
+                                    post processing)
+  -Q, --query string                custom database query (uses stdin if not provided)
+  -T, --type string                 type name
+      --type-comment string         type comment
+  -F, --func string                 func name
+      --func-comment string         func comment
+  -M, --trim                        enable trimming whitespace
+  -B, --strip                       enable stripping type casts
+  -1, --one                         enable returning single (only one) result
+  -l, --flat                        enable returning unstructured (flat) values
+  -X, --exec                        enable exec (disables query introspection)
+  -I, --interpolate                 enable interpolation of embedded params
+  -L, --delimiter string            delimiter used for embedded params (default: %%)
+  -Z, --fields string               override field names for results
+  -U, --allow-nulls                 allow result fields with NULL values
+  -t, --template string             template type (default: go)
+  -d, --src string                  template source directory
+      --createdb-fmt string         fmt command
+      --createdb-fmt-opts string    fmt options
+      --createdb-constraint         enable constraint name in output
+      --createdb-escape string      escape mode <none|types|all> (default: none)
+      --createdb-engine string      mysql table engine (default: InnoDB)
+      --[no-]createdb-trim-comment  trim leading comment from views and procs
+      --dot-defaults string         default statements (default: node [shape=none, margin=0])
+      --dot-bold                    bold header row
+      --dot-color string            header color (default: lightblue)
+      --dot-row string              row value template (default: {{ .Name }}: {{ .Type.Type }})
+      --[no-]dot-direction          enable edge directions
+      --dot-edge-label string       edge label: the foreign key name, its columns, or none
+                                    <name|columns|none> (default: name)
+  -2, --go-not-first                disable package file (ie. not first generated file)
+      --go-int32 string             int32 type (default: int)
+      --go-uint32 string            uint32 type (default: uint)
+      --go-pkg string               package name
+      --go-tag string               build tags
+      --go-import string            package imports
+      --go-uuid string              uuid type package (default: uuid)
+      --go-custom string            package name for custom types
+      --go-conflict string          name conflict suffix (default: Val)
+      --go-initialism string        add initialism (e.g. ID, API, URI, ...)
+      --go-esc string               escape fields <none|schema|table|column|all> (default:
+                                    none)
+  -g, --go-field-tag string         field tag (default: json:"{{ .SQLName }}")
+      --go-context string           context mode <only|disable|both> (default: only)
+      --go-inject string            insert code into generated file headers
+      --go-inject-file string       insert code into generated file headers from a file
+      --go-legacy                   enables legacy v1 template funcs
+      --go-oracle-type string       oracle driver type <oracle|ora|godror> (default: oracle)
+      --json-indent string          indent spacing (default: )
+      --json-ugly                   disable indentation
+      --[no-]mermaid-pack           put the tables with no relationship in a grid (zuzu.pack)
+      --mermaid-layout string       layout of the diagram, such as elk or dagre
+      --mermaid-direction string    direction of the diagram <LR|TB|BT|RL> (default: LR)
+      --mermaid-edge-label string   relationship label: the foreign key columns, its name, or
+                                    none <columns|name|none> (default: columns)
+  -h, --help                        show help, then exit
 
-  schema [<flags>] <DSN>
-    Generate code for a database schema from a template.
+$ dbtpl schema --help
+Generate code for a database schema from a template.
 
-    -s, --schema=<name>            database schema name
-    -t, --template=go              template type (createdb, dot, go, json,
-                                   mermaid, yaml; default: go)
-    -f, --suffix=<ext>             file extension suffix for generated files
-                                   (otherwise set by template type)
-    -o, --out=models               out path (default: models)
-    -a, --append                   enable append mode
-    -S, --single=<file>            enable single file output
-    -D, --debug                    debug generated code (writes generated code
-                                   to disk without post processing)
-    -k, --fk-mode=smart            foreign key resolution mode (smart, parent,
-                                   field, key; default: smart)
-    -i, --include=<glob> ...       include types (<type>)
-    -e, --exclude=<glob> ...       exclude types/fields (<type>[.<field>])
-    -j, --use-index-names          use index names as defined in schema for
-                                   generated code
-    -d, --src=<path>               template source directory
-        --createdb-fmt=<path>      fmt command (default:
-                                   /home/ken/.npm-global/bin/sql-formatter)
-        --createdb-fmt-opts=<opts> ...
-                                   fmt options (default: -u, -l={{ . }}, -i=2,
-                                   --lines-between-queries=2)
-        --createdb-constraint      enable constraint name in output (postgres,
-                                   mysql, sqlite3)
-        --createdb-escape=none     escape mode (none, types, all; default: none)
-        --createdb-engine=""       mysql table engine (default: InnoDB)
-        --createdb-trim-comment    trim leading comment from views and procs
-                                   (--no-createdb-trim-comment)
-        --dot-defaults=""          default statements (default: node
-                                   [shape=none, margin=0])
-        --dot-bold                 bold header row
-        --dot-color=""             header color (default: lightblue)
-        --dot-row=""               row value template (default: {{ .Name }}: {{
-                                   .Type.Type }})
-        --dot-direction            enable edge directions
-        --dot-edge-label=name      edge label (name, columns, none; default:
-                                   name)
-    -2, --go-not-first             disable package comment (ie, not first
-                                   generated file)
-        --go-int32=int             int32 type (default: int)
-        --go-uint32=uint           uint32 type (default: uint)
-        --go-pkg=<name>            package name
-        --go-tag="" ...            build tags
-        --go-import="" ...         package imports
-        --go-uuid=uuid             uuid type package (default: uuid)
-        --go-custom=<name>         package name for custom types
-        --go-conflict=Val          name conflict suffix (default: Val)
-        --go-initialism=<val> ...  add initialism (i.e ID, API, URI)
-        --go-esc=none ...          escape fields (none, schema, table, column,
-                                   all; default: none)
-    -g, --go-field-tag=<tag>       field tag
-        --go-context=only          context mode (disable, both, only; default:
-                                   only)
-        --go-inject=""             insert code into generated file headers
-        --go-inject-file=<file>    insert code into generated file headers from
-                                   a file
-        --go-legacy                enables legacy v1 template funcs
-        --go-enum-table-prefix     enables table name prefix to enums
-        --json-indent="  "         indent spacing
-        --json-ugly                disable indentation
-        --mermaid-pack             put the tables with no relationship in a
-                                   grid (zuzu.pack; default: true)
-        --mermaid-layout=""        layout of the diagram, such as elk or dagre
-        --mermaid-direction=LR     direction of the diagram (LR, TB, BT, RL;
-                                   default: LR)
-        --mermaid-edge-label=columns
-                                   relationship label (columns, name, none;
-                                   default: columns)
+Usage:
+  dbtpl schema [flags] <database url>
 
-  dump [<flags>] <out>
-    Dump internal templates to path.
+Flags:
+  -s, --schema string               database schema name
+  -o, --out string                  out path (default: models)
+  -a, --append                      enable append mode (dependent on template support)
+  -S, --single string               output all contents to the specified file
+  -D, --debug                       debug generated code (writes generated code to disk without
+                                    post processing)
+  -k, --fk-mode string              foreign key resolution mode (default: smart)
+  -i, --include glob                include types
+  -e, --exclude glob                exclude types
+  -j, --use-index-names             use index names as defined in schema for generated code
+  -t, --template string             template type (default: go)
+  -d, --src string                  template source directory
+      --createdb-fmt string         fmt command
+      --createdb-fmt-opts string    fmt options
+      --createdb-constraint         enable constraint name in output
+      --createdb-escape string      escape mode <none|types|all> (default: none)
+      --createdb-engine string      mysql table engine (default: InnoDB)
+      --[no-]createdb-trim-comment  trim leading comment from views and procs
+      --dot-defaults string         default statements (default: node [shape=none, margin=0])
+      --dot-bold                    bold header row
+      --dot-color string            header color (default: lightblue)
+      --dot-row string              row value template (default: {{ .Name }}: {{ .Type.Type }})
+      --[no-]dot-direction          enable edge directions
+      --dot-edge-label string       edge label: the foreign key name, its columns, or none
+                                    <name|columns|none> (default: name)
+  -2, --go-not-first                disable package file (ie. not first generated file)
+      --go-int32 string             int32 type (default: int)
+      --go-uint32 string            uint32 type (default: uint)
+      --go-pkg string               package name
+      --go-tag string               build tags
+      --go-import string            package imports
+      --go-uuid string              uuid type package (default: uuid)
+      --go-custom string            package name for custom types
+      --go-conflict string          name conflict suffix (default: Val)
+      --go-initialism string        add initialism (e.g. ID, API, URI, ...)
+      --go-esc string               escape fields <none|schema|table|column|all> (default:
+                                    none)
+  -g, --go-field-tag string         field tag (default: json:"{{ .SQLName }}")
+      --go-context string           context mode <only|disable|both> (default: only)
+      --go-inject string            insert code into generated file headers
+      --go-inject-file string       insert code into generated file headers from a file
+      --go-legacy                   enables legacy v1 template funcs
+      --go-oracle-type string       oracle driver type <oracle|ora|godror> (default: oracle)
+      --json-indent string          indent spacing (default: )
+      --json-ugly                   disable indentation
+      --[no-]mermaid-pack           put the tables with no relationship in a grid (zuzu.pack)
+      --mermaid-layout string       layout of the diagram, such as elk or dagre
+      --mermaid-direction string    direction of the diagram <LR|TB|BT|RL> (default: LR)
+      --mermaid-edge-label string   relationship label: the foreign key columns, its name, or
+                                    none <columns|name|none> (default: columns)
+  -h, --help                        show help, then exit
 
-    -t, --template=go   template type (createdb, dot, go, json, mermaid, yaml;
-                        default: go)
-    -f, --suffix=<ext>  file extension suffix for generated files (otherwise set
-                        by template type)
+$ dbtpl dump --help
+Dump template to path.
+
+Usage:
+  dbtpl dump [flags] <out dir>
+
+Flags:
+  -t, --template string  template type (default: go)
+  -h, --help             show help, then exit
 ```
 
 ## About Base Templates
@@ -788,7 +770,5 @@ report a problem in [GitHub Discussions][discussions], or on [Discord][discord].
 
 [discussions]: https://github.com/xo/dbtpl/discussions "Discussions"
 [dburl]: https://github.com/xo/dburl "dburl"
-[homebrew]: https://brew.sh/
-[xo-tap]: https://github.com/xo/homebrew-xo
 [dbmeta]: https://github.com/xo/dbmeta
 [usql]: https://github.com/xo/usql

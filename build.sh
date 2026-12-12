@@ -19,7 +19,10 @@ PLATFORM=$(go env GOOS)
 ARCH=$(go env GOARCH)
 GOARCH=$ARCH
 
+# arrow_json_stdlib makes arrow-go, which the DuckDB driver uses, read JSON
+# with encoding/json, so that github.com/goccy/go-json is not linked.
 TAGS=(
+  arrow_json_stdlib
 )
 
 latest_tag() {

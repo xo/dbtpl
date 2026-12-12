@@ -12,7 +12,6 @@ $YAEGI extract github.com/kenshaw/glob
 $YAEGI extract github.com/goccy/go-yaml
 $YAEGI extract github.com/xo/ox/strcase
 $YAEGI extract github.com/Masterminds/sprig/v3
-$YAEGI extract github.com/yookoala/realpath
 $YAEGI extract golang.org/x/tools/imports
 $YAEGI extract mvdan.cc/gofumpt/format
 perl -pi -e 's/.*\n// if /Custom/' github_com-goccy-go-yaml.go

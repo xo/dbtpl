@@ -4,10 +4,9 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"math/rand"
+	"math/rand/v2"
 	"regexp"
 	"strings"
-	"time"
 
 	"github.com/xo/dbtpl/dialect"
 	"github.com/xo/dbtpl/loader"
@@ -296,13 +295,11 @@ func introspectView(ctx context.Context, query []string) (_ []*loader.Column, er
 		prefix = "XO$"
 	}
 	// create random id
-	id := func(r *rand.Rand) string {
-		buf := make([]byte, 8)
-		for i := range buf {
-			buf[i] = letters[r.Intn(len(letters))]
-		}
-		return prefix + string(buf)
-	}(rand.New(rand.NewSource(time.Now().UTC().UnixNano())))
+	buf := make([]byte, 8)
+	for i := range buf {
+		buf[i] = letters[rand.IntN(len(letters))]
+	}
+	id := prefix + string(buf)
 	if loader.FoldsUpper(ctx) {
 		// the database keeps a name that is not quoted in upper case, as
 		// Oracle does, and the columns are read by that name

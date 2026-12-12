@@ -20,7 +20,6 @@ import (
 	"github.com/xo/ox"
 	"github.com/xo/ox/otx"
 	"github.com/xo/ox/strcase"
-	"github.com/yookoala/realpath"
 
 	"github.com/xo/dbtpl/loader"
 	"github.com/xo/dbtpl/templates"
@@ -39,7 +38,7 @@ func init() {
 }
 
 // Run runs the code generation.
-func Run(ctx context.Context, name string) {
+func Run(ctx context.Context, name, version string) {
 	// peek template set
 	ts, err := newTemplateSet(
 		ctx,
@@ -55,7 +54,7 @@ func Run(ctx context.Context, name string) {
 		TemplateTypes: ts.Targets(),
 	}
 	// build command
-	opts, err := rootCommand(name, ts, args)
+	opts, err := rootCommand(name, version, ts, args)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "error:", err)
 		os.Exit(1)
@@ -91,12 +90,8 @@ type LoaderParams struct {
 type TemplateParams struct {
 	// Type is the name of the template.
 	Type string
-	// TypeChanged is the changed flag for type.
-	TypeChanged bool
 	// Src is the src directory of the template.
 	Src string
-	// SrcChanged is the changed flag for src.
-	SrcChanged bool
 }
 
 // QueryParams are query parameters.
@@ -201,16 +196,24 @@ func newTemplateSet(ctx context.Context, dir, template string) (*templates.Templ
 }
 
 // rootCommand creates the root command.
-func rootCommand(name string, ts *templates.Templates, args *Args) ([]ox.Option, error) {
+func rootCommand(name, version string, ts *templates.Templates, args *Args) ([]ox.Option, error) {
 	// root
 	opts := []ox.Option{
 		ox.Usage(name, "the templated code generator for databases."),
+		ox.VersionString(version),
 		ox.Defaults(),
 		ox.Flags().
 			Bool(
 				"verbose", "enable verbose output",
 				ox.Bind(&args.Verbose),
 				ox.Short("v"),
+			).
+			// --version works beside the version command, as build.sh
+			// reads it
+			Hook(
+				"version", "show version, then exit",
+				ox.DefaultVersion,
+				ox.Special("hook:version"),
 			),
 	}
 	// add sub commands
@@ -313,6 +316,7 @@ func queryCommand(ts *templates.Templates, args *Args) ([]ox.Option, error) {
 		ox.Spec("[flags] <database url>"),
 		ox.ValidArgs(1, 1),
 		fs,
+		ox.OnlyOneOf("src", "template"),
 		ox.Exec(exec("query", ts, args)),
 	}, nil
 }
@@ -358,6 +362,7 @@ func schemaCommand(ts *templates.Templates, args *Args) ([]ox.Option, error) {
 		ox.Spec("[flags] <database url>"),
 		ox.ValidArgs(1, 1),
 		fs,
+		ox.OnlyOneOf("src", "template"),
 		ox.Exec(exec("schema", ts, args)),
 	}, nil
 }
@@ -414,7 +419,10 @@ func exec(mode string, ts *templates.Templates, args *Args) func(context.Context
 		// set template
 		ts.Use(args.TemplateParams.Type)
 		// build context
-		ctx = buildContext(ctx, mode, ts, args)
+		ctx, err := buildContext(ctx, ts, args)
+		if err != nil {
+			return err
+		}
 		// enable verbose output for sql queries
 		if args.Verbose {
 			ctx = loader.WithLogger(ctx, func(str string, v ...any) {
@@ -426,7 +434,6 @@ func exec(mode string, ts *templates.Templates, args *Args) func(context.Context
 			})
 		}
 		// open database
-		var err error
 		if ctx, err = open(ctx, cmdargs[0], args.LoaderParams.Schema); err != nil {
 			return err
 		}
@@ -513,7 +520,7 @@ func addFlags(fs *ox.FlagSet, ts *templates.Templates, args *Args, extraFlags bo
 	fs = fs.
 		Var(
 			"template", "template type",
-			ox.BindSet(&args.TemplateParams.Type, &args.TemplateParams.TypeChanged),
+			ox.Bind(&args.TemplateParams.Type),
 			ox.Short("t"),
 			ox.Default(ts.Target()),
 			ox.Valid(args.TemplateTypes...),
@@ -523,7 +530,7 @@ func addFlags(fs *ox.FlagSet, ts *templates.Templates, args *Args, extraFlags bo
 		fs = fs.
 			String(
 				"src", "template source directory",
-				ox.BindSet(&args.TemplateParams.Src, &args.TemplateParams.SrcChanged),
+				ox.Bind(&args.TemplateParams.Src),
 				ox.Short("d"),
 			)
 		for _, name := range ts.Targets() {
@@ -561,38 +568,35 @@ func addFlag(fs *ox.FlagSet, g xo.FlagSet) (*ox.FlagSet, error) {
 	}
 	switch typ {
 	case ox.BoolT:
-		def, noArgDef := false, true
-		if g.Flag.Default != nil {
-			def, _ = g.Flag.Default.(bool)
-			noArgDef = !def
+		// a bool flag that is true by default is turned off with its
+		// negated form, such as --no-mermaid-pack
+		def, _ := g.Flag.Default.(bool)
+		opts = append(opts, ox.Default(def), ox.NoArg(true, true))
+		if def {
+			opts = append(opts, ox.Negatable(true))
 		}
-		opts = append(opts, ox.Default(def), ox.NoArg(true, noArgDef))
 	case ox.IntT:
-		def := 0
-		if g.Flag.Default != nil {
-			def, _ = g.Flag.Default.(int)
-		}
+		def, _ := g.Flag.Default.(int)
 		opts = append(opts, ox.Default(def))
 	case ox.SliceT:
-		def := ""
-		if g.Flag.Default != nil {
-			switch x := g.Flag.Default.(type) {
-			case string:
-				def = x
-			case []string:
-				def = strings.Join(x, ",")
-			}
+		var def string
+		switch x := g.Flag.Default.(type) {
+		case string:
+			def = x
+		case []string:
+			def = strings.Join(x, ",")
 		}
-		opts = append(opts, ox.Default(def))
+		if def != "" {
+			opts = append(opts, ox.Default(def))
+		}
 	default:
-		def := ""
-		if g.Flag.Default != nil {
-			def, _ = g.Flag.Default.(string)
-		}
+		def, _ := g.Flag.Default.(string)
 		if g.Flag.Enums != nil && def == "" {
 			def = g.Flag.Enums[0]
 		}
-		opts = append(opts, ox.Default(def))
+		if def != "" {
+			opts = append(opts, ox.Default(def))
+		}
 	}
 	if len(g.Flag.Aliases) != 0 {
 		opts = append(opts, ox.Aliases(g.Flag.Aliases...))
@@ -614,10 +618,6 @@ func checkArgs(mode string, ts *templates.Templates, args *Args) error {
 	if err := ts.For(mode); err != nil {
 		return err
 	}
-	// check --src and --template are exclusive
-	if args.TemplateParams.SrcChanged && args.TemplateParams.TypeChanged {
-		return errors.New("--src and --template cannot be used together")
-	}
 	// a query that returns rows needs a name for its type, and the file
 	// written for it takes the same name
 	if mode == "query" && !args.QueryParams.Exec && args.QueryParams.Type == "" {
@@ -634,7 +634,7 @@ func checkArgs(mode string, ts *templates.Templates, args *Args) error {
 	// check out path
 	if args.OutParams.Out != "" {
 		var err error
-		if args.OutParams.Out, err = realpath.Realpath(args.OutParams.Out); err != nil {
+		if args.OutParams.Out, err = ox.Realpath(args.OutParams.Out); err != nil {
 			return err
 		}
 		if err := checkDir(args.OutParams.Out); err != nil {
@@ -644,8 +644,10 @@ func checkArgs(mode string, ts *templates.Templates, args *Args) error {
 	return nil
 }
 
-// buildContext builds a context for the mode and template.
-func buildContext(ctx context.Context, mode string, ts *templates.Templates, args *Args) context.Context {
+// buildContext builds a context for the mode and template. A flag of the
+// template that has no value and no default gives the zero value of its
+// type.
+func buildContext(ctx context.Context, ts *templates.Templates, args *Args) (context.Context, error) {
 	// out params
 	ctx = context.WithValue(ctx, xo.OutKey, args.OutParams.Out)
 	ctx = context.WithValue(ctx, xo.AppendKey, args.OutParams.Append)
@@ -653,29 +655,25 @@ func buildContext(ctx context.Context, mode string, ts *templates.Templates, arg
 	// add flags
 	flags := ts.Flags(args.TemplateParams.Type)
 	for _, g := range flags {
-		v, ok := otx.Value(ctx, g.Key())
-		if !ok {
-			panic(fmt.Sprintf("param %q was not defined in context vars", g.Key()))
-		}
 		var z any
-		if g.Flag.Type != "[]string" {
-			z = v.Val()
-		} else {
-			a, ok := v.Val().([]ox.Value)
-			if !ok {
-				panic(fmt.Sprintf("param %q was not []ox.Value in context vars", g.Key()))
-			}
-			s := make([]string, len(a))
-			for i, v := range a {
-				if s[i], ok = v.Val().(string); !ok {
-					panic(fmt.Sprintf("param %q element %d was not string in context vars", g.Key(), i))
-				}
+		v, ok := otx.Value(ctx, g.Key())
+		switch {
+		case g.Flag.Type == "[]string" && ok:
+			s, err := ox.AsSlice[string](v)
+			if err != nil {
+				return nil, fmt.Errorf("--%s: %w", g.Key(), err)
 			}
 			z = s
+		case g.Flag.Type == "[]string":
+			z = []string(nil)
+		case ok:
+			z = v.Val()
+		case g.Flag.Type == "string":
+			z = ""
 		}
 		ctx = context.WithValue(ctx, g.Flag.ContextKey, z)
 	}
-	return ctx
+	return ctx, nil
 }
 
 // open opens a connection to the database, returning a context for use in
@@ -712,21 +710,21 @@ func load(ctx context.Context, mode string, _ *templates.Templates, args *Args) 
 	return set, nil
 }
 
-// parseArg peeks at a flag in args.
-func parseArg(full, short string, args []string) (s string) {
-	defer func() {
-		s = strings.TrimSpace(s)
-	}()
-	for i := range args {
-		switch s := strings.TrimSpace(args[i]); {
-		case s == short, s == full:
+// parseArg peeks at a flag in args, before the command line is parsed. It
+// reads "--full value", "--full=value", "-s value", "-s=value" and
+// "-svalue".
+func parseArg(full, short string, args []string) string {
+	for i, arg := range args {
+		arg = strings.TrimSpace(arg)
+		switch {
+		case arg == short, arg == full:
 			if i < len(args)-1 {
-				return args[i+1]
+				return strings.TrimSpace(args[i+1])
 			}
-		case strings.HasPrefix(s, short):
-			return strings.TrimPrefix(s, short)
-		case strings.HasPrefix(s, full):
-			return strings.TrimPrefix(s, full)
+		case strings.HasPrefix(arg, full+"="):
+			return strings.TrimSpace(strings.TrimPrefix(arg, full+"="))
+		case strings.HasPrefix(arg, short):
+			return strings.TrimSpace(strings.TrimPrefix(strings.TrimPrefix(arg, short), "="))
 		}
 	}
 	return ""
