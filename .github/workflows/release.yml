@@ -1,79 +1,102 @@
 name: Release
-on: push
+# A release builds the binaries on six runners, so it runs only for a pushed
+# version tag, and not for each push. The Test workflow tests each push.
+on:
+  push:
+    tags:
+      - 'v*'
 env:
-  APP: xo
+  APP: dbtpl
   VER: ${{ github.ref_name }}
   GO_VERSION: stable
 
 jobs:
   build_for_linux:
-    name: Build for Linux
-    runs-on: ubuntu-latest
+    name: Build for Linux (${{ matrix.arch }})
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        arch: [amd64, arm, arm64]
+        # amd64 and arm64 build natively, each on a runner of its arch. 32 bit
+        # arm has no runner, so it cross builds on amd64, with the compilers
+        # that build.sh names
+        include:
+          - arch: amd64
+            os: ubuntu-latest
+            packages: ''
+          - arch: arm64
+            os: ubuntu-26.04-arm
+            packages: ''
+          - arch: arm
+            os: ubuntu-latest
+            # build.sh runs the binary under qemu to check its version
+            packages: >-
+              qemu-user
+              gcc-arm-linux-gnueabihf
+              g++-arm-linux-gnueabihf
+              libstdc++6-armhf-cross
+              libc6-dev-armhf-cross
     steps:
-    - name: Install build dependencies
-      run: |
-        sudo apt-get -qq update
-        sudo apt-get install -y \
-          build-essential \
-          qemu-user \
-          gcc-arm-linux-gnueabihf \
-          g++-arm-linux-gnueabihf \
-          gcc-aarch64-linux-gnu \
-          g++-aarch64-linux-gnu \
-          libstdc++6-armhf-cross \
-          libstdc++6-arm64-cross \
-          libc6-dev-armhf-cross \
-          libc6-dev-arm64-cross \
-          file
-    - name: Checkout
-      uses: actions/checkout@v3
-    - name: Setup Go
-      uses: actions/setup-go@v5
-      with:
-        go-version: ${{ env.GO_VERSION }}
-    - name: Build ${{ matrix.arch }}
-      run: |
-        ./build.sh -v $VER -a ${{ matrix.arch }}
-    - name: Build ${{ matrix.arch }} (static)
-      if: matrix.arch != 'arm'
-      run: |
-        ./build.sh -v $VER -a ${{ matrix.arch }} -s
-    - name: Archive artifacts
-      uses: actions/upload-artifact@v3
-      with:
-        name: dist-linux-${{ matrix.arch }}
-        path: build/linux/**/*
-        if-no-files-found: error
+      - name: Install build dependencies
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get install -y \
+            build-essential \
+            file \
+            ${{ matrix.packages }}
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup Go
+        uses: actions/setup-go@v7
+        with:
+          go-version: ${{ env.GO_VERSION }}
+      - name: Build ${{ matrix.arch }}
+        run: |
+          ./build.sh -v $VER -a ${{ matrix.arch }}
+      - name: Build ${{ matrix.arch }} (static)
+        if: matrix.arch != 'arm'
+        run: |
+          ./build.sh -v $VER -a ${{ matrix.arch }} -s
+      - name: Archive artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: dist-linux-${{ matrix.arch }}
+          path: build/linux/**/*
+          if-no-files-found: error
 
   build_for_macos:
-    name: Build for macOS
-    runs-on: macos-latest
+    name: Build for macOS (${{ matrix.arch }})
+    runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
-        arch: [amd64, arm64]
+        # each arch builds natively, with the C compiler of its runner
+        include:
+          - arch: amd64
+            os: macos-15-intel
+          - arch: arm64
+            os: macos-latest
     steps:
-    - name: Install build dependencies
-      run: |
-        brew install coreutils gnu-tar
-    - name: Checkout
-      uses: actions/checkout@v3
-    - name: Setup Go
-      uses: actions/setup-go@v5
-      with:
-        go-version: ${{ env.GO_VERSION }}
-    - name: Build ${{ matrix.arch }}
-      run: |
-        ./build.sh -v $VER -a ${{ matrix.arch }}
-    - name: Archive artifacts
-      uses: actions/upload-artifact@v3
-      with:
-        name: dist-darwin-${{ matrix.arch }}
-        path: build/darwin/**/*
-        if-no-files-found: error
+      # build.sh packs with gtar and reports with sha256sum, neither of which
+      # macOS ships
+      - name: Install build dependencies
+        run: |
+          brew install --quiet coreutils gnu-tar
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup Go
+        uses: actions/setup-go@v7
+        with:
+          go-version: ${{ env.GO_VERSION }}
+      - name: Build ${{ matrix.arch }}
+        run: |
+          ./build.sh -v $VER -a ${{ matrix.arch }}
+      - name: Archive artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: dist-darwin-${{ matrix.arch }}
+          path: build/darwin/**/*
+          if-no-files-found: error
 
   build_for_macos_universal:
     name: Build for macOS (universal)
@@ -81,67 +104,77 @@ jobs:
       - build_for_macos
     runs-on: macos-latest
     steps:
-    - name: Install build dependencies
-      run: |
-        brew install coreutils gnu-tar
-    - name: Download artifacts
-      uses: actions/download-artifact@v3
-    - name: Build universal
-      run: |
-        export WORKDIR=$PWD/build/darwin/universal/$VER
-        mkdir -p $WORKDIR
+      - name: Install build dependencies
+        run: |
+          brew install --quiet coreutils gnu-tar
+      - name: Download artifacts
+        uses: actions/download-artifact@v8
+      - name: Build universal
+        run: |
+          WORKDIR=$PWD/build/darwin/universal/${VER#v}
+          mkdir -p $WORKDIR
 
-        gtar -jxvf dist-darwin-amd64/*/*/*.tar.bz2 -C $WORKDIR $APP
-        gtar -jxvf dist-darwin-amd64/*/*/*.tar.bz2 -C $WORKDIR LICENSE
-        mv $WORKDIR/$APP $WORKDIR/$APP-amd64
+          gtar -jxvf dist-darwin-amd64/*/*/*.tar.bz2 -C $WORKDIR $APP LICENSE
+          mv $WORKDIR/$APP $WORKDIR/$APP-amd64
 
-        gtar -jxvf dist-darwin-arm64/*/*/*.tar.bz2 -C $WORKDIR $APP
-        mv $WORKDIR/$APP $WORKDIR/$APP-arm64
+          gtar -jxvf dist-darwin-arm64/*/*/*.tar.bz2 -C $WORKDIR $APP
+          mv $WORKDIR/$APP $WORKDIR/$APP-arm64
 
-        file $WORKDIR/$APP-{amd64,arm64}
+          file $WORKDIR/$APP-{amd64,arm64}
 
-        lipo -create -output $WORKDIR/$APP $WORKDIR/$APP-amd64 $WORKDIR/$APP-arm64
-        chmod +x $WORKDIR/$APP
-        file $WORKDIR/$APP
+          lipo -create -output $WORKDIR/$APP $WORKDIR/$APP-amd64 $WORKDIR/$APP-arm64
+          chmod +x $WORKDIR/$APP
+          file $WORKDIR/$APP
 
-        rm $WORKDIR/$APP-{amd64,arm64}
+          rm $WORKDIR/$APP-{amd64,arm64}
 
-        sudo /usr/sbin/purge
-
-        gtar -C $WORKDIR -cjf $WORKDIR/$APP-${VER#v}-darwin-universal.tar.bz2 $APP LICENSE
-        ls -alh $WORKDIR/*
-        sha256sum $WORKDIR/*
-    - name: Archive artifacts
-      uses: actions/upload-artifact@v3
-      with:
-        name: dist-darwin-universal
-        path: build/darwin/**/*
-        if-no-files-found: error
+          gtar -C $WORKDIR -cjf $WORKDIR/$APP-${VER#v}-darwin-universal.tar.bz2 $APP LICENSE
+          ls -alh $WORKDIR/*
+          sha256sum $WORKDIR/*
+      - name: Archive artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: dist-darwin-universal
+          path: build/darwin/**/*
+          if-no-files-found: error
 
   build_for_windows:
     name: Build for Windows
     runs-on: windows-latest
     steps:
-    - name: Install build dependencies
-      run: choco install zip
-    - name: Checkout
-      uses: actions/checkout@v3
-    - name: Setup Go
-      uses: actions/setup-go@v5
-      with:
-        go-version: ${{ env.GO_VERSION }}
-    - name: Build amd64
-      shell: bash
-      run: |
-        ./build.sh -v $VER
-    - name: Archive artifacts
-      uses: actions/upload-artifact@v3
-      with:
-        name: dist-windows
-        path: build/windows/**/*
-        if-no-files-found: error
+      - name: Install build dependencies
+        run: choco install zip
+      # The duckdb driver links prebuilt static archives that were built by
+      # MinGW-Builds GCC 14.2.0 for x86_64, UCRT, posix-seh. Linking needs a
+      # toolchain that matches all three, so this pins it with winget, as usql
+      # does.
+      - name: Install MinGW toolchain for duckdb
+        shell: pwsh
+        run: |
+          winget install --id BrechtSanders.WinLibs.POSIX.UCRT.LLVM --exact --silent `
+            --accept-package-agreements --accept-source-agreements
+          $bin = Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Packages\BrechtSanders.WinLibs.POSIX.UCRT.LLVM_Microsoft.Winget.Source_8wekyb3d8bbwe\mingw64\bin'
+          if (-not (Test-Path $bin)) { throw "the toolchain is not at $bin" }
+          # First on PATH, so it wins over any other gcc on the image.
+          "$bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup Go
+        uses: actions/setup-go@v7
+        with:
+          go-version: ${{ env.GO_VERSION }}
+      - name: Build amd64
+        shell: bash
+        run: |
+          ./build.sh -v $VER
+      - name: Archive artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: dist-windows
+          path: build/windows/**/*
+          if-no-files-found: error
 
-  release:
+  draft_release:
     name: Draft Release
     needs:
       - build_for_linux
@@ -149,12 +182,13 @@ jobs:
       - build_for_macos_universal
       - build_for_windows
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Download artifacts
-        uses: actions/download-artifact@v3
+        uses: actions/download-artifact@v8
       - name: Release
-        uses: softprops/action-gh-release@v1
-        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v3
         with:
           name: ${{ env.APP }} ${{ env.VER }}
           draft: true
