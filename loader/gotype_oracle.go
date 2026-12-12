@@ -48,6 +48,14 @@ func OracleGoType(d xo.Type, schema, itype, utype string) (string, string, error
 		default:
 			goType, zero = "sql.NullInt64", "sql.NullInt64{}"
 		}
+	case "integer", "int", "smallint":
+		// a column of a table is NUMBER(38), but the attribute of an object
+		// type, which a table function returns, keeps the name it was
+		// declared with
+		goType, zero = "int64", "0"
+		if d.Nullable {
+			goType, zero = "sql.NullInt64", "sql.NullInt64{}"
+		}
 	case "binary_float":
 		goType, zero = "float32", "0.0"
 		if d.Nullable {

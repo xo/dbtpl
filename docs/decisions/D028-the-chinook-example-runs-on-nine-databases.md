@@ -43,4 +43,5 @@ name again.
 ## What ran
 
 On 2026-12-12 the program ran with no error on SQLite3, DuckDB, PostgreSQL,
-SQL Server, Oracle, Firebird and SAP HANA. MySQL and MariaDB were not run.
+SQL Server, Oracle, Firebird and SAP HANA. On 2026-12-13 it ran with no error
+on MySQL and MariaDB too.

@@ -37,3 +37,4 @@ prints the row to add.
 | [D026](D026-booktest-is-generated-on-sap-hana-and-firebird.md) | Booktest is generated on SAP HANA and Firebird | Decided |
 | [D027](D027-a-mermaid-template-draws-the-schema-for-zuzu.md) | A Mermaid template draws the schema for zuzu | Decided |
 | [D028](D028-the-chinook-example-runs-on-nine-databases.md) | The chinook example runs on nine databases | Decided |
+| [D029](D029-reserved-words-and-table-functions-come-from-dbmeta.md) | Reserved words and table functions come from dbmeta | Decided |

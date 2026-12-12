@@ -27,6 +27,10 @@ CREATE TABLE books (
 -- index books_title_idx
 CREATE INDEX books_title_idx ON books (title, year);
 
+-- function books_by_author
+CREATE FUNCTION books_by_author(@author_id INT) RETURNS TABLE AS
+RETURN (SELECT book_id, title FROM books WHERE author_id = @author_id);
+
 -- procedure say_hello
 CREATE PROCEDURE say_hello @name NVARCHAR(255), @result NVARCHAR(255) OUTPUT AS
 BEGIN

@@ -34,8 +34,8 @@ profiles in `dialect/dialect.go`. Do not edit the table by hand.
 | DuckDB | `duckdb` | `duckdb` | tested | `returning` | `on-conflict` | `github.com/duckdb/duckdb-go/v2` | default |
 | Elasticsearch | `elasticsearch` | `elasticsearch` | provisional | none | none | `github.com/xo/dbimp/elasticsearch` | default |
 | Exasol | `exasol` | `exasol` | provisional | none | `merge` | `github.com/xo/dbimp/exasol` | default |
-| Firebird | `firebirdsql` | `firebirdsql` | provisional | `returning` | `merge` | `github.com/nakagami/firebirdsql` | default |
-| SAP HANA | `hdb` | `hdb` | provisional | none | `merge` | `github.com/SAP/go-hdb/driver` | `-tags hdb` |
+| Firebird | `firebirdsql` | `firebirdsql` | provisional | `returning` | `update-or-insert` | `github.com/nakagami/firebirdsql` | default |
+| SAP HANA | `hdb` | `hdb` | provisional | none | `upsert-with-primary-key` | `github.com/SAP/go-hdb/driver` | `-tags hdb` |
 | Apache Hive | `hive` | `hive` | provisional | none | none | `github.com/xo/dbimp/hive` | default |
 | Apache Impala | `impala` | `impala` | provisional | none | none | `github.com/xo/dbimp/hive` | default |
 | InfluxDB 3 | `influxdb` | `influxdb` | provisional | none | none | `github.com/xo/dbimp/influxdb` | default |

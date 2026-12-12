@@ -27,6 +27,15 @@ CREATE TABLE books (
 -- index books_title_idx
 CREATE INDEX books_title_idx ON books (title, year);
 
+-- function books_by_author
+CREATE FUNCTION books_by_author(p_author_id IN INTEGER) RETURN book_rows PIPELINED AS
+BEGIN
+  FOR r IN (SELECT book_id, title FROM books WHERE author_id = p_author_id ORDER BY book_id) LOOP
+    PIPE ROW (book_row(r.book_id, r.title))\;
+  END LOOP\;
+  RETURN\;
+END\;;
+
 -- function say_hello
 CREATE FUNCTION say_hello(name IN NVARCHAR2) RETURN NVARCHAR2 AS
 BEGIN

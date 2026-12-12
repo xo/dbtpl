@@ -4,6 +4,23 @@ schemas:
 - type: sqlserver
   name: dbo
   procs:
+  - type: function
+    name: books_by_author
+    params:
+    - name: author_id
+      datatype:
+        type: int
+    return:
+    - name: book_id
+      datatype:
+        type: int
+    - name: title
+      datatype:
+        type: nvarchar
+    table: true
+    definition: |-
+      CREATE FUNCTION books_by_author(@author_id INT) RETURNS TABLE AS
+      RETURN (SELECT book_id, title FROM books WHERE author_id = @author_id);
   - type: procedure
     name: say_hello
     params:

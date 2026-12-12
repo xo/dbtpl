@@ -181,7 +181,8 @@ func TestSqlserverGoType(t *testing.T) {
 	}
 }
 
-// TestOracleGoType checks the binary floating point types of Oracle.
+// TestOracleGoType checks the Oracle types that are not a plain NUMBER or
+// text.
 func TestOracleGoType(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
@@ -193,6 +194,8 @@ func TestOracleGoType(t *testing.T) {
 		{"binary_float", true, "sql.NullFloat64"},
 		{"binary_double", false, "float64"},
 		{"number(0,0)", false, "int"},
+		{"integer", false, "int64"},
+		{"integer", true, "sql.NullInt64"},
 		{"boolean", false, "bool"},
 		{"boolean", true, "sql.NullBool"},
 		{"interval day(2) to second(6)", false, "time.Duration"},
@@ -318,6 +321,11 @@ func TestFoldsUpper(t *testing.T) {
 		{"hdb", true, "MixedCase", "MixedCase", "MixedCase", true},
 		{"postgres", false, "PRODUCT_ID", "PRODUCT_ID", "PRODUCT_ID", true},
 		{"postgres", false, "product_id", "product_id", "product_id", false},
+		// a reserved word is quoted, in the case that the database keeps
+		{"firebirdsql", true, "YEAR", "year", "YEAR", true},
+		{"postgres", false, "year", "year", "year", false},
+		{"postgres", false, "select", "select", "select", true},
+		{"oracle", true, "SELECT", "select", "SELECT", true},
 	} {
 		ctx := context.WithValue(context.Background(), xo.DriverKey, test.driver)
 		if b := FoldsUpper(ctx); b != test.folds {
@@ -327,8 +335,8 @@ func TestFoldsUpper(t *testing.T) {
 		if n != test.name {
 			t.Errorf("%s: name(%q) = %q, want %q", test.driver, test.in, n, test.name)
 		}
-		if s := dbName(ctx, n); s != test.db {
-			t.Errorf("%s: dbName(%q) = %q, want %q", test.driver, n, s, test.db)
+		if s := DBName(ctx, n); s != test.db {
+			t.Errorf("%s: DBName(%q) = %q, want %q", test.driver, n, s, test.db)
 		}
 		if q := NeedsQuote(ctx, n); q != test.quote {
 			t.Errorf("%s: NeedsQuote(%q) = %t, want %t", test.driver, n, q, test.quote)

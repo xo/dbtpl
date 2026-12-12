@@ -16,7 +16,7 @@ CREATE TABLE books (
   author_id INTEGER NOT NULL REFERENCES authors (author_id),
   isbn VARCHAR(255) DEFAULT DEFAULT '' NOT NULL,
   title VARCHAR(255) DEFAULT DEFAULT '' NOT NULL,
-  year INTEGER DEFAULT DEFAULT 2000 NOT NULL,
+  "YEAR" INTEGER DEFAULT DEFAULT 2000 NOT NULL,
   available TIMESTAMP DEFAULT DEFAULT CURRENT_TIMESTAMP NOT NULL,
   description VARCHAR(4000) DEFAULT DEFAULT '' NOT NULL,
   tags VARCHAR(4000) DEFAULT DEFAULT '' NOT NULL,
@@ -28,7 +28,7 @@ CREATE TABLE books (
 CREATE INDEX books_author_id_fkey ON books (author_id);
 
 -- index books_title_idx
-CREATE INDEX books_title_idx ON books (title, year);
+CREATE INDEX books_title_idx ON books (title, "YEAR");
 
 -- function say_hello
 BEGIN

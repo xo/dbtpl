@@ -9,7 +9,7 @@ import (
 // SayHello calls the stored function '.say_hello(varchar) varchar' on db.
 func SayHello(ctx context.Context, db DB, name string) (string, error) {
 	// call say_hello
-	const sqlstr = `SELECT say_hello(?)`
+	const sqlstr = `SELECT say_hello(?) FROM RDB$DATABASE`
 	// run
 	var r0 string
 	logf(sqlstr, name)

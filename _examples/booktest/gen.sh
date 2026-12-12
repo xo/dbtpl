@@ -49,7 +49,7 @@ if [ "$BUILD" = "1" ]; then
   pushd $SRC/../../ &> /dev/null
   (set -x;
     go build -tags hdb
-  )
+  ) || exit 1
   popd &> /dev/null
 fi
 
@@ -101,7 +101,7 @@ for TYPE in $DATABASES; do
   if [ "$APPLY" = "1" ]; then
     (set -ex;
       dbrun fixture $TEST $TYPE
-    )
+    ) || exit 1
   fi
   (set -ex;
     $DBTPLBIN schema $DB -o $TYPE ${SCHEMA[@]}             ${ARGS[@]} --go-initialism ISBN
@@ -140,7 +140,7 @@ for TYPE in $DATABASES; do
   (set -ex;
     ./$TEST -type $TYPE -dsn $DB ${ARGS[@]}
     usql -c "select * from ${PREFIX}books;" $DB
-  )
+  ) || exit 1
 done
 
 popd &> /dev/null

@@ -182,8 +182,11 @@ func name(ctx context.Context, s string) string {
 	return s
 }
 
-// dbName returns the name the database holds for a name the generator uses.
-func dbName(ctx context.Context, s string) string {
+// DBName returns the name the database holds for a name the loader gave.
+// Where the database folds a name to upper case, the loader gives the name in
+// lower case, and DBName gives it in upper case again. A quoted name must be
+// in this case to name the same object.
+func DBName(ctx context.Context, s string) string {
 	if s == "" {
 		return ""
 	}
@@ -198,14 +201,15 @@ func dbName(ctx context.Context, s string) string {
 var plainRE = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
 
 // NeedsQuote reports whether a name that the loader gave must be quoted in
-// SQL to name the same object: a name that is not a plain word, such as 1x,
-// or a name that the product folds to another case, such as MyTable on
-// PostgreSQL. Where the database folds a name to upper case, as Oracle does,
-// the loader gives an upper case name in lower case, so a name with an upper
-// case letter in it was quoted when it was made.
+// SQL to name the same object: a name that is not a plain word, such as 1x, a
+// reserved word of the product, such as year on Firebird, or a name that the
+// product folds to another case, such as MyTable on PostgreSQL. Where the
+// database folds a name to upper case, as Oracle does, the loader gives an
+// upper case name in lower case, so a name with an upper case letter in it
+// was quoted when it was made. Quote the name that [DBName] gives.
 func NeedsQuote(ctx context.Context, s string) bool {
 	switch d, _ := ctx.Value(xo.DriverKey).(string); {
-	case !plainRE.MatchString(s):
+	case !plainRE.MatchString(s), dbmeta.Dialect(d).Reserved(s):
 		return true
 	case FoldsUpper(ctx):
 		return s != strings.ToLower(s)
@@ -218,7 +222,7 @@ func NeedsQuote(ctx context.Context, s string) bool {
 // named.
 func args(ctx context.Context, parent string) dbmeta.Args {
 	_, _, schema, _ := get(ctx)
-	return dbmeta.Args{Schema: dbName(ctx, schema), Parent: dbName(ctx, parent)}
+	return dbmeta.Args{Schema: DBName(ctx, schema), Parent: DBName(ctx, parent)}
 }
 
 // Enum is an enumerated type.
@@ -268,7 +272,7 @@ func EnumValues(ctx context.Context, enum string) ([]*EnumValue, error) {
 		return MysqlEnumValues(ctx, enum)
 	}
 	a := args(ctx, "")
-	a.Name = dbName(ctx, enum)
+	a.Name = DBName(ctx, enum)
 	rows, err := collect(ctx, dbmeta.EnumValues, a)
 	if err != nil {
 		return nil, err
@@ -494,10 +498,10 @@ func Procs(ctx context.Context) ([]*Proc, error) {
 		case strings.EqualFold(f.ResultType.V, "table"),
 			kind == "function" && (!f.ResultType.Valid || f.ResultType.V == ""):
 			// A function that returns a table whose columns dbmeta does not
-			// give, as an Oracle pipelined function or an inline table
-			// function of SQL Server, has no Go type to return, so no func is
-			// written for it (docs/BACKLOG.md). A function that returns
-			// nothing has the result type void.
+			// give, such as an Oracle function that returns a TABLE OF
+			// NUMBER, has no Go type to return, so no func is written for
+			// it. dbmeta gives the columns as table rows where it can, and
+			// those rows were read above.
 			continue
 		case f.ResultType.Valid && f.ResultType.V != "":
 			p.ReturnType = f.ResultType.V
@@ -842,7 +846,7 @@ type IndexColumn struct {
 // columns, because no field can stand for the expression.
 func IndexColumns(ctx context.Context, table, index string) ([]*IndexColumn, error) {
 	a := args(ctx, table)
-	a.Name = dbName(ctx, index)
+	a.Name = DBName(ctx, index)
 	rows, err := collect(ctx, dbmeta.IndexColumns, a)
 	if err != nil {
 		return nil, err

@@ -7,9 +7,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"io"
 	"io/fs"
-	"os"
 	"os/exec"
 	"regexp"
 	"slices"
@@ -90,9 +88,9 @@ func Init(ctx context.Context, f func(xo.TemplateType)) error {
 					return nil
 				}
 
-				f, err := out.Open(filename)
+				data, err := fs.ReadFile(out, filename)
 				switch {
-				case errors.Is(err, os.ErrNotExist):
+				case errors.Is(err, fs.ErrNotExist):
 					// File doesn't exist yet, so re-add header.
 					emit(xo.Template{
 						Partial: "header",
@@ -103,12 +101,7 @@ func Init(ctx context.Context, f func(xo.TemplateType)) error {
 				case err != nil:
 					return err
 				}
-				defer f.Close()
 				// Emit pre-existing contents.
-				data, err := io.ReadAll(f)
-				if err != nil {
-					return err
-				}
 				emit(xo.Template{
 					Src:     "{{.Data}}",
 					Partial: "header", // ordered first
@@ -160,7 +153,7 @@ func Init(ctx context.Context, f func(xo.TemplateType)) error {
 				cmd := exec.Command(fmtPath, opts...)
 				cmd.Stdin, cmd.Stdout, cmd.Stderr = bytes.NewReader(content), stdout, stderr
 				if err := cmd.Run(); err != nil {
-					return fmt.Errorf("unable to execute %s: %v: %s", fmtPath, err, stderr.String())
+					return fmt.Errorf("unable to execute %s: %w: %s", fmtPath, err, stderr.String())
 				}
 				emit(file, cleanEnd(stdout.Bytes()))
 			}
@@ -220,11 +213,15 @@ type Funcs struct {
 	// driver is the family of the dialect.
 	driver string
 	// dialect is the dbmeta dialect.
-	dialect     string
-	profile     dialect.Profile
-	constraint  bool
-	escCols     bool
-	escTypes    bool
+	dialect    string
+	profile    dialect.Profile
+	constraint bool
+	escCols    bool
+	escTypes   bool
+	// needsQuote reports whether a name must be quoted to name its object.
+	needsQuote func(string) bool
+	// quote quotes a name, in the case that the database keeps.
+	quote       func(string) string
 	engine      string
 	trimComment bool
 }
@@ -240,6 +237,8 @@ func NewFuncs(ctx context.Context, _ string) (template.FuncMap, error) {
 		constraint:  Constraint(ctx),
 		escCols:     Esc(ctx, "columns"),
 		escTypes:    Esc(ctx, "types"),
+		needsQuote:  func(s string) bool { return loader.NeedsQuote(ctx, s) },
+		quote:       func(s string) string { return profile.Quote(loader.DBName(ctx, s)) },
 		engine:      Engine(ctx),
 		trimComment: TrimComment(ctx),
 	}
@@ -460,10 +459,10 @@ func (f *Funcs) fields(v any) string {
 
 // esc escapes s.
 func (f *Funcs) esc(s string, esc bool) string {
-	if !esc {
+	if !esc && !f.needsQuote(s) {
 		return s
 	}
-	return f.profile.QuoteOpen + s + f.profile.QuoteClose
+	return f.quote(s)
 }
 
 // escType

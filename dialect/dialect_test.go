@@ -152,4 +152,7 @@ func TestTableFunc(t *testing.T) {
 	if got := dialect.For(dbmeta.HANA).Func; got != "SELECT %s(%s) FROM DUMMY" {
 		t.Errorf("HANA: the call to a function is %q", got)
 	}
+	if got := dialect.For(dbmeta.Firebird).Func; got != "SELECT %s(%s) FROM RDB$DATABASE" {
+		t.Errorf("Firebird: the call to a function is %q", got)
+	}
 }

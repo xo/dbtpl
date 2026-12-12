@@ -12,6 +12,7 @@ import (
 func init() {
 	Symbols["github.com/xo/dbtpl/loader/loader"] = map[string]reflect.Value{
 		// function, constant and variable definitions
+		"DBName":             reflect.ValueOf(loader.DBName),
 		"DescribeQuery":      reflect.ValueOf(loader.DescribeQuery),
 		"EnumValues":         reflect.ValueOf(loader.EnumValues),
 		"Enums":              reflect.ValueOf(loader.Enums),

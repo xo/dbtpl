@@ -33,7 +33,7 @@ if [ "$BUILD" = "1" ]; then
   pushd $SRC/../../ &> /dev/null
   (set -x;
     go build
-  )
+  ) || exit 1
   popd &> /dev/null
 fi
 
@@ -57,21 +57,21 @@ for TYPE in $DATABASES; do
     if [[ "$TYPE" = "sqlite3" && -f $TEST.db ]]; then
       (set -ex;
         rm $TEST.db
-      )
+      ) || exit 1
     fi
     (set -ex;
       $SRC/../createdb.sh -d $TYPE -n $TEST
       ./init.sh -d $TYPE
-    )
+    ) || exit 1
     if [ -f sql/${TYPE}_data.sql ]; then
       (set -ex;
         usql -f sql/${TYPE}_data.sql $DB
-      )
+      ) || exit 1
     fi
     if [ -f sql/${TYPE}_post.sql ]; then
       (set -ex;
         usql -f sql/${TYPE}_post.sql $DB
-      )
+      ) || exit 1
     fi
   fi
   (set -ex;
@@ -84,7 +84,7 @@ for TYPE in $DATABASES; do
     go build ./$TYPE
     go build
     ./$TEST -dsn $DB ${ARGS[@]}
-  )
+  ) || exit 1
 done
 
 popd &> /dev/null

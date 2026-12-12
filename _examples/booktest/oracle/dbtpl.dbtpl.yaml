@@ -5,6 +5,28 @@ schemas:
   name: booktest
   procs:
   - type: function
+    name: books_by_author
+    params:
+    - name: p_author_id
+      datatype:
+        type: number
+    return:
+    - name: book_id
+      datatype:
+        type: integer
+    - name: title
+      datatype:
+        type: nvarchar2
+    table: true
+    definition: |-
+      FUNCTION books_by_author(p_author_id IN INTEGER) RETURN book_rows PIPELINED AS
+      BEGIN
+        FOR r IN (SELECT book_id, title FROM books WHERE author_id = p_author_id ORDER BY book_id) LOOP
+          PIPE ROW (book_row(r.book_id, r.title));
+        END LOOP;
+        RETURN;
+      END;
+  - type: function
     name: say_hello
     params:
     - name: name

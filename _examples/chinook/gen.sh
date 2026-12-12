@@ -44,7 +44,7 @@ if [ "$BUILD" = "1" ]; then
   pushd $SRC/../../ &> /dev/null
   (set -x;
     go build -tags hdb
-  )
+  ) || exit 1
   popd &> /dev/null
 fi
 
@@ -94,7 +94,7 @@ for TYPE in $DATABASES; do
   if [ "$APPLY" = "1" ]; then
     (set -ex;
       dbrun fixture $TEST $TYPE
-    )
+    ) || exit 1
   fi
   (set -ex;
     $DBTPLBIN schema $DB -o $TYPE ${SCHEMA[@]}             ${ARGS[@]}
@@ -106,7 +106,7 @@ for TYPE in $DATABASES; do
     go build -tags hdb ./$TYPE
     go build -tags hdb
     ./$TEST -type $TYPE -dsn $DB ${ARGS[@]}
-  )
+  ) || exit 1
 done
 
 popd &> /dev/null

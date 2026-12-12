@@ -279,6 +279,15 @@ func hana() Profile {
 	return p
 }
 
+// firebird returns the profile of Firebird. A SELECT needs a table, so a
+// function that returns a value is called from the table RDB$DATABASE, which
+// has one row.
+func firebird() Profile {
+	p := generic(InsertReturning, UpsertUpdateOrInsert, `"`, `"`, true)
+	p.Func = "SELECT %s(%s) FROM RDB$DATABASE"
+	return p
+}
+
 // duckdb returns the profile of DuckDB. The driver reads a LIST as []any, and
 // writes a slice as a LIST (D018).
 func duckdb() Profile {
@@ -359,7 +368,7 @@ var profiles = map[dbmeta.Dialect]Profile{
 	dbmeta.Oracle: oracle(),
 	// Every other product writes standard SQL.
 	dbmeta.DuckDB:     duckdb(),
-	dbmeta.Firebird:   generic(InsertReturning, UpsertUpdateOrInsert, `"`, `"`, true),
+	dbmeta.Firebird:   firebird(),
 	dbmeta.Spanner:    generic(InsertThenReturn, UpsertNone, "`", "`", true),
 	dbmeta.HANA:       hana(),
 	dbmeta.Vertica:    generic(InsertNone, UpsertMerge, `"`, `"`, true),

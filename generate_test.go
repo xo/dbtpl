@@ -201,9 +201,15 @@ func TestGenerateSQLite(t *testing.T) {
 		t.Fatal(err)
 	}
 	run(t, dir, nil, bin, "schema", url, "-o", aliased,
-		"--go-import", "strs strings", "--go-inject", "var _ = strs.ToUpper")
-	if got := read(t, filepath.Join(aliased, "author.dbtpl.go")); !strings.Contains(got, `strs "strings"`) {
+		"--go-import", "strs strings", "--go-inject", "var _ = strs.ToUpper",
+		"--go-tag", "one", "--go-tag", "two")
+	got := read(t, filepath.Join(aliased, "author.dbtpl.go"))
+	if !strings.Contains(got, `strs "strings"`) {
 		t.Errorf("author.dbtpl.go does not import strings as strs:\n%s", got)
+	}
+	// each build tag must be set, so the tags join with &&
+	if !strings.HasPrefix(got, "//go:build one && two\n") {
+		t.Errorf("author.dbtpl.go does not start with the build tags:\n%s", got)
 	}
 	// the dot template writes its default statements, so that a node is the
 	// table it holds and not an ellipse around it
@@ -223,7 +229,7 @@ func TestGenerateSQLite(t *testing.T) {
 		t.Fatal(err)
 	}
 	run(t, dir, nil, bin, "schema", url, "-o", mermaid, "-t", "mermaid")
-	got := read(t, filepath.Join(mermaid, "dbtpl.dbtpl.mmd"))
+	got = read(t, filepath.Join(mermaid, "dbtpl.dbtpl.mmd"))
 	for _, want := range []string{
 		"---\ntitle: \"main\"\nconfig:\n  zuzu.pack: true\n---\nerDiagram\n",
 		"  direction LR\n",
@@ -243,6 +249,11 @@ func TestGenerateSQLite(t *testing.T) {
 		if !strings.Contains(got, want) {
 			t.Errorf("dbtpl.dbtpl.mmd has no %q:\n%s", want, got)
 		}
+	}
+	// a bool flag that is true by default is turned off by its negated form
+	run(t, dir, nil, bin, "schema", url, "-o", mermaid, "-t", "mermaid", "--no-mermaid-pack")
+	if got := read(t, filepath.Join(mermaid, "dbtpl.dbtpl.mmd")); strings.Contains(got, "zuzu.pack") {
+		t.Errorf("dbtpl.dbtpl.mmd has zuzu.pack with --no-mermaid-pack:\n%s", got)
 	}
 }
 

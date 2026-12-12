@@ -2,7 +2,7 @@
 {{- $tags := tags -}}
 {{- $inject := inject -}}
 {{- if $tags -}}
-//go:build{{ range $tags }} {{ . }}{{ end }}
+//go:build {{ $tags }}
 
 {{ end -}}
 {{- if first -}}

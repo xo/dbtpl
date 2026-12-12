@@ -42,7 +42,7 @@ func (b *Book) Insert(ctx context.Context, db DB) error {
 	}
 	// insert (primary key generated and returned by database)
 	const sqlstr = `INSERT INTO books (` +
-		`author_id, isbn, title, year, available, description, tags` +
+		`author_id, isbn, title, "YEAR", available, description, tags` +
 		`) VALUES (` +
 		`?, ?, ?, ?, ?, ?, ?` +
 		`) RETURNING book_id`
@@ -66,7 +66,7 @@ func (b *Book) Update(ctx context.Context, db DB) error {
 	}
 	// update with primary key
 	const sqlstr = `UPDATE books SET ` +
-		`author_id = ?, isbn = ?, title = ?, year = ?, available = ?, description = ?, tags = ? ` +
+		`author_id = ?, isbn = ?, title = ?, "YEAR" = ?, available = ?, description = ?, tags = ? ` +
 		`WHERE book_id = ?`
 	// run
 	logf(sqlstr, b.AuthorID, b.ISBN, b.Title, b.Year, b.Available, b.Description, b.Tags, b.BookID)
@@ -92,7 +92,7 @@ func (b *Book) Upsert(ctx context.Context, db DB) error {
 	}
 	// upsert
 	const sqlstr = `UPDATE OR INSERT INTO books (` +
-		`book_id, author_id, isbn, title, year, available, description, tags` +
+		`book_id, author_id, isbn, title, "YEAR", available, description, tags` +
 		`) VALUES (` +
 		`?, ?, ?, ?, ?, ?, ?, ?` +
 		`)` +
@@ -134,7 +134,7 @@ func (b *Book) Delete(ctx context.Context, db DB) error {
 func BooksByAuthorID(ctx context.Context, db DB, authorID int) ([]*Book, error) {
 	// query
 	const sqlstr = `SELECT ` +
-		`book_id, author_id, isbn, title, year, available, description, tags ` +
+		`book_id, author_id, isbn, title, "YEAR", available, description, tags ` +
 		`FROM books ` +
 		`WHERE author_id = ?`
 	// run
@@ -168,7 +168,7 @@ func BooksByAuthorID(ctx context.Context, db DB, authorID int) ([]*Book, error) 
 func BookByISBN(ctx context.Context, db DB, isbn string) (*Book, error) {
 	// query
 	const sqlstr = `SELECT ` +
-		`book_id, author_id, isbn, title, year, available, description, tags ` +
+		`book_id, author_id, isbn, title, "YEAR", available, description, tags ` +
 		`FROM books ` +
 		`WHERE isbn = ?`
 	// run
@@ -188,7 +188,7 @@ func BookByISBN(ctx context.Context, db DB, isbn string) (*Book, error) {
 func BookByBookID(ctx context.Context, db DB, bookID int) (*Book, error) {
 	// query
 	const sqlstr = `SELECT ` +
-		`book_id, author_id, isbn, title, year, available, description, tags ` +
+		`book_id, author_id, isbn, title, "YEAR", available, description, tags ` +
 		`FROM books ` +
 		`WHERE book_id = ?`
 	// run
@@ -208,9 +208,9 @@ func BookByBookID(ctx context.Context, db DB, bookID int) (*Book, error) {
 func BooksByTitleYear(ctx context.Context, db DB, title string, year int) ([]*Book, error) {
 	// query
 	const sqlstr = `SELECT ` +
-		`book_id, author_id, isbn, title, year, available, description, tags ` +
+		`book_id, author_id, isbn, title, "YEAR", available, description, tags ` +
 		`FROM books ` +
-		`WHERE title = ? AND year = ?`
+		`WHERE title = ? AND "YEAR" = ?`
 	// run
 	logf(sqlstr, title, year)
 	rows, err := db.QueryContext(ctx, sqlstr, title, year)

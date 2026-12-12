@@ -7,7 +7,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"io"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -243,16 +242,11 @@ func Init(ctx context.Context, f func(xo.TemplateType)) error {
 			}
 			if xo.Append(ctx) {
 				for filename := range files {
-					f, err := out.Open(filename)
+					data, err := fs.ReadFile(out, filename)
 					switch {
-					case errors.Is(err, os.ErrNotExist):
+					case errors.Is(err, fs.ErrNotExist):
 						continue
 					case err != nil:
-						return err
-					}
-					defer f.Close()
-					data, err := io.ReadAll(f)
-					if err != nil {
 						return err
 					}
 					emit(xo.Template{
@@ -293,11 +287,15 @@ func Init(ctx context.Context, f func(xo.TemplateType)) error {
 				// Run goimports.
 				buf, err := imports.Process("", content, nil)
 				if err != nil {
-					return fmt.Errorf("%s:%w", file, err)
+					return fmt.Errorf("%s: %w", file, err)
 				}
 				// Run gofumpt.
 				formatted, err := format.Source(buf, format.Options{
-					ExtraRules: true,
+					Extra: format.Extra{
+						GroupParams:   true,
+						ClotheReturns: true,
+						BalanceCalls:  true,
+					},
 				})
 				if err != nil {
 					return err
@@ -901,6 +899,8 @@ type Funcs struct {
 	escColumn bool
 	// needsQuote reports whether a name must be quoted to name its object.
 	needsQuote func(string) bool
+	// quote quotes a name, in the case that the database keeps.
+	quote      func(string) string
 	fieldtag   *template.Template
 	context    string
 	inject     string
@@ -925,7 +925,7 @@ func NewFuncs(ctx context.Context) (template.FuncMap, error) {
 	if s := InjectFile(ctx); s != "" {
 		buf, err := os.ReadFile(s)
 		if err != nil {
-			return nil, fmt.Errorf("unable to read file: %v", err)
+			return nil, fmt.Errorf("unable to read file: %w", err)
 		}
 		inject = string(buf)
 	}
@@ -951,6 +951,7 @@ func NewFuncs(ctx context.Context) (template.FuncMap, error) {
 		escTable:   Esc(ctx, "table"),
 		escColumn:  Esc(ctx, "column"),
 		needsQuote: func(s string) bool { return loader.NeedsQuote(ctx, s) },
+		quote:      func(s string) string { return profile.Quote(loader.DBName(ctx, s)) },
 		fieldtag:   fieldtag,
 		context:    Context(ctx),
 		inject:     inject,
@@ -1059,7 +1060,7 @@ func (f *Funcs) schemafn(names ...string) string {
 	// escape table names
 	for i, name := range names {
 		if f.escTable || f.needsQuote(name) {
-			names[i] = f.profile.Quote(name)
+			names[i] = f.quote(name)
 		}
 	}
 	n := strings.Join(names, ".")
@@ -1072,7 +1073,7 @@ func (f *Funcs) schemafn(names ...string) string {
 		return n
 	case s != "" && n != "":
 		if f.escSchema || f.needsQuote(s) {
-			s = f.profile.Quote(s)
+			s = f.quote(s)
 		}
 		s += "."
 	}
@@ -1084,9 +1085,10 @@ func (f *Funcs) pkgfn() string {
 	return f.pkg
 }
 
-// tagsfn returns the tags.
-func (f *Funcs) tagsfn() []string {
-	return f.tags
+// tagsfn returns the build constraint of the tags, which joins them with
+// &&, so that a file builds only when each tag is set.
+func (f *Funcs) tagsfn() string {
+	return strings.Join(f.tags, " && ")
 }
 
 // importsfn returns the imports.
@@ -1592,14 +1594,14 @@ func (f *Funcs) querystr(v any) string {
 		typ = "var"
 	}
 	var lines []string
-	for i := 0; i < len(query); i++ {
-		line := "`" + query[i] + "`"
+	for i, q := range query {
+		line := "`" + q + "`"
 		if i != len(query)-1 {
 			line += " + "
 			// keep the newline between two lines, unless -M joined them
 			// with a space, and always after a -- comment, which runs to
 			// the end of its line
-			if !strings.HasSuffix(query[i], " ") || strings.Contains(query[i], "--") {
+			if !strings.HasSuffix(q, " ") || strings.Contains(q, "--") {
 				line += `"\n" + `
 			}
 		}
@@ -2217,7 +2219,7 @@ func (f *Funcs) short(v any) string {
 // colname returns the ColumnName of a field escaped if needed.
 func (f *Funcs) colname(z Field) string {
 	if f.escColumn || f.needsQuote(z.SQLName) {
-		return f.profile.Quote(z.SQLName)
+		return f.quote(z.SQLName)
 	}
 	return z.SQLName
 }

@@ -32,8 +32,8 @@ dbmeta gives the result of `books_by_author` on Oracle as `TABLE`, and on SQL
 Server with no result type. It gives no row for each column on either. The
 loader now writes no func for a function that returns `TABLE` or that has no
 result type, because it has no Go type to return. A function that returns
-nothing has the result type `void`. docs/BACKLOG.md lists the request to
-dbmeta.
+nothing has the result type `void`. dbmeta v0.55.8 gives the columns on
+both, and D029 writes a func for each.
 
 ## The key of an author on SAP HANA
 
@@ -65,5 +65,5 @@ plain word. It has no list of reserved words, and hard rule 1 keeps such a
 fact in dbmeta. dbmeta was asked for one. A quoted name must also be in the
 case that Firebird keeps, `"YEAR"`, and the loader gives it in lower case.
 docs/BACKLOG.md lists both. The maintainer chose to wait for dbmeta. dbtpl
-keeps no list of reserved words of its own, and booktest does not run on
-Firebird until dbmeta gives the fact.
+keeps no list of reserved words of its own. dbmeta v0.55.8 gives the fact,
+and D029 quotes the name.
