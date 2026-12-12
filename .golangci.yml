@@ -10,6 +10,10 @@ version: "2"
 
 run:
   modules-download-mode: readonly
+  # The built in templates build only with the tag dbtpl, because yaegi runs
+  # them. With the tag, the linters read them too.
+  build-tags:
+    - dbtpl
 
 linters:
   default: standard

@@ -8,15 +8,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - name: Checkout code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
     - name: Install Go
-      uses: actions/setup-go@v5
+      uses: actions/setup-go@v7
       with:
         go-version-file: go.mod
     - name: Build
       run: go build ./...
     - name: Vet
-      run: go vet ./...
+      run: |
+        go vet ./...
+        go vet -tags dbtpl ./templates/...
     - name: Test
       run: go test ./...
     - name: Lint

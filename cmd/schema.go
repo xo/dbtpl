@@ -1,12 +1,12 @@
 package cmd
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 	"os"
 	"regexp"
 	"slices"
-	"sort"
 	"strconv"
 	"strings"
 
@@ -60,8 +60,8 @@ func loadEnums(ctx context.Context, args *Args) ([]xo.Enum, error) {
 	if err != nil {
 		return nil, err
 	}
-	sort.Slice(enumNames, func(i, j int) bool {
-		return enumNames[i].EnumName < enumNames[j].EnumName
+	slices.SortFunc(enumNames, func(a, b *loader.Enum) int {
+		return cmp.Compare(a.EnumName, b.EnumName)
 	})
 	// process enums
 	var enums []xo.Enum
@@ -150,11 +150,8 @@ func loadProcs(ctx context.Context, args *Args) ([]xo.Proc, error) {
 		}
 		m = append(m, proc)
 	}
-	sort.Slice(m, func(i, j int) bool {
-		if m[i].Name == m[j].Name {
-			return m[i].ID < m[j].ID
-		}
-		return m[i].Name < m[j].Name
+	slices.SortFunc(m, func(a, b xo.Proc) int {
+		return cmp.Or(cmp.Compare(a.Name, b.Name), cmp.Compare(a.ID, b.ID))
 	})
 	return m, nil
 }
@@ -192,8 +189,8 @@ func loadTables(ctx context.Context, args *Args, typ string) ([]xo.Table, error)
 	if err != nil {
 		return nil, err
 	}
-	sort.Slice(tables, func(i, j int) bool {
-		return tables[i].TableName < tables[j].TableName
+	slices.SortFunc(tables, func(a, b *loader.Table) int {
+		return cmp.Compare(a.TableName, b.TableName)
 	})
 	// create types
 	var m []xo.Table
@@ -293,8 +290,8 @@ func loadTableIndexes(ctx context.Context, args *Args, table *xo.Table) error {
 	if err != nil {
 		return err
 	}
-	sort.Slice(indexes, func(i, j int) bool {
-		return indexes[i].IndexName < indexes[j].IndexName
+	slices.SortFunc(indexes, func(a, b *loader.Index) int {
+		return cmp.Compare(a.IndexName, b.IndexName)
 	})
 	// process indexes
 	var priIxLoaded bool
@@ -441,8 +438,8 @@ func loadTableForeignKeys(ctx context.Context, args *Args, tables []xo.Table, ta
 		fkeys = append(fkeys, fkey)
 	}
 	// sort fkeys
-	sort.Slice(fkeys, func(i, j int) bool {
-		return fkeys[i].Name < fkeys[j].Name
+	slices.SortFunc(fkeys, func(a, b xo.ForeignKey) int {
+		return cmp.Compare(a.Name, b.Name)
 	})
 	return fkeys, nil
 }

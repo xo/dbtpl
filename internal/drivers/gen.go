@@ -9,12 +9,13 @@ package main
 
 import (
 	"bytes"
+	"cmp"
 	"fmt"
 	"go/format"
 	"log"
 	"os"
 	"path/filepath"
-	"sort"
+	"slices"
 	"strings"
 
 	"github.com/xo/dbmeta"
@@ -98,7 +99,7 @@ func main() {
 
 // run writes the files.
 func run() error {
-	sort.Slice(drivers, func(i, j int) bool { return drivers[i].Tag < drivers[j].Tag })
+	slices.SortFunc(drivers, func(a, b driver) int { return cmp.Compare(a.Tag, b.Tag) })
 	for _, d := range drivers {
 		constraint := fmt.Sprintf("(!no_drivers || %[1]s) && !no_%[1]s", d.Tag)
 		if d.OptIn {

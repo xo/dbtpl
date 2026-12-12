@@ -90,7 +90,7 @@ type Funcs struct {
 
 // NewFuncs creates a set of template funcs for the context.
 func NewFuncs(ctx context.Context, _ string) (template.FuncMap, error) {
-	driver, _, schema := xo.DriverDbSchema(ctx)
+	_, _, schema := xo.DriverDbSchema(ctx)
 	// parse row template
 	row, err := template.New("row").Parse(Row(ctx))
 	if err != nil {

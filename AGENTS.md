@@ -86,14 +86,19 @@ again.
 
 ## Before you stage
 
-All four must pass:
+All five must pass:
 
 ```sh
 go build ./...
 go vet ./...
+go vet -tags dbtpl ./templates/...
 go test ./...
 golangci-lint run ./...
 ```
+
+The built in templates build only with the tag `dbtpl`, because yaegi runs
+them. The second `go vet` and the configuration of golangci-lint read them
+with that tag.
 
 When a template changed, generate the booktest example again for SQLite, then
 build and run it. `-a` applies the schema and `-b` builds the result:

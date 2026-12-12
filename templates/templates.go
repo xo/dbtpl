@@ -2,6 +2,7 @@ package templates
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"embed"
 	"fmt"
@@ -11,7 +12,6 @@ import (
 	"path/filepath"
 	"reflect"
 	"slices"
-	"sort"
 	"strings"
 	"text/template"
 
@@ -280,14 +280,12 @@ func (ts *Templates) Process(ctx context.Context, outDir string, mode string, se
 	// Generate all files with the constructed template.
 	for _, file := range filenames {
 		emitted := ts.files[file]
-		sort.Slice(emitted.Template, func(i int, j int) bool {
-			if emitted.Template[i].Partial != emitted.Template[j].Partial {
-				return order[emitted.Template[i].Partial] < order[emitted.Template[j].Partial]
-			}
-			if emitted.Template[i].SortType != emitted.Template[j].SortType {
-				return emitted.Template[i].SortType < emitted.Template[j].SortType
-			}
-			return emitted.Template[i].SortName < emitted.Template[j].SortName
+		slices.SortStableFunc(emitted.Template, func(a, b xo.Template) int {
+			return cmp.Or(
+				cmp.Compare(order[a.Partial], order[b.Partial]),
+				cmp.Compare(a.SortType, b.SortType),
+				cmp.Compare(a.SortName, b.SortName),
+			)
 		})
 		for _, tpl := range emitted.Template {
 			if tpl.Src == "" {
