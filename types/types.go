@@ -78,6 +78,7 @@ type Proc struct {
 	Params     []Field `json:"params,omitempty"`
 	Returns    []Field `json:"return,omitempty"`
 	Void       bool    `json:"void,omitempty"`
+	Table      bool    `json:"table,omitempty"` // returns the rows of a table
 	Definition string  `json:"definition,omitempty"`
 }
 

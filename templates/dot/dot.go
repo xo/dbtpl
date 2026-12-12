@@ -10,7 +10,9 @@ import (
 	"strings"
 	"text/template"
 
-	"github.com/kenshaw/snaker"
+	"github.com/xo/ox/strcase"
+
+	"github.com/xo/dbtpl/loader"
 	xo "github.com/xo/dbtpl/types"
 )
 
@@ -48,6 +50,12 @@ func Init(ctx context.Context, f func(xo.TemplateType)) error {
 				Desc:       "enable edge directions",
 				Default:    true,
 			},
+			{
+				ContextKey: EdgeLabelKey,
+				Type:       "string",
+				Desc:       "edge label: the foreign key name, its columns, or none",
+				Enums:      []string{"name", "columns", "none"},
+			},
 		},
 		Funcs: NewFuncs,
 		Process: func(ctx context.Context, _ string, set *xo.Set, emit func(xo.Template)) error {
@@ -77,6 +85,7 @@ type Funcs struct {
 	color     string
 	row       *template.Template
 	direction bool
+	edgeLabel string
 }
 
 // NewFuncs creates a set of template funcs for the context.
@@ -88,13 +97,14 @@ func NewFuncs(ctx context.Context, _ string) (template.FuncMap, error) {
 		return nil, err
 	}
 	funcs := &Funcs{
-		driver:    driver,
+		driver:    string(loader.Profile(ctx).Family),
 		schema:    schema,
 		defaults:  Defaults(ctx),
 		bold:      Bold(ctx),
 		color:     Color(ctx),
 		row:       row,
 		direction: Direction(ctx),
+		edgeLabel: EdgeLabel(ctx),
 	}
 	return funcs.FuncMap(), nil
 }
@@ -107,6 +117,7 @@ func (f *Funcs) FuncMap() template.FuncMap {
 		"header":    f.header,
 		"row":       f.rowfn,
 		"edge":      f.edge,
+		"edgeattrs": f.edgeattrs,
 		"quotes":    quotes,
 		"normalize": normalize,
 	}
@@ -142,6 +153,29 @@ func (f *Funcs) edge(table xo.Table, fkey xo.ForeignKey, i int) string {
 	return fmt.Sprintf("%s:%s%s -> %s:%s%s", node, row, dirFrom, toNode, toRow, dirTo)
 }
 
+// edgeattrs returns the attributes of the edge of the i-th field of a
+// foreign key. The label draws at the middle of the edge, so that it stays
+// beside its own edge where several edges end at the same column. The
+// tooltip always holds the name of the foreign key. Only the edge of the
+// first field of a foreign key on more than one column has a label, so that
+// the label does not repeat.
+func (f *Funcs) edgeattrs(fkey xo.ForeignKey, i int) string {
+	attrs := []string{"tooltip=" + quotes(fkey.Name)}
+	var label string
+	switch f.edgeLabel {
+	case "name", "":
+		if i == 0 {
+			label = fkey.Name
+		}
+	case "columns":
+		label = fkey.Fields[i].Name + " → " + fkey.RefFields[i].Name
+	}
+	if label != "" {
+		attrs = append([]string{"label=" + quotes(label)}, attrs...)
+	}
+	return strings.Join(attrs, ", ")
+}
+
 // schemafn takes a series of names and joins them with the schema name.
 func (f *Funcs) schemafn(names ...string) string {
 	s, n := f.schema, strings.Join(names, ".")
@@ -163,7 +197,7 @@ func quotes(v string) string {
 }
 
 func normalize(v string) string {
-	return snaker.CamelToSnakeIdentifier(snaker.ForceCamelIdentifier(v))
+	return strcase.CamelToSnakeIdentifier(strcase.ForceCamelIdentifier(v))
 }
 
 // Context keys.
@@ -173,6 +207,7 @@ var (
 	BoldKey      xo.ContextKey = "bold"
 	RowKey       xo.ContextKey = "row"
 	ColorKey     xo.ContextKey = "color"
+	EdgeLabelKey xo.ContextKey = "edge-label"
 )
 
 // Defaults returns defaults from the context.
@@ -203,4 +238,10 @@ func Row(ctx context.Context) string {
 func Direction(ctx context.Context) bool {
 	b, _ := ctx.Value(DirectionKey).(bool)
 	return b
+}
+
+// EdgeLabel returns the edge label from the context.
+func EdgeLabel(ctx context.Context) string {
+	s, _ := ctx.Value(EdgeLabelKey).(string)
+	return s
 }

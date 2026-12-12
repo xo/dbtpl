@@ -95,19 +95,19 @@ func (err ErrInvalid{{ $e.GoName }}) Error() string {
 
 {{ define "foreignkey" }}
 {{- $k := .Data -}}
-// {{ func_name_context $k }} returns the {{ $k.RefTable }} associated with the [{{ $k.Table.GoName }}]'s ({{ names "" $k.Fields }}).
+// {{ func_name_context $k }} returns the [{{ $k.RefTable }}] associated with the [{{ $k.Table.GoName }}]'s ({{ names "" $k.Fields }}).
 //
 // Generated from foreign key '{{ $k.SQLName }}'.
 {{ recv_context $k.Table $k }} {
-	return {{ foreign_key_context $k }}
+	{{ foreign_key_guard $k }}return {{ foreign_key_context $k }}
 }
 {{- if context_both }}
 
-// {{ func_name $k }} returns the {{ $k.RefTable }} associated with the {{ $k.Table }}'s ({{ names "" $k.Fields }}).
+// {{ func_name $k }} returns the [{{ $k.RefTable }}] associated with the {{ $k.Table }}'s ({{ names "" $k.Fields }}).
 //
 // Generated from foreign key '{{ $k.SQLName }}'.
 {{ recv $k.Table $k }} {
-	return {{ foreign_key $k }}
+	{{ foreign_key_guard $k }}return {{ foreign_key $k }}
 }
 {{- end }}
 {{ end }}
@@ -173,9 +173,41 @@ func (err ErrInvalid{{ $e.GoName }}) Error() string {
 {{ define "procs" }}
 {{- $ps := .Data -}}
 {{- range $p := $ps -}}
+{{- if $p.Table -}}
+// {{ result_name $p }} is a row that the {{ $p.Type }} '{{ $p.Signature }}' returns.
+type {{ result_name $p }} struct {
+{{ range $p.Returns -}}
+	{{ field . }}
+{{ end -}}
+}
+
+{{ end -}}
 // {{ func_name_context $p }} calls the stored {{ $p.Type }} '{{ $p.Signature }}' on db.
 {{ func_context $p }} {
-{{- if and (driver "mysql") (eq $p.Type "procedure") (not $p.Void) }}
+{{- if $p.Table }}
+	// call {{ schema $p.SQLName }}
+	{{ sqlstr "proc" $p }}
+	// run
+	logf(sqlstr, {{ params $p.Params false }})
+	rows, err := {{ db "Query" $p }}
+	if err != nil {
+		return nil, logerror(err)
+	}
+	defer rows.Close()
+	// load results
+	var res []*{{ result_name $p }}
+	for rows.Next() {
+		var r {{ result_name $p }}
+		if err := rows.Scan({{ range $i, $r := $p.Returns }}{{ if $i }}, {{ end }}&r.{{ $r.GoName }}{{ end }}); err != nil {
+			return nil, logerror(err)
+		}
+		res = append(res, &r)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, logerror(err)
+	}
+	return res, nil
+{{- else if and (family "mysql") (eq $p.Type "procedure") (not $p.Void) }}
 	// At the moment, the Go MySQL driver does not support stored procedures
 	// with out parameters
 	return {{ zero $p.Returns }}, fmt.Errorf("unsupported")
@@ -188,7 +220,7 @@ func (err ErrInvalid{{ $e.GoName }}) Error() string {
 	var {{ check_name .GoName }} {{ type .Type }}
 {{- end }}
 	logf(sqlstr, {{ params $p.Params false }})
-{{- if and (driver "sqlserver" "oracle") (eq $p.Type "procedure")}}
+{{- if and (family "sqlserver" "oracle") (eq $p.Type "procedure")}}
 	if _, err := {{ db_named "Exec" $p }}; err != nil {
 {{- else }}
 	if err := {{ db "QueryRow" $p }}.Scan({{ names "&" $p.Returns }}); err != nil {
@@ -198,7 +230,7 @@ func (err ErrInvalid{{ $e.GoName }}) Error() string {
 	return {{ range $p.Returns }}{{ check_name .GoName }}, {{ end }}nil
 {{- else }}
 	logf(sqlstr)
-{{- if driver "sqlserver" "oracle" }}
+{{- if family "sqlserver" "oracle" }}
 	if _, err := {{ db_named "Exec" $p }}; err != nil {
 {{- else }}
 	if _, err := {{ db "Exec" $p }}; err != nil {
@@ -268,33 +300,35 @@ func ({{ short $t }} *{{ $t.GoName }}) Deleted() bool {
 	// insert (primary key generated and returned by database)
 	{{ sqlstr "insert" $t }}
 	// run
-	{{ logf $t $t.PrimaryKeys }}
-{{ if (driver "postgres") -}}
-	if err := {{ db_prefix "QueryRow" true $t }}.Scan(&{{ short $t }}.{{ (index $t.PrimaryKeys 0).GoName }}); err != nil {
+	{{ logf $t (seq $t) }}
+{{ if (insert "returning" "then-return") -}}
+	if err := {{ db_prefix "QueryRow" true $t }}.Scan(&{{ short $t }}.{{ (seq $t).GoName }}); err != nil {
 		return logerror(err)
 	}
-{{- else if (driver "sqlserver") -}}
+{{- else if (insert "scope-identity") -}}
 	rows, err := {{ db_prefix "Query" true $t }}
 	if err != nil {
 		return logerror(err)
 	}
 	defer rows.Close()
-	// retrieve id
-	var id int64
+	// retrieve id, which is null when the insert failed; the error of the
+	// insert comes after it
+	var sid sql.NullInt64
 	for rows.Next() {
-		if err := rows.Scan(&id); err != nil {
+		if err := rows.Scan(&sid); err != nil {
 			return logerror(err)
 		}
 	}
 	if err := rows.Err(); err != nil {
 		return logerror(err)
 	}
-{{- else if (driver "oracle") -}}
+	id := sid.Int64
+{{- else if (insert "returning-into") -}}
 	var id int64
 	if _, err := {{ db_prefix "Exec" true $t (named "pk" "&id" true) }}; err != nil {
 		return logerror(err)
 	}
-{{- else -}}
+{{- else if (insert "last-insert-id") -}}
 	res, err := {{ db_prefix "Exec" true $t }}
 	if err != nil {
 		return logerror(err)
@@ -304,10 +338,20 @@ func ({{ short $t }} *{{ $t.GoName }}) Deleted() bool {
 	if err != nil {
 		return logerror(err)
 	}
+{{- else -}}
+	if _, err := {{ db_prefix "Exec" true $t }}; err != nil {
+		return logerror(err)
+	}
+{{- with insert_key $t }}
+	{{ . }}
+{{- else }}
+	// the database cannot return the key it made, and the table has no other
+	// unique columns, so the key is not set
 {{- end -}}
-{{ if not (driver "postgres") -}}
+{{- end -}}
+{{ if (insert "scope-identity" "returning-into" "last-insert-id") -}}
 	// set primary key
-	{{ short $t }}.{{ (index $t.PrimaryKeys 0).GoName }} = {{ (index $t.PrimaryKeys 0).Type }}(id)
+	{{ short $t }}.{{ (seq $t).GoName }} = {{ (seq $t).Type }}(id)
 {{- end }}
 {{- end }}
 	// set exists
@@ -334,7 +378,7 @@ func ({{ short $t }} *{{ $t.GoName }}) Deleted() bool {
 	case {{ short $t }}._deleted: // deleted
 		return logerror(&ErrUpdateFailed{ErrMarkedForDeletion})
 	}
-	// update with {{ if driver "postgres" }}composite {{ end }}primary key
+	// update with {{ if family "postgres" }}composite {{ end }}primary key
 	{{ sqlstr "update" $t }}
 	// run
 	{{ logf_update $t }}
@@ -369,6 +413,7 @@ func ({{ short $t }} *{{ $t.GoName }}) Deleted() bool {
 }
 {{- end }}
 
+{{ if upsert -}}
 // {{ func_name_context "Upsert" }} performs an upsert for [{{ $t.GoName }}].
 {{ recv_context $t "Upsert" }} {
 	switch {
@@ -392,6 +437,7 @@ func ({{ short $t }} *{{ $t.GoName }}) Deleted() bool {
 {{ recv $t "Upsert" }} {
 	return {{ short $t }}.UpsertContext(context.Background(), db)
 }
+{{- end -}}
 {{- end -}}
 {{- end }}
 

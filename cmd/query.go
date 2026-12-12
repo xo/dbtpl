@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/xo/dbtpl/dialect"
 	"github.com/xo/dbtpl/loader"
 	xo "github.com/xo/dbtpl/types"
 )
@@ -80,13 +81,20 @@ func parseQuery(ctx context.Context, sqlstr, delimiter string, interpolate, trim
 	if err != nil {
 		return nil, nil, nil, nil, err
 	}
-	// build introspection query
+	// build introspection query, with a value for each parameter that the
+	// query reads no rows with: 0 for a number, because LIMIT and TOP do not
+	// take NULL, and NULL for any other type
 	istr, _, err := parseQueryFields(
 		sqlstr,
 		delimiter,
 		interpolate,
 		false,
-		func(int) string { return "NULL" },
+		func(n int) string {
+			if numberRE.MatchString(fields[n].Type.Type) {
+				return "0"
+			}
+			return "NULL"
+		},
 	)
 	if err != nil {
 		return nil, nil, nil, nil, err
@@ -209,16 +217,81 @@ func loadQueryFields(ctx context.Context, query []string, fields string, allowNu
 	return f(ctx, query, allowNulls, flat)
 }
 
-// introspect creates a view of a query, introspecting the query's columns and
-// returning as fields.
+// introspect returns the columns of a query as fields.
 //
-// Creates a temporary view/table, retrieves its column definitions and
-// dropping the temporary view/table.
+// Where the database can make a view, it makes a view of the query on one
+// connection, reads the columns of the view through dbmeta and drops the view,
+// because the catalog says which columns can be NULL. Where it cannot, it asks
+// the driver for the columns of a result with no rows.
 func introspect(ctx context.Context, query []string, allowNulls, flat bool) ([]xo.Field, error) {
+	driver, db, _ := xo.DriverDbSchema(ctx)
+	conn, err := db.Conn(ctx)
+	if err != nil {
+		return nil, err
+	}
+	defer conn.Close()
+	ctx = loader.WithConn(ctx, conn)
+	var cols []*loader.Column
+	if loader.Profile(ctx).View {
+		cols, err = introspectView(ctx, query)
+	} else {
+		cols, err = loader.DescribeQuery(ctx, query)
+	}
+	if err != nil {
+		return nil, err
+	}
+	// process columns
+	var fields []xo.Field
+	for i, col := range cols {
+		name, err := fieldName(i+1, col.ColumnName)
+		if err != nil {
+			return nil, err
+		}
+		// get type
+		d, err := xo.ParseType(col.DataType, driver)
+		if err != nil {
+			return nil, err
+		}
+		if allowNulls {
+			d.Nullable = !col.NotNull
+		}
+		fields = append(fields, xo.Field{
+			Name: name,
+			Type: d,
+		})
+	}
+	return fields, nil
+}
+
+// numberRE matches the Go number types that a query parameter can have.
+var numberRE = regexp.MustCompile(`^u?int(8|16|32|64)?$|^float(32|64)$`)
+
+// identRE matches a name that a Go field can be made from.
+var identRE = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
+
+// callRE matches a call to a function with nothing after it, such as
+// count(*), whose name a database gives a column that has no AS.
+var callRE = regexp.MustCompile(`^([A-Za-z_][A-Za-z0-9_]*)\s*\(.*\)$`)
+
+// fieldName returns the name of the field for column n of a query, named
+// name. A call such as count(*) gives the name of the function. Any other
+// name that is not a word, such as 1 or a + b, cannot name a Go field, and
+// the column must be named with AS.
+func fieldName(n int, name string) (string, error) {
+	switch m := callRE.FindStringSubmatch(name); {
+	case identRE.MatchString(name):
+		return name, nil
+	case m != nil:
+		return m[1], nil
+	}
+	return "", fmt.Errorf("column %d of the query, %q, has no name that a Go field can take: name it with AS", n, name)
+}
+
+// introspectView makes a view of the query, reads its columns and drops it.
+func introspectView(ctx context.Context, query []string) (_ []*loader.Column, err error) {
 	// determine prefix
-	driver, _, _ := xo.DriverDbSchema(ctx)
 	prefix := "_xo_"
-	if driver == "oracle" {
+	if loader.Profile(ctx).Family == dialect.Oracle {
 		prefix = "XO$"
 	}
 	// create random id
@@ -229,10 +302,24 @@ func introspect(ctx context.Context, query []string, allowNulls, flat bool) ([]x
 		}
 		return prefix + string(buf)
 	}(rand.New(rand.NewSource(time.Now().UTC().UnixNano())))
+	if loader.FoldsUpper(ctx) {
+		// the database keeps a name that is not quoted in upper case, as
+		// Oracle does, and the columns are read by that name
+		id = strings.ToUpper(id)
+	}
 	// create introspection view
 	if _, err := loader.ViewCreate(ctx, id, query); err != nil {
 		return nil, err
 	}
+	// drop the view, even when reading it fails
+	defer func() {
+		if _, e := loader.ViewTruncate(ctx, id); e != nil && err == nil {
+			err = e
+		}
+		if _, e := loader.ViewDrop(ctx, id); e != nil && err == nil {
+			err = e
+		}
+	}()
 	// determine schema the view was created in (if applicable)
 	schema, err := loader.ViewSchema(ctx, id)
 	switch {
@@ -242,35 +329,7 @@ func introspect(ctx context.Context, query []string, allowNulls, flat bool) ([]x
 		ctx = context.WithValue(ctx, xo.SchemaKey, schema)
 	}
 	// retrieve column info
-	cols, err := loader.TableColumns(ctx, id)
-	if err != nil {
-		return nil, err
-	}
-	// truncate view
-	if _, err := loader.ViewTruncate(ctx, id); err != nil {
-		return nil, err
-	}
-	// drop view
-	if _, err := loader.ViewDrop(ctx, id); err != nil {
-		return nil, err
-	}
-	// process columns
-	var fields []xo.Field
-	for _, col := range cols {
-		// get type
-		d, err := xo.ParseType(col.DataType, driver)
-		if err != nil {
-			return nil, err
-		}
-		if allowNulls {
-			d.Nullable = !col.NotNull
-		}
-		fields = append(fields, xo.Field{
-			Name: col.ColumnName,
-			Type: d,
-		})
-	}
-	return fields, nil
+	return loader.TableColumns(ctx, id)
 }
 
 // letters are used for random IDs.

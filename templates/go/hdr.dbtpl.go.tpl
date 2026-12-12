@@ -24,9 +24,8 @@ import (
 	"regexp"
 	"strings"
 	"time"
-{{- if driver "postgres" }}
-	"github.com/lib/pq"
-	"github.com/lib/pq/hstore"
+{{- if family "postgres" }}
+	"github.com/jackc/pgx/v5/stdlib"
 {{ end }}{{ range imports }}
 	{{ with .Alias }}{{ . }} {{ end }}{{ .Pkg }}
 {{ end }}

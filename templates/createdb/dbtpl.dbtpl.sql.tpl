@@ -5,7 +5,7 @@
 
 {{ define "createdb" -}}
 {{- $s := .Data -}}
-{{ if and $s.Enums (driver "postgres") }}
+{{ if and $s.Enums (family "postgres") }}
 {{ range $e := $s.Enums }}
 -- enum {{ $e.Name }}
 CREATE TYPE {{ esc $e.Name }} AS ENUM (

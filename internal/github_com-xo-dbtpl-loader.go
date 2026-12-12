@@ -3,6 +3,8 @@
 package internal
 
 import (
+	"context"
+	"database/sql"
 	"github.com/xo/dbtpl/loader"
 	"reflect"
 )
@@ -10,40 +12,70 @@ import (
 func init() {
 	Symbols["github.com/xo/dbtpl/loader/loader"] = map[string]reflect.Value{
 		// function, constant and variable definitions
-		"EnumValues":           reflect.ValueOf(loader.EnumValues),
-		"Enums":                reflect.ValueOf(loader.Enums),
-		"Flags":                reflect.ValueOf(loader.Flags),
-		"IndexColumns":         reflect.ValueOf(loader.IndexColumns),
-		"MysqlEnumValues":      reflect.ValueOf(loader.MysqlEnumValues),
-		"MysqlGoType":          reflect.ValueOf(loader.MysqlGoType),
-		"NthParam":             reflect.ValueOf(loader.NthParam),
-		"OracleGoType":         reflect.ValueOf(loader.OracleGoType),
-		"PQPostgresGoType":     reflect.ValueOf(loader.PQPostgresGoType),
-		"PostgresFlags":        reflect.ValueOf(loader.PostgresFlags),
-		"PostgresGoType":       reflect.ValueOf(loader.PostgresGoType),
-		"PostgresIndexColumns": reflect.ValueOf(loader.PostgresIndexColumns),
-		"PostgresTableColumns": reflect.ValueOf(loader.PostgresTableColumns),
-		"PostgresViewStrip":    reflect.ValueOf(loader.PostgresViewStrip),
-		"ProcParams":           reflect.ValueOf(loader.ProcParams),
-		"Procs":                reflect.ValueOf(loader.Procs),
-		"Register":             reflect.ValueOf(loader.Register),
-		"Schema":               reflect.ValueOf(loader.Schema),
-		"Sqlite3GoType":        reflect.ValueOf(loader.Sqlite3GoType),
-		"SqlserverGoType":      reflect.ValueOf(loader.SqlserverGoType),
-		"SqlserverViewStrip":   reflect.ValueOf(loader.SqlserverViewStrip),
-		"StdlibPostgresGoType": reflect.ValueOf(loader.StdlibPostgresGoType),
-		"TableColumns":         reflect.ValueOf(loader.TableColumns),
-		"TableForeignKeys":     reflect.ValueOf(loader.TableForeignKeys),
-		"TableIndexes":         reflect.ValueOf(loader.TableIndexes),
-		"TableSequences":       reflect.ValueOf(loader.TableSequences),
-		"Tables":               reflect.ValueOf(loader.Tables),
-		"ViewCreate":           reflect.ValueOf(loader.ViewCreate),
-		"ViewDrop":             reflect.ValueOf(loader.ViewDrop),
-		"ViewSchema":           reflect.ValueOf(loader.ViewSchema),
-		"ViewStrip":            reflect.ValueOf(loader.ViewStrip),
-		"ViewTruncate":         reflect.ValueOf(loader.ViewTruncate),
+		"DescribeQuery":      reflect.ValueOf(loader.DescribeQuery),
+		"EnumValues":         reflect.ValueOf(loader.EnumValues),
+		"Enums":              reflect.ValueOf(loader.Enums),
+		"ErrNoModel":         reflect.ValueOf(loader.ErrNoModel),
+		"ErrNotOpen":         reflect.ValueOf(loader.ErrNotOpen),
+		"FoldsUpper":         reflect.ValueOf(loader.FoldsUpper),
+		"GenericGoType":      reflect.ValueOf(loader.GenericGoType),
+		"GoTypeFor":          reflect.ValueOf(loader.GoTypeFor),
+		"IndexColumns":       reflect.ValueOf(loader.IndexColumns),
+		"MysqlEnumValues":    reflect.ValueOf(loader.MysqlEnumValues),
+		"MysqlGoType":        reflect.ValueOf(loader.MysqlGoType),
+		"NeedsQuote":         reflect.ValueOf(loader.NeedsQuote),
+		"NthParam":           reflect.ValueOf(loader.NthParam),
+		"Open":               reflect.ValueOf(loader.Open),
+		"OracleGoType":       reflect.ValueOf(loader.OracleGoType),
+		"PostgresGoType":     reflect.ValueOf(loader.PostgresGoType),
+		"PostgresViewStrip":  reflect.ValueOf(loader.PostgresViewStrip),
+		"ProcParams":         reflect.ValueOf(loader.ProcParams),
+		"Procs":              reflect.ValueOf(loader.Procs),
+		"Profile":            reflect.ValueOf(loader.Profile),
+		"Schema":             reflect.ValueOf(loader.Schema),
+		"SplitEnum":          reflect.ValueOf(loader.SplitEnum),
+		"Sqlite3GoType":      reflect.ValueOf(loader.Sqlite3GoType),
+		"SqlserverGoType":    reflect.ValueOf(loader.SqlserverGoType),
+		"SqlserverViewStrip": reflect.ValueOf(loader.SqlserverViewStrip),
+		"TableColumns":       reflect.ValueOf(loader.TableColumns),
+		"TableForeignKeys":   reflect.ValueOf(loader.TableForeignKeys),
+		"TableIndexes":       reflect.ValueOf(loader.TableIndexes),
+		"TableSequences":     reflect.ValueOf(loader.TableSequences),
+		"Tables":             reflect.ValueOf(loader.Tables),
+		"ViewCreate":         reflect.ValueOf(loader.ViewCreate),
+		"ViewDrop":           reflect.ValueOf(loader.ViewDrop),
+		"ViewSchema":         reflect.ValueOf(loader.ViewSchema),
+		"ViewStrip":          reflect.ValueOf(loader.ViewStrip),
+		"ViewTruncate":       reflect.ValueOf(loader.ViewTruncate),
+		"WithConn":           reflect.ValueOf(loader.WithConn),
+		"WithLogger":         reflect.ValueOf(loader.WithLogger),
 
 		// type definitions
-		"Loader": reflect.ValueOf((*loader.Loader)(nil)),
+		"Column":      reflect.ValueOf((*loader.Column)(nil)),
+		"Enum":        reflect.ValueOf((*loader.Enum)(nil)),
+		"EnumValue":   reflect.ValueOf((*loader.EnumValue)(nil)),
+		"Error":       reflect.ValueOf((*loader.Error)(nil)),
+		"Execer":      reflect.ValueOf((*loader.Execer)(nil)),
+		"ForeignKey":  reflect.ValueOf((*loader.ForeignKey)(nil)),
+		"GoTypeFunc":  reflect.ValueOf((*loader.GoTypeFunc)(nil)),
+		"Index":       reflect.ValueOf((*loader.Index)(nil)),
+		"IndexColumn": reflect.ValueOf((*loader.IndexColumn)(nil)),
+		"Proc":        reflect.ValueOf((*loader.Proc)(nil)),
+		"ProcParam":   reflect.ValueOf((*loader.ProcParam)(nil)),
+		"Sequence":    reflect.ValueOf((*loader.Sequence)(nil)),
+		"Table":       reflect.ValueOf((*loader.Table)(nil)),
+
+		// interface wrapper definitions
+		"_Execer": reflect.ValueOf((*_github_com_xo_dbtpl_loader_Execer)(nil)),
 	}
+}
+
+// _github_com_xo_dbtpl_loader_Execer is an interface wrapper for Execer type
+type _github_com_xo_dbtpl_loader_Execer struct {
+	IValue       interface{}
+	WExecContext func(a0 context.Context, a1 string, a2 ...any) (sql.Result, error)
+}
+
+func (W _github_com_xo_dbtpl_loader_Execer) ExecContext(a0 context.Context, a1 string, a2 ...any) (sql.Result, error) {
+	return W.WExecContext(a0, a1, a2...)
 }

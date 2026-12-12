@@ -17,6 +17,7 @@ import (
 
 	"github.com/traefik/yaegi/interp"
 	"github.com/traefik/yaegi/stdlib"
+
 	"github.com/xo/dbtpl/internal"
 	xo "github.com/xo/dbtpl/types"
 )
@@ -219,8 +220,6 @@ func (ts *Templates) Pre(ctx context.Context, outDir string, mode string, set *x
 		return
 	case target.Type.Pre == nil:
 		return
-	}
-	if target.Type.Pre == nil {
 	}
 	out := os.DirFS(outDir)
 	ts.err = target.Type.Pre(ctx, mode, set, out, ts.addFile(ctx))

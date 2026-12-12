@@ -5,13 +5,15 @@ import (
 	"fmt"
 	"os"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
 
-	"github.com/kenshaw/inflector"
+	"github.com/xo/ox/strcase"
+
+	"github.com/xo/dbtpl/dialect"
 	"github.com/xo/dbtpl/loader"
-	"github.com/xo/dbtpl/models"
 	xo "github.com/xo/dbtpl/types"
 )
 
@@ -37,7 +39,7 @@ func loadSchema(ctx context.Context, set *xo.Set, args *Args) error {
 		return err
 	}
 	// fix enums for mysql
-	if driver == "mysql" {
+	if loader.Profile(ctx).Family == dialect.MySQL {
 		for i := range len(schema.Tables) {
 			for j := range len(schema.Tables[i].Columns) {
 				if e := schema.EnumByName(schema.Tables[i].Columns[j].Type.Type); e != nil {
@@ -132,6 +134,7 @@ func loadProcs(ctx context.Context, args *Args) ([]xo.Proc, error) {
 				Name: name,
 				Type: d,
 			}),
+			Table:      proc.IsTable,
 			Definition: strings.TrimSpace(proc.ProcDef),
 		}
 		// load proc parameters
@@ -207,7 +210,7 @@ func loadTables(ctx context.Context, args *Args, typ string) ([]xo.Table, error)
 		}
 		// fix multi-line comments
 		if t.Definition != "" {
-			t.Definition = strings.Replace(t.Definition, "\n", " ", -1)
+			t.Definition = strings.ReplaceAll(t.Definition, "\n", " ")
 		}
 
 		// process columns
@@ -272,7 +275,7 @@ func loadColumns(ctx context.Context, args *Args, table *xo.Table) error {
 		}
 		// fix multi-line comments
 		if col.Comment != "" {
-			col.Comment = strings.Replace(col.Comment, "\n", " ", -1)
+			col.Comment = strings.ReplaceAll(col.Comment, "\n", " ")
 		}
 
 		table.Columns = append(table.Columns, col)
@@ -308,6 +311,10 @@ func loadTableIndexes(ctx context.Context, args *Args, table *xo.Table) error {
 		if err := loadIndexColumns(ctx, args, table, index); err != nil {
 			return err
 		}
+		if len(index.Fields) == 0 {
+			// an index on an expression, which the loader gives no columns
+			continue
+		}
 		// load index func name
 		index.Func = indexFuncName(*index, table.Name, args.SchemaParams.UseIndexNames)
 		table.Indexes = append(table.Indexes, *index)
@@ -318,8 +325,8 @@ func loadTableIndexes(ctx context.Context, args *Args, table *xo.Table) error {
 	// sqlite doesn't define primary keys in its index list.
 	// however, oracle is omitted because indexes for primary keys are not marked
 	// as such from introspection queries.
-	driver, _, _ := xo.DriverDbSchema(ctx)
-	if driver != "oracle" && !priIxLoaded && len(pkeys) != 0 {
+	family := loader.Profile(ctx).Family
+	if family != dialect.Oracle && !priIxLoaded && len(pkeys) != 0 {
 		indexName := table.Name + "_"
 		for _, pkey := range pkeys {
 			indexName += pkey.Name + "_"
@@ -332,7 +339,7 @@ func loadTableIndexes(ctx context.Context, args *Args, table *xo.Table) error {
 		}
 		index.Func = indexFuncName(index, table.Name, args.SchemaParams.UseIndexNames)
 		table.Indexes = append(table.Indexes, index)
-	} else if driver == "oracle" && len(table.PrimaryKeys) != 0 {
+	} else if family == dialect.Oracle && len(table.PrimaryKeys) != 0 {
 	loop:
 		for i, index := range table.Indexes {
 			for _, field := range index.Fields {
@@ -421,11 +428,16 @@ func loadTableForeignKeys(ctx context.Context, args *Args, tables []xo.Table, ta
 		}
 		// determine foreign key func name
 		fkey.Func = resolveFkName(fkey, table, args.SchemaParams.FkMode)
-		// foreign key called func name
+		// foreign key called func name, from the unique index on the
+		// referenced columns, with the columns in the order of the index
 		fkey.RefFunc = indexFuncName(xo.Index{
 			IsUnique: true,
 			Fields:   fkey.RefFields,
 		}, fkey.RefTable, false)
+		if index, ok := refIndex(tables, fkey); ok {
+			fkey.Fields, fkey.RefFields = inIndexOrder(index, fkey.Fields, fkey.RefFields)
+			fkey.RefFunc = index.Func
+		}
 		fkeys = append(fkeys, fkey)
 	}
 	// sort fkeys
@@ -461,7 +473,7 @@ func validType(args *Args, skipIncludes bool, names ...string) bool {
 
 // checkFk checks that the foreign key has a matching field, ref table, and ref
 // field
-func checkFk(tables []xo.Table, table xo.Table, fkey *models.ForeignKey, field *xo.Field, refTable *xo.Table, refField *xo.Field) error {
+func checkFk(tables []xo.Table, table xo.Table, fkey *loader.ForeignKey, field *xo.Field, refTable *xo.Table, refField *xo.Field) error {
 	// find field from columns
 	var fieldFound, refTableFound, refFieldFound bool
 	for _, c := range table.Columns {
@@ -493,6 +505,38 @@ func checkFk(tables []xo.Table, table xo.Table, fkey *models.ForeignKey, field *
 		return fmt.Errorf("could not find field, refTable, or refField for table %q foreign key %q", table.Name, fkey.ForeignKeyName)
 	}
 	return nil
+}
+
+// refIndex returns the unique index of the referenced table of a foreign key
+// that holds the same columns as the foreign key refers to, in any order.
+func refIndex(tables []xo.Table, fkey xo.ForeignKey) (xo.Index, bool) {
+	for _, t := range tables {
+		if t.Name != fkey.RefTable {
+			continue
+		}
+		for _, index := range t.Indexes {
+			if !index.IsUnique && !index.IsPrimary || len(index.Fields) != len(fkey.RefFields) {
+				continue
+			}
+			if !slices.ContainsFunc(index.Fields, func(f xo.Field) bool {
+				return !slices.ContainsFunc(fkey.RefFields, func(r xo.Field) bool { return r.Name == f.Name })
+			}) {
+				return index, true
+			}
+		}
+	}
+	return xo.Index{}, false
+}
+
+// inIndexOrder returns the fields of a foreign key and the fields they refer
+// to, ordered as the referenced fields are in the index.
+func inIndexOrder(index xo.Index, fields, refFields []xo.Field) ([]xo.Field, []xo.Field) {
+	f, r := make([]xo.Field, 0, len(fields)), make([]xo.Field, 0, len(refFields))
+	for _, field := range index.Fields {
+		i := slices.IndexFunc(refFields, func(r xo.Field) bool { return r.Name == field.Name })
+		f, r = append(f, fields[i]), append(r, refFields[i])
+	}
+	return f, r
 }
 
 // resolveFkName returns the foreign key name for the passed foreign key.
@@ -548,7 +592,7 @@ func resolveFkName(fkey xo.ForeignKey, table xo.Table, mode string) string {
 func indexFuncName(index xo.Index, tableName string, useIndexNames bool) string {
 	// func name
 	if index.IsUnique {
-		tableName = inflector.Singularize(tableName)
+		tableName = strcase.Singularize(tableName)
 	}
 	name := indexName(index.Name, tableName)
 	if useIndexNames && name != "" {
@@ -583,10 +627,7 @@ func indexName(name, tableName string) string {
 // indexSuffixRE is the regexp of index name suffixes that will be chopped off.
 var indexSuffixRE = regexp.MustCompile(`(?i)_(ix|idx|index|pkey|ukey|key)$`)
 
-// singuralize will singularize a identifier, returning in CamelCase.
+// singularize returns s with its last word in the singular.
 func singularize(s string) string {
-	if i := strings.LastIndex(s, "_"); i != -1 {
-		return s[:i+1] + inflector.Singularize(s[i+1:])
-	}
-	return inflector.Singularize(s)
+	return strcase.Singularize(s)
 }

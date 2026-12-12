@@ -1,4 +1,4 @@
-// ackage cmd provides dbtpl command-line application logic.
+// Package cmd provides dbtpl command-line application logic.
 package cmd
 
 import (
@@ -14,18 +14,29 @@ import (
 	"strings"
 
 	"github.com/kenshaw/glob"
-	"github.com/kenshaw/snaker"
-	"github.com/xo/dbtpl/loader"
-	"github.com/xo/dbtpl/models"
-	"github.com/xo/dbtpl/templates"
-	xo "github.com/xo/dbtpl/types"
+	"github.com/xo/dbmeta"
 	"github.com/xo/dburl"
 	"github.com/xo/dburl/passfile"
 	"github.com/xo/ox"
-	_ "github.com/xo/ox/glob"
 	"github.com/xo/ox/otx"
+	"github.com/xo/ox/strcase"
 	"github.com/yookoala/realpath"
+
+	"github.com/xo/dbtpl/loader"
+	"github.com/xo/dbtpl/templates"
+	xo "github.com/xo/dbtpl/types"
 )
+
+// globT is the flag type of a glob.
+const globT ox.Type = "glob"
+
+func init() {
+	// ox dropped its glob module, so the type is registered here.
+	ox.RegisterTypeName(globT, "*glob.Glob")
+	ox.RegisterTextType(func() (*glob.Glob, error) {
+		return new(glob.Glob), nil
+	})
+}
 
 // Run runs the code generation.
 func Run(ctx context.Context, name string) {
@@ -176,7 +187,7 @@ func newTemplateSet(ctx context.Context, dir, template string) (*templates.Templ
 		ts.Use(template)
 	default:
 		// load specified template
-		s := snaker.SnakeToCamel(filepath.Base(dir))
+		s := strcase.SnakeToCamel(filepath.Base(dir))
 		s = strings.ReplaceAll(strings.ToLower(s), "_", "-")
 		// add template
 		var err error
@@ -293,7 +304,7 @@ func queryCommand(ts *templates.Templates, args *Args) ([]ox.Option, error) {
 			ox.Short("U"),
 		)
 	var err error
-	if fs, err = addFlags(fs, ts, args, true, false); err != nil {
+	if fs, err = addFlags(fs, ts, args, true); err != nil {
 		return nil, err
 	}
 	return []ox.Option{
@@ -323,14 +334,14 @@ func schemaCommand(ts *templates.Templates, args *Args) ([]ox.Option, error) {
 		Slice(
 			"include", "include types",
 			ox.Bind(&args.SchemaParams.Include),
-			ox.Elem(ox.GlobT),
+			ox.Elem(globT),
 			ox.Short("i"),
 		).
 		Slice(
 			"exclude", "exclude types",
 			ox.Bind(&args.SchemaParams.Exclude),
 			ox.Short("e"),
-			ox.Elem(ox.GlobT),
+			ox.Elem(globT),
 		).
 		Bool(
 			"use-index-names", "use index names as defined in schema for generated code",
@@ -338,7 +349,7 @@ func schemaCommand(ts *templates.Templates, args *Args) ([]ox.Option, error) {
 			ox.Short("j"),
 		)
 	var err error
-	if fs, err = addFlags(fs, ts, args, true, true); err != nil {
+	if fs, err = addFlags(fs, ts, args, true); err != nil {
 		return nil, err
 	}
 	return []ox.Option{
@@ -353,7 +364,7 @@ func schemaCommand(ts *templates.Templates, args *Args) ([]ox.Option, error) {
 
 // dumpCommand builds the dump command options.
 func dumpCommand(ts *templates.Templates, args *Args) ([]ox.Option, error) {
-	fs, err := addFlags(ox.Flags(), ts, args, false, false)
+	fs, err := addFlags(ox.Flags(), ts, args, false)
 	if err != nil {
 		return nil, err
 	}
@@ -406,12 +417,12 @@ func exec(mode string, ts *templates.Templates, args *Args) func(context.Context
 		ctx = buildContext(ctx, mode, ts, args)
 		// enable verbose output for sql queries
 		if args.Verbose {
-			models.SetLogger(func(str string, v ...any) {
+			ctx = loader.WithLogger(ctx, func(str string, v ...any) {
 				s, z := "SQL: %s\n", []any{str}
 				if len(v) != 0 {
 					s, z = s+"PARAMS: %v\n", append(z, v)
 				}
-				fmt.Printf(s+"\n", z...)
+				fmt.Fprintf(os.Stderr, s+"\n", z...)
 			})
 		}
 		// open database
@@ -498,7 +509,7 @@ func outFlags(fs *ox.FlagSet, args *Args) *ox.FlagSet {
 }
 
 // addFlags adds template flags to the flag set.
-func addFlags(fs *ox.FlagSet, ts *templates.Templates, args *Args, extraFlags, loaderFlags bool) (*ox.FlagSet, error) {
+func addFlags(fs *ox.FlagSet, ts *templates.Templates, args *Args, extraFlags bool) (*ox.FlagSet, error) {
 	fs = fs.
 		Var(
 			"template", "template type",
@@ -518,9 +529,6 @@ func addFlags(fs *ox.FlagSet, ts *templates.Templates, args *Args, extraFlags, l
 		for _, name := range ts.Targets() {
 			flags = append(flags, ts.Flags(name)...)
 		}
-	}
-	if loaderFlags {
-		flags = append(flags, loader.Flags()...)
 	}
 	var err error
 	for _, g := range flags {
@@ -543,7 +551,7 @@ func addFlag(fs *ox.FlagSet, g xo.FlagSet) (*ox.FlagSet, error) {
 	case "[]string":
 		typ = ox.SliceT
 	case "glob":
-		typ = ox.GlobT
+		typ = globT
 	default:
 		return nil, fmt.Errorf("unknown flag type %s", g.Flag.Type)
 	}
@@ -610,6 +618,11 @@ func checkArgs(mode string, ts *templates.Templates, args *Args) error {
 	if args.TemplateParams.SrcChanged && args.TemplateParams.TypeChanged {
 		return errors.New("--src and --template cannot be used together")
 	}
+	// a query that returns rows needs a name for its type, and the file
+	// written for it takes the same name
+	if mode == "query" && !args.QueryParams.Exec && args.QueryParams.Type == "" {
+		return errors.New("--type (-T) is required for a query that returns rows")
+	}
 	// read query string from stdin if not provided via --query
 	if mode == "query" && args.QueryParams.Query == "" {
 		buf, err := io.ReadAll(os.Stdin)
@@ -639,11 +652,8 @@ func buildContext(ctx context.Context, mode string, ts *templates.Templates, arg
 	ctx = context.WithValue(ctx, xo.SingleKey, args.OutParams.Single)
 	// add flags
 	flags := ts.Flags(args.TemplateParams.Type)
-	if mode == "schema" {
-		flags = append(flags, loader.Flags()...)
-	}
 	for _, g := range flags {
-		v, ok := otx.Any(ctx, g.Key())
+		v, ok := otx.Value(ctx, g.Key())
 		if !ok {
 			panic(fmt.Sprintf("param %q was not defined in context vars", g.Key()))
 		}
@@ -685,17 +695,8 @@ func open(ctx context.Context, urlstr, schema string) (context.Context, error) {
 	if err != nil {
 		return nil, err
 	}
-	// add driver, db, schema to context
-	ctx = context.WithValue(ctx, xo.DriverKey, u.Driver)
-	ctx = context.WithValue(ctx, xo.DbKey, db)
-	// determine schema
-	if schema == "" {
-		if schema, err = loader.Schema(ctx); err != nil {
-			return nil, err
-		}
-	}
-	ctx = context.WithValue(ctx, xo.SchemaKey, schema)
-	return ctx, nil
+	// read the dialect and the schema through dbmeta
+	return loader.Open(ctx, db, dbmeta.Dialect(u.Dialect), schema)
 }
 
 // load loads a set of queries or schemas.

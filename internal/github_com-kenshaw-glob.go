@@ -10,12 +10,21 @@ import (
 func init() {
 	Symbols["github.com/kenshaw/glob/glob"] = map[string]reflect.Value{
 		// function, constant and variable definitions
-		"Compile": reflect.ValueOf(glob.Compile),
-		"Must":    reflect.ValueOf(glob.Must),
-		"New":     reflect.ValueOf(glob.New),
-		"Quote":   reflect.ValueOf(glob.Quote),
+		"Compile":        reflect.ValueOf(glob.Compile),
+		"CompileHost":    reflect.ValueOf(glob.CompileHost),
+		"CompilePath":    reflect.ValueOf(glob.CompilePath),
+		"CompileWith":    reflect.ValueOf(glob.CompileWith),
+		"Must":           reflect.ValueOf(glob.Must),
+		"New":            reflect.ValueOf(glob.New),
+		"Quote":          reflect.ValueOf(glob.Quote),
+		"WithFold":       reflect.ValueOf(glob.WithFold),
+		"WithGlobstar":   reflect.ValueOf(glob.WithGlobstar),
+		"WithSeparators": reflect.ValueOf(glob.WithSeparators),
 
 		// type definitions
-		"Glob": reflect.ValueOf((*glob.Glob)(nil)),
+		"Glob":   reflect.ValueOf((*glob.Glob)(nil)),
+		"Host":   reflect.ValueOf((*glob.Host)(nil)),
+		"Option": reflect.ValueOf((*glob.Option)(nil)),
+		"Path":   reflect.ValueOf((*glob.Path)(nil)),
 	}
 }

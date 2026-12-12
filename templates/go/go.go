@@ -17,12 +17,13 @@ import (
 	"strings"
 	"text/template"
 
-	"github.com/kenshaw/inflector"
-	"github.com/kenshaw/snaker"
-	"github.com/xo/dbtpl/loader"
-	xo "github.com/xo/dbtpl/types"
+	"github.com/xo/ox/strcase"
 	"golang.org/x/tools/imports"
 	"mvdan.cc/gofumpt/format"
+
+	"github.com/xo/dbtpl/dialect"
+	"github.com/xo/dbtpl/loader"
+	xo "github.com/xo/dbtpl/types"
 )
 
 // Init registers the template.
@@ -115,12 +116,6 @@ func Init(ctx context.Context, f func(xo.TemplateType)) error {
 				Default:    "uint",
 			},
 			{
-				ContextKey: ArrayModeKey,
-				Type:       "string",
-				Desc:       "array type mode (postgres only)",
-				Enums:      []string{"stdlib", "pq"},
-			},
-			{
 				ContextKey: PkgKey,
 				Type:       "string",
 				Desc:       "package name",
@@ -139,7 +134,7 @@ func Init(ctx context.Context, f func(xo.TemplateType)) error {
 				ContextKey: UUIDKey,
 				Type:       "string",
 				Desc:       "uuid type package",
-				Default:    "github.com/google/uuid",
+				Default:    "uuid",
 			},
 			{
 				ContextKey: CustomKey,
@@ -198,7 +193,7 @@ func Init(ctx context.Context, f func(xo.TemplateType)) error {
 				ContextKey: OracleTypeKey,
 				Type:       "string",
 				Desc:       "oracle driver type",
-				Enums:      []string{"ora", "godror"},
+				Enums:      []string{"oracle", "ora", "godror"},
 			},
 		},
 		Funcs: func(ctx context.Context, _ string) (template.FuncMap, error) {
@@ -236,7 +231,7 @@ func Init(ctx context.Context, f func(xo.TemplateType)) error {
 			}
 			// If -2 is provided, skip package template outputs as requested.
 			// If -a is provided, skip to avoid duplicating the template.
-			if !NotFirst(ctx) && !Append(ctx) {
+			if !NotFirst(ctx) && !xo.Append(ctx) {
 				emit(xo.Template{
 					Partial: "db",
 					Dest:    "dbtpl.dbtpl.go",
@@ -246,7 +241,7 @@ func Init(ctx context.Context, f func(xo.TemplateType)) error {
 					files["dbtpl.dbtpl.go"] = true
 				}
 			}
-			if Append(ctx) {
+			if xo.Append(ctx) {
 				for filename := range files {
 					f, err := out.Open(filename)
 					switch {
@@ -339,6 +334,9 @@ func fileNames(ctx context.Context, mode string, set *xo.Set) (map[string]bool, 
 				addFile(camelExport(e.Name))
 			}
 			for _, p := range schema.Procs {
+				if hasCursor(p) {
+					continue
+				}
 				goName := camelExport(p.Name)
 				if p.Type == "function" {
 					addFile("sf_" + goName)
@@ -379,7 +377,7 @@ func emitQuery(ctx context.Context, query xo.Query, emit func(xo.Template)) erro
 		}
 	}
 	// emit type definition
-	if !query.Exec && !query.Flat && !Append(ctx) {
+	if !query.Exec && !query.Flat && !xo.Append(ctx) {
 		emit(xo.Template{
 			Partial:  "typedef",
 			Dest:     strings.ToLower(table.GoName) + ext,
@@ -458,7 +456,7 @@ func buildQueryName(query xo.Query) string {
 	// generate name if not specified
 	name := query.Type
 	if !query.One {
-		name = inflector.Pluralize(name)
+		name = strcase.Pluralize(name)
 	}
 	// add params
 	if len(query.Params) == 0 {
@@ -484,6 +482,20 @@ func emitSchema(ctx context.Context, schema xo.Schema, emit func(xo.Template)) e
 			Data:     enum,
 		})
 	}
+	// convert tables, so that a routine can see which names the types took
+	tables := append(schema.Tables, schema.Views...)
+	converted := make([]Table, len(tables))
+	taken := make(map[string]bool)
+	for i, t := range tables {
+		table, err := convertTable(ctx, t)
+		if err != nil {
+			return err
+		}
+		converted[i], taken[table.GoName] = table, true
+	}
+	for _, e := range schema.Enums {
+		taken[convertEnum(e).GoName] = true
+	}
 	// build procs
 	overloadMap := make(map[string][]Proc)
 	// procOrder ensures procs are always emitted in alphabetic order for
@@ -491,7 +503,7 @@ func emitSchema(ctx context.Context, schema xo.Schema, emit func(xo.Template)) e
 	var procOrder []string
 	for _, p := range schema.Procs {
 		var err error
-		if procOrder, err = convertProc(ctx, overloadMap, procOrder, p); err != nil {
+		if procOrder, err = convertProc(ctx, overloadMap, procOrder, taken, p); err != nil {
 			return err
 		}
 	}
@@ -506,19 +518,18 @@ func emitSchema(ctx context.Context, schema xo.Schema, emit func(xo.Template)) e
 		for i := range procs {
 			procs[i].Overloaded = len(procs) > 1
 		}
+		// The file is named for the routine, as fileNames names it, even when
+		// its Go name has a suffix.
 		emit(xo.Template{
-			Dest:     prefix + strings.ToLower(name) + ext,
+			Dest:     prefix + strings.ToLower(camelExport(procs[0].SQLName)) + ext,
 			Partial:  "procs",
 			SortName: prefix + name,
 			Data:     procs,
 		})
 	}
 	// emit tables
-	for _, t := range append(schema.Tables, schema.Views...) {
-		table, err := convertTable(ctx, t)
-		if err != nil {
-			return err
-		}
+	for n, t := range tables {
+		table := converted[n]
 		emit(xo.Template{
 			Dest:     strings.ToLower(table.GoName) + ext,
 			Partial:  "typedef",
@@ -526,12 +537,18 @@ func emitSchema(ctx context.Context, schema xo.Schema, emit func(xo.Template)) e
 			SortName: table.GoName,
 			Data:     table,
 		})
-		// emit indexes
+		// emit indexes. Two indexes on the same columns give the same func,
+		// and the first one is kept.
+		funcs := make(map[string]bool)
 		for _, i := range t.Indexes {
 			index, err := convertIndex(ctx, table, i)
 			if err != nil {
 				return err
 			}
+			if funcs[index.Func] {
+				continue
+			}
+			funcs[index.Func] = true
 			emit(xo.Template{
 				Dest:     strings.ToLower(table.GoName) + ext,
 				Partial:  "index",
@@ -580,15 +597,31 @@ func convertEnum(e xo.Enum) Enum {
 	}
 }
 
-// convertProc converts a xo.Proc.
-func convertProc(ctx context.Context, overloadMap map[string][]Proc, order []string, p xo.Proc) ([]string, error) {
+// convertProc converts a xo.Proc. A routine whose Go name a table, a view or
+// an enum took gets the suffix Proc or Func. A routine that takes or returns
+// a cursor is left out, because database/sql cannot pass one.
+func convertProc(ctx context.Context, overloadMap map[string][]Proc, order []string, taken map[string]bool, p xo.Proc) ([]string, error) {
 	_, _, schema := xo.DriverDbSchema(ctx)
+	if hasCursor(p) {
+		return order, nil
+	}
+	goName := camelExport(p.Name)
+	if taken[goName] {
+		if p.Type == "function" {
+			goName += "Func"
+		} else {
+			goName += "Proc"
+		}
+	}
 	proc := Proc{
 		Type:      p.Type,
-		GoName:    camelExport(p.Name),
+		GoName:    goName,
 		SQLName:   p.Name,
 		Signature: fmt.Sprintf("%s.%s", schema, p.Name),
 		Void:      p.Void,
+		// a database with no form for a call to a function that returns a
+		// table reads one row, as it did before
+		Table: p.Table && loader.Profile(ctx).TableFunc != "",
 	}
 	// proc params
 	var types []string
@@ -604,9 +637,13 @@ func convertProc(ctx context.Context, overloadMap map[string][]Proc, order []str
 	proc.Signature += "(" + strings.Join(types, ", ") + ")"
 	proc.OverloadedName = overloadedName(types, proc)
 	types = nil
-	// proc return
+	// proc return, which are the fields of a struct for a table
+	nameFn := camel
+	if proc.Table {
+		nameFn = camelExport
+	}
 	for _, z := range p.Returns {
-		f, err := convertField(ctx, camel, z)
+		f, err := convertField(ctx, nameFn, z)
 		if err != nil {
 			return nil, err
 		}
@@ -630,6 +667,31 @@ func convertProc(ctx context.Context, overloadMap map[string][]Proc, order []str
 	return order, nil
 }
 
+// hasCursor reports whether a routine takes or returns a cursor.
+func hasCursor(p xo.Proc) bool {
+	for _, z := range p.Params {
+		if isCursor(z.Type.Type) {
+			return true
+		}
+	}
+	for _, z := range p.Returns {
+		if isCursor(z.Type.Type) {
+			return true
+		}
+	}
+	return false
+}
+
+// isCursor reports whether a type is a cursor, such as the REF CURSOR of
+// Oracle or the refcursor of PostgreSQL.
+func isCursor(typ string) bool {
+	switch strings.ToLower(typ) {
+	case "ref cursor", "sys_refcursor", "refcursor":
+		return true
+	}
+	return false
+}
+
 // convertTable converts a xo.Table to a Table.
 func convertTable(ctx context.Context, t xo.Table) (Table, error) {
 	var cols, pkCols []Field
@@ -643,14 +705,53 @@ func convertTable(ctx context.Context, t xo.Table) (Table, error) {
 			pkCols = append(pkCols, f)
 		}
 	}
+	unique, err := uniqueKey(ctx, t)
+	if err != nil {
+		return Table{}, err
+	}
 	return Table{
 		GoName:      camelExport(singularize(t.Name)),
 		SQLName:     t.Name,
 		Fields:      cols,
 		PrimaryKeys: pkCols,
+		Unique:      unique,
 		Manual:      t.Manual,
 		Comment:     t.Definition,
 	}, nil
+}
+
+// uniqueKey returns the columns of the first unique index of a table that is
+// not its primary key, and whose columns the insert writes and cannot be
+// NULL. An insert reads the key of a row again by them, on a database that
+// cannot return the key it made. It returns nil when the table has no such
+// index.
+func uniqueKey(ctx context.Context, t xo.Table) ([]Field, error) {
+	cols := make(map[string]xo.Field, len(t.Columns))
+	for _, z := range t.Columns {
+		cols[z.Name] = z
+	}
+	for _, i := range t.Indexes {
+		if !i.IsUnique || i.IsPrimary || len(i.Fields) == 0 {
+			continue
+		}
+		var fields []Field
+		for _, z := range i.Fields {
+			c, ok := cols[z.Name]
+			if !ok || c.IsSequence || c.Type.Nullable {
+				fields = nil
+				break
+			}
+			f, err := convertField(ctx, camelExport, c)
+			if err != nil {
+				return nil, err
+			}
+			fields = append(fields, f)
+		}
+		if fields != nil {
+			return fields, nil
+		}
+	}
+	return nil, nil
 }
 
 func convertIndex(ctx context.Context, t Table, i xo.Index) (Index, error) {
@@ -739,28 +840,10 @@ func convertField(ctx context.Context, tf transformFunc, f xo.Field) (Field, err
 }
 
 func goType(ctx context.Context, typ xo.Type) (string, string, error) {
-	driver, _, schema := xo.DriverDbSchema(ctx)
-	var f func(xo.Type, string, string, string) (string, string, error)
-	switch driver {
-	case "mysql":
-		f = loader.MysqlGoType
-	case "oracle":
-		f = loader.OracleGoType
-	case "postgres":
-		switch mode := ArrayMode(ctx); mode {
-		case "stdlib":
-			f = loader.StdlibPostgresGoType
-		case "pq", "":
-			f = loader.PQPostgresGoType
-		default:
-			return "", "", fmt.Errorf("unknown array mode: %q", mode)
-		}
-	case "sqlite3":
-		f = loader.Sqlite3GoType
-	case "sqlserver":
-		f = loader.SqlserverGoType
-	default:
-		return "", "", fmt.Errorf("unknown driver %q", driver)
+	_, _, schema := xo.DriverDbSchema(ctx)
+	f, err := loader.GoTypeFor(ctx)
+	if err != nil {
+		return "", "", err
 	}
 	return f(typ, schema, Int32(ctx), Uint32(ctx))
 }
@@ -768,33 +851,56 @@ func goType(ctx context.Context, typ xo.Type) (string, string, error) {
 type transformFunc func(...string) string
 
 func snake(names ...string) string {
-	return snaker.CamelToSnake(strings.Join(names, "_"))
+	return strcase.CamelToSnake(strings.Join(names, "_"))
 }
 
 func camel(names ...string) string {
-	return snaker.ForceLowerCamelIdentifier(strings.Join(names, "_"))
+	return strcase.ForceLowerCamelIdentifier(digitsLast(strings.Join(names, "_")))
 }
 
 func camelExport(names ...string) string {
-	return snaker.ForceCamelIdentifier(strings.Join(names, "_"))
+	return strcase.ForceCamelIdentifier(digitsLast(strings.Join(names, "_")))
+}
+
+// digitsLast moves the digits at the start of a name to its end, as 1x to
+// x_1, because a Go name cannot start with a digit. Without the move, 1x, 2x
+// and 3x would all give the name X. A name of only digits, as 2026, gives
+// n_2026.
+func digitsLast(name string) string {
+	rest := strings.TrimLeft(name, "0123456789")
+	if rest == name {
+		return name
+	}
+	digits := name[:len(name)-len(rest)]
+	if rest = strings.TrimLeft(rest, "_- "); rest == "" {
+		return "n_" + digits
+	}
+	return rest + "_" + digits
 }
 
 const ext = ".dbtpl.go"
 
 // Funcs is a set of template funcs.
 type Funcs struct {
-	driver     string
-	schema     string
-	nth        func(int) string
-	first      bool
-	pkg        string
-	tags       []string
-	imports    []string
-	conflict   string
-	custom     string
-	escSchema  bool
-	escTable   bool
-	escColumn  bool
+	// driver is the family of the dialect, which decides the SQL syntax.
+	driver string
+	// dialect is the dbmeta dialect, which the driver template func tests.
+	dialect string
+	// profile is what the generator knows about the dialect.
+	profile   dialect.Profile
+	schema    string
+	nth       func(int) string
+	first     bool
+	pkg       string
+	tags      []string
+	imports   []string
+	conflict  string
+	custom    string
+	escSchema bool
+	escTable  bool
+	escColumn bool
+	// needsQuote reports whether a name must be quoted to name its object.
+	needsQuote func(string) bool
 	fieldtag   *template.Template
 	context    string
 	inject     string
@@ -828,9 +934,12 @@ func NewFuncs(ctx context.Context) (template.FuncMap, error) {
 	if err != nil {
 		return nil, err
 	}
+	profile := loader.Profile(ctx)
 	funcs := &Funcs{
 		first:      first,
-		driver:     driver,
+		driver:     string(profile.Family),
+		dialect:    driver,
+		profile:    profile,
 		schema:     schema,
 		nth:        nth,
 		pkg:        Pkg(ctx),
@@ -841,6 +950,7 @@ func NewFuncs(ctx context.Context) (template.FuncMap, error) {
 		escSchema:  Esc(ctx, "schema"),
 		escTable:   Esc(ctx, "table"),
 		escColumn:  Esc(ctx, "column"),
+		needsQuote: func(s string) bool { return loader.NeedsQuote(ctx, s) },
 		fieldtag:   fieldtag,
 		context:    Context(ctx),
 		inject:     inject,
@@ -857,6 +967,9 @@ func (f *Funcs) FuncMap() template.FuncMap {
 		// general
 		"first":   f.firstfn,
 		"driver":  f.driverfn,
+		"family":  f.familyfn,
+		"insert":  f.insertfn,
+		"upsert":  f.upsertfn,
 		"schema":  f.schemafn,
 		"pkg":     f.pkgfn,
 		"tags":    f.tagsfn,
@@ -869,11 +982,14 @@ func (f *Funcs) FuncMap() template.FuncMap {
 		// func and query
 		"func_name_context":   f.func_name_context,
 		"func_name":           f.func_name_none,
+		"insert_key":          f.insert_key,
+		"result_name":         f.result_name,
 		"func_context":        f.func_context,
 		"func":                f.func_none,
 		"recv_context":        f.recv_context,
 		"recv":                f.recv_none,
 		"foreign_key_context": f.foreign_key_context,
+		"foreign_key_guard":   f.foreign_key_guard,
 		"foreign_key":         f.foreign_key_none,
 		"db":                  f.db,
 		"db_prefix":           f.db_prefix,
@@ -881,6 +997,7 @@ func (f *Funcs) FuncMap() template.FuncMap {
 		"db_named":            f.db_named,
 		"named":               f.named,
 		"logf":                f.logf,
+		"seq":                 f.seq,
 		"logf_pkeys":          f.logf_pkeys,
 		"logf_update":         f.logf_update,
 		// type
@@ -909,36 +1026,53 @@ func (f *Funcs) firstfn() bool {
 	return false
 }
 
-// driverfn returns true if the driver is any of the passed drivers.
+// driverfn returns true if the dialect is any of the passed dialects. A
+// dialect is the dburl dialect, such as postgres, cockroachdb or mysql.
 func (f *Funcs) driverfn(drivers ...string) bool {
-	for _, driver := range drivers {
-		if f.driver == driver {
-			return true
-		}
+	return slices.Contains(drivers, f.dialect)
+}
+
+// familyfn returns true if the family of the dialect is any of the passed
+// families: postgres, mysql, sqlite3, sqlserver, oracle or generic.
+func (f *Funcs) familyfn(families ...string) bool {
+	return slices.Contains(families, f.driver)
+}
+
+// insertfn returns true if the dialect reads a key back from an INSERT in any
+// of the passed ways, which are the values of [dialect.Insert]. With no
+// argument, it returns the way, or the empty string for none.
+func (f *Funcs) insertfn(modes ...string) any {
+	if len(modes) == 0 {
+		return string(f.profile.Insert)
 	}
-	return false
+	return slices.Contains(modes, string(f.profile.Insert))
+}
+
+// upsertfn returns true if the dialect has an upsert.
+func (f *Funcs) upsertfn() bool {
+	return f.profile.Upsert != dialect.UpsertNone
 }
 
 // schemafn takes a series of names and joins them with the schema name.
 func (f *Funcs) schemafn(names ...string) string {
 	s := f.schema
 	// escape table names
-	if f.escTable {
-		for i, name := range names {
-			names[i] = escfn(name)
+	for i, name := range names {
+		if f.escTable || f.needsQuote(name) {
+			names[i] = f.profile.Quote(name)
 		}
 	}
 	n := strings.Join(names, ".")
 	switch {
 	case s == "" && n == "":
 		return ""
-	case f.driver == "sqlite3" && n == "":
+	case !f.profile.Qualify && n == "":
 		return f.schema
-	case f.driver == "sqlite3":
+	case !f.profile.Qualify:
 		return n
 	case s != "" && n != "":
-		if f.escSchema {
-			s = escfn(s)
+		if f.escSchema || f.needsQuote(s) {
+			s = f.profile.Quote(s)
 		}
 		s += "."
 	}
@@ -959,10 +1093,12 @@ func (f *Funcs) tagsfn() []string {
 func (f *Funcs) importsfn() []PackageImport {
 	var imports []PackageImport
 	for _, s := range f.imports {
-		alias, pkg := "", s
-		if i := strings.Index(pkg, " "); i != -1 {
-			alias, pkg = pkg[:i], strings.TrimSpace(pkg[i:])
+		// an import is its package, or its alias, a space and its package
+		alias, pkg, ok := strings.Cut(s, " ")
+		if !ok {
+			alias, pkg = "", s
 		}
+		pkg = strings.TrimSpace(pkg)
 		imports = append(imports, PackageImport{
 			Alias: alias,
 			Pkg:   strconv.Quote(pkg),
@@ -1012,6 +1148,12 @@ func (f *Funcs) func_name_none(v any) string {
 		return x.Func
 	}
 	return fmt.Sprintf("[[ UNSUPPORTED TYPE 1: %T ]]", v)
+}
+
+// result_name returns the name of the type of a row that a function which
+// returns a table gives.
+func (f *Funcs) result_name(p Proc) string {
+	return f.func_name_none(p) + "Result"
 }
 
 // func_name_context generates a name for the func.
@@ -1067,7 +1209,10 @@ func (f *Funcs) funcfn(name string, context bool, v any) string {
 		// params
 		p = append(p, f.params(x.Params, true))
 		// returns
-		if !x.Void {
+		switch {
+		case x.Table:
+			r = append(r, "[]*"+f.result_name(x))
+		case !x.Void:
 			for _, ret := range x.Returns {
 				r = append(r, f.typefn(ret.Type))
 			}
@@ -1097,6 +1242,40 @@ func (f *Funcs) func_context(v any) string {
 // func_none genarates a func signature for v without context.
 func (f *Funcs) func_none(v any) string {
 	return f.funcfn(f.func_name_none(v), false, v)
+}
+
+// insert_key writes the code that reads the key of a row again by the
+// columns of a unique index, for a database that cannot return the key it
+// made. It writes nothing when the table has no such index.
+func (f *Funcs) insert_key(t Table) string {
+	if len(t.Unique) == 0 {
+		return ""
+	}
+	seq := f.seq(t)
+	short := f.short(t.GoName)
+	var where, args []string
+	for i, z := range t.Unique {
+		where = append(where, fmt.Sprintf("%s = %s", f.colname(z), f.nth(i)))
+		args = append(args, short+"."+z.GoName)
+	}
+	keystr := "SELECT " + f.colname(seq) + " FROM " + f.schemafn(t.SQLName) + " WHERE " + strings.Join(where, " AND ")
+	// one assignment to each, because yaegi gets an assignment to two
+	// variables wrong
+	call := "db.QueryRow"
+	params := append([]string{"keystr"}, args...)
+	if f.contextfn() {
+		call = "db.QueryRowContext"
+		params = append([]string{"ctx"}, params...)
+	}
+	return strings.Join([]string{
+		"// the database cannot return the key it made, so read it again by the",
+		"\t// columns of a unique index",
+		"\tconst keystr = `" + keystr + "`",
+		"\tlogf(" + strings.Join(append([]string{"keystr"}, args...), ", ") + ")",
+		fmt.Sprintf("\tif err := %s(%s).Scan(&%s.%s); err != nil {", call, strings.Join(params, ", "), short, seq.GoName),
+		"\t\treturn logerror(err)",
+		"\t}",
+	}, "\n")
 }
 
 // recv builds a receiver func definition.
@@ -1237,7 +1416,7 @@ func (f *Funcs) db_named(name string, v any) string {
 	switch x := v.(type) {
 	case Proc:
 		for _, z := range x.Params {
-			p = append(p, f.named(z.SQLName, z.GoName, false))
+			p = append(p, f.named(z.SQLName, f.param(z, false), false))
 		}
 		for _, z := range x.Returns {
 			p = append(p, f.named(z.SQLName, "&"+z.GoName, true))
@@ -1250,7 +1429,7 @@ func (f *Funcs) db_named(name string, v any) string {
 
 func (f *Funcs) named(name, value string, out bool) string {
 	switch {
-	case out && f.driver == "oracle" && f.oracleType == "ora":
+	case out && f.driver == "oracle" && (f.oracleType == "oracle" || f.oracleType == "ora"):
 		return fmt.Sprintf("sql.Out{Dest: %s}", value)
 	case out:
 		return fmt.Sprintf("sql.Named(%q, sql.Out{Dest: %s})", name, value)
@@ -1293,6 +1472,18 @@ func (f *Funcs) logf(v any, ignore ...any) string {
 		return fmt.Sprintf("[[ UNSUPPORTED TYPE 12: %T ]]", v)
 	}
 	return fmt.Sprintf("logf(%s)", strings.Join(p, ", "))
+}
+
+// seq returns the field of a table whose value the database makes, which an
+// insert leaves out and reads back. It is the first primary key when no
+// field is a sequence.
+func (f *Funcs) seq(t Table) Field {
+	for _, field := range t.Fields {
+		if field.IsSequence {
+			return field
+		}
+	}
+	return t.PrimaryKeys[0]
 }
 
 func (f *Funcs) logf_update(v any) string {
@@ -1405,6 +1596,12 @@ func (f *Funcs) querystr(v any) string {
 		line := "`" + query[i] + "`"
 		if i != len(query)-1 {
 			line += " + "
+			// keep the newline between two lines, unless -M joined them
+			// with a space, and always after a -- comment, which runs to
+			// the end of its line
+			if !strings.HasSuffix(query[i], " ") || strings.Contains(query[i], "--") {
+				line += `"\n" + `
+			}
 		}
 		if s := strings.TrimSpace(comments[i]); s != "" {
 			line += "// " + s
@@ -1487,19 +1684,21 @@ func (f *Funcs) sqlstr_insert(v any) []string {
 		}
 		lines := f.sqlstr_insert_base(false, v)
 		// add return clause
-		switch f.driver {
-		case "oracle":
+		switch f.profile.Insert {
+		case dialect.InsertReturningInto:
 			switch f.oracleType {
-			case "ora":
+			case "oracle", "ora":
 				lines[len(lines)-1] += ` RETURNING ` + f.colname(seq) + ` INTO ` + f.nth(count)
 			case "godror":
 				lines[len(lines)-1] += ` RETURNING ` + f.colname(seq) + ` /*LASTINSERTID*/ INTO :pk`
 			default:
 				return []string{fmt.Sprintf("[[ UNSUPPORTED ORACLE TYPE: %s]]", f.oracleType)}
 			}
-		case "postgres":
+		case dialect.InsertReturning:
 			lines[len(lines)-1] += ` RETURNING ` + f.colname(seq)
-		case "sqlserver":
+		case dialect.InsertThenReturn:
+			lines[len(lines)-1] += ` THEN RETURN ` + f.colname(seq)
+		case dialect.InsertScopeIdentity:
 			lines[len(lines)-1] += "; SELECT ID = CONVERT(BIGINT, SCOPE_IDENTITY())"
 		}
 		return lines
@@ -1565,12 +1764,12 @@ func (f *Funcs) sqlstr_upsert(v any) []string {
 	case Table:
 		// build insert
 		lines := f.sqlstr_insert_base(true, x)
-		switch f.driver {
-		case "postgres", "sqlite3":
+		switch f.profile.Upsert {
+		case dialect.UpsertOnConflict:
 			return append(lines, f.sqlstr_upsert_postgres_sqlite(x)...)
-		case "mysql":
+		case dialect.UpsertOnDuplicateKey:
 			return append(lines, f.sqlstr_upsert_mysql(x)...)
-		case "sqlserver", "oracle":
+		case dialect.UpsertMerge:
 			return f.sqlstr_upsert_sqlserver_oracle(x)
 		}
 	}
@@ -1629,7 +1828,10 @@ func (f *Funcs) sqlstr_upsert_sqlserver_oracle(v any) []string {
 		case "sqlserver":
 			lines = []string{"MERGE " + f.schemafn(x.SQLName) + " AS t "}
 		case "oracle":
-			lines = []string{"MERGE " + f.schemafn(x.SQLName) + "t "}
+			// Oracle needs INTO, and takes no AS before the alias
+			lines = []string{"MERGE INTO " + f.schemafn(x.SQLName) + " t "}
+		default:
+			lines = []string{"MERGE INTO " + f.schemafn(x.SQLName) + " AS t "}
 		}
 		// using (select ..)
 		var fields, predicate []string
@@ -1642,15 +1844,20 @@ func (f *Funcs) sqlstr_upsert_sqlserver_oracle(v any) []string {
 		// closing part for select
 		var closing string
 		switch f.driver {
-		case "sqlserver":
-			closing = `) AS s `
 		case "oracle":
 			closing = `FROM DUAL ) s `
+		default:
+			closing = `) AS s `
+		}
+		// Oracle needs the condition in parentheses
+		on := `ON ` + strings.Join(predicate, " AND ") + " "
+		if f.driver == "oracle" {
+			on = `ON (` + strings.Join(predicate, " AND ") + ") "
 		}
 		lines = append(lines, `USING (`,
 			`SELECT `+strings.Join(fields, ", ")+" ",
 			closing,
-			`ON `+strings.Join(predicate, " AND ")+" ")
+			on)
 		// build param lists
 		var updateParams, insertParams, insertVals []string
 		for _, field := range x.Fields {
@@ -1665,6 +1872,12 @@ func (f *Funcs) sqlstr_upsert_sqlserver_oracle(v any) []string {
 			insertParams = append(insertParams, field.SQLName)
 			insertVals = append(insertVals, "s."+field.SQLName)
 		}
+		// SQL Server needs a semicolon at the end of a MERGE, and Oracle
+		// refuses one
+		end := ");"
+		if f.driver == "oracle" {
+			end = ")"
+		}
 		// when matched then update...
 		lines = append(lines,
 			`WHEN MATCHED THEN `, `UPDATE SET `,
@@ -1674,7 +1887,7 @@ func (f *Funcs) sqlstr_upsert_sqlserver_oracle(v any) []string {
 			strings.Join(insertParams, ", "),
 			`) VALUES (`,
 			strings.Join(insertVals, ", "),
-			`);`,
+			end,
 		)
 		return lines
 	}
@@ -1730,14 +1943,9 @@ func (f *Funcs) sqlstr_proc(v any) []string {
 			return f.sqlstr_func(v)
 		}
 		// sql string format
-		var format string
-		switch f.driver {
-		case "postgres", "mysql":
-			format = "CALL %s(%s)"
-		case "sqlserver":
-			format = "%[1]s"
-		case "oracle":
-			format = "BEGIN %s(%s); END;"
+		format := f.profile.Call
+		if format == "" {
+			return []string{fmt.Sprintf("[[ UNSUPPORTED PROCEDURE CALL FOR %s ]]", f.dialect)}
 		}
 		// build params list; add return fields for orcle
 		l := x.Params
@@ -1767,16 +1975,9 @@ func (f *Funcs) sqlstr_proc(v any) []string {
 func (f *Funcs) sqlstr_func(v any) []string {
 	switch x := v.(type) {
 	case Proc:
-		var format string
-		switch f.driver {
-		case "postgres":
-			format = "SELECT * FROM %s(%s)"
-		case "mysql":
-			format = "SELECT %s(%s)"
-		case "sqlserver":
-			format = "SELECT %s(%s) AS OUT"
-		case "oracle":
-			format = "SELECT %s(%s) FROM dual"
+		format := f.profile.Func
+		if x.Table {
+			format = f.profile.TableFunc
 		}
 		var list []string
 		l := x.Params
@@ -1804,17 +2005,52 @@ func (f *Funcs) convertTypes(fkey ForeignKey) string {
 			continue
 		}
 		// convert types
-		typ, refType := field.Type, refField.Type
-		if strings.HasPrefix(typ, "sql.Null") {
-			expr = expr + "." + typ[8:]
-			typ = strings.ToLower(typ[8:])
+		typ := field.Type
+		if payload, ok := nullPayload(typ); ok {
+			expr += "." + payload
+			typ = payload
 		}
-		if strings.ToLower(refType) != typ {
-			expr = refType + "(" + expr + ")"
+		if !strings.EqualFold(typ, typeBase(refField.Type)) {
+			expr = refField.Type + "(" + expr + ")"
 		}
 		p = append(p, expr)
 	}
 	return strings.Join(p, ", ")
+}
+
+// foreign_key_guard generates a check for each nullable field of a foreign
+// key, which returns [sql.ErrNoRows] when the field is null, because a null
+// key refers to no row.
+func (f *Funcs) foreign_key_guard(fkey ForeignKey) string {
+	var s string
+	for _, field := range fkey.Fields {
+		if _, ok := nullPayload(field.Type); ok {
+			s += "if !" + f.short(fkey.Table) + "." + field.GoName + ".Valid {\n\t\treturn nil, sql.ErrNoRows\n\t}\n\t"
+		}
+	}
+	return s
+}
+
+// nullPayload returns the name of the field that holds the value of a
+// nullable type, such as Int64 for sql.NullInt64 and V for sql.Null[T].
+func nullPayload(typ string) (string, bool) {
+	if strings.HasPrefix(typ, "sql.Null[") {
+		return "V", true
+	}
+	base := typeBase(typ)
+	if len(base) > 4 && strings.HasPrefix(base, "Null") {
+		return base[4:], true
+	}
+	return "", false
+}
+
+// typeBase returns a type name without its package, such as UUID for
+// uuid.UUID.
+func typeBase(typ string) string {
+	if i := strings.LastIndex(typ, "."); i != -1 {
+		return typ[i+1:]
+	}
+	return typ
 }
 
 // params converts a list of fields into their named Go parameters, skipping
@@ -1837,7 +2073,7 @@ func (f *Funcs) params(fields []Field, addType bool) string {
 }
 
 func (f *Funcs) param(field Field, addType bool) string {
-	n := strings.Split(snaker.CamelToSnake(field.GoName), "_")
+	n := strings.Split(strcase.CamelToSnake(field.GoName), "_")
 	s := strings.ToLower(n[0]) + field.GoName[len(n[0]):]
 	// check go reserved names
 	if r, ok := goReservedNames[strings.ToLower(s)]; ok {
@@ -1943,7 +2179,7 @@ func (f *Funcs) short(v any) string {
 	if !ok {
 		// calc the short name
 		var u []string
-		for _, s := range strings.Split(strings.ToLower(snaker.CamelToSnake(n)), "_") {
+		for _, s := range strings.Split(strings.ToLower(strcase.CamelToSnake(n)), "_") {
 			if len(s) > 0 && s != "id" {
 				u = append(u, s[:1])
 			}
@@ -1962,8 +2198,8 @@ func (f *Funcs) short(v any) string {
 
 // colname returns the ColumnName of a field escaped if needed.
 func (f *Funcs) colname(z Field) string {
-	if f.escColumn {
-		return escfn(z.SQLName)
+	if f.escColumn || f.needsQuote(z.SQLName) {
+		return f.profile.Quote(z.SQLName)
 	}
 	return z.SQLName
 }
@@ -1973,11 +2209,6 @@ func checkName(name string) string {
 		return n
 	}
 	return name
-}
-
-// escfn escapes s.
-func escfn(s string) string {
-	return `"` + s + `"`
 }
 
 // eval evalutates a template s against v.
@@ -2010,7 +2241,6 @@ var templateReservedNames = map[string]bool{
 	"driver":  true,
 	"errors":  true,
 	"fmt":     true,
-	"hstore":  true,
 	"regexp":  true,
 	"sql":     true,
 	"strings": true,
@@ -2084,7 +2314,6 @@ var (
 	NotFirstKey   xo.ContextKey = "not-first"
 	Int32Key      xo.ContextKey = "int32"
 	Uint32Key     xo.ContextKey = "uint32"
-	ArrayModeKey  xo.ContextKey = "array-mode"
 	PkgKey        xo.ContextKey = "pkg"
 	TagKey        xo.ContextKey = "tag"
 	ImportKey     xo.ContextKey = "import"
@@ -2100,12 +2329,6 @@ var (
 	LegacyKey     xo.ContextKey = "legacy"
 	OracleTypeKey xo.ContextKey = "oracle-type"
 )
-
-// Append returns append from the context.
-func Append(ctx context.Context) bool {
-	b, _ := ctx.Value(xo.AppendKey).(bool)
-	return b
-}
 
 // KnownTypes returns known-types from the context.
 func KnownTypes(ctx context.Context) map[string]bool {
@@ -2134,12 +2357,6 @@ func Int32(ctx context.Context) string {
 // Uint32 returns uint32 from the context.
 func Uint32(ctx context.Context) string {
 	s, _ := ctx.Value(Uint32Key).(string)
-	return s
-}
-
-// ArrayMode returns array-mode from the context.
-func ArrayMode(ctx context.Context) string {
-	s, _ := ctx.Value(ArrayMode).(string)
 	return s
 }
 
@@ -2177,6 +2394,11 @@ func Imports(ctx context.Context) []string {
 	}
 	// add uuid import
 	if s, _ := ctx.Value(UUIDKey).(string); s != "" {
+		imports = append(imports, s)
+	}
+	// add the package of the types of the driver, which goimports removes
+	// from a file that does not use it
+	if s := loader.Profile(ctx).Import; s != "" {
 		imports = append(imports, s)
 	}
 	return imports
@@ -2236,7 +2458,7 @@ func OracleType(ctx context.Context) string {
 	return s
 }
 
-// addInitialisms adds snaker initialisms from the context.
+// addInitialisms adds the initialisms of the context to those of strcase.
 func addInitialisms(ctx context.Context) error {
 	var v []string
 	for _, s := range ctx.Value(InitialismKey).([]string) {
@@ -2244,15 +2466,12 @@ func addInitialisms(ctx context.Context) error {
 			v = append(v, s)
 		}
 	}
-	return snaker.DefaultInitialisms.Add(v...)
+	return strcase.Defaults.Add(v...)
 }
 
-// singularize singularizes s.
+// singularize returns s with its last word in the singular.
 func singularize(s string) string {
-	if i := strings.LastIndex(s, "_"); i != -1 {
-		return s[:i+1] + inflector.Singularize(s[i+1:])
-	}
-	return inflector.Singularize(s)
+	return strcase.Singularize(s)
 }
 
 // EnumValue is a enum value template.
@@ -2280,6 +2499,7 @@ type Proc struct {
 	Params         []Field
 	Returns        []Field
 	Void           bool
+	Table          bool
 	Overloaded     bool
 	Comment        string
 }
@@ -2291,6 +2511,7 @@ type Table struct {
 	SQLName     string
 	PrimaryKeys []Field
 	Fields      []Field
+	Unique      []Field
 	Manual      bool
 	Comment     string
 }
@@ -2638,7 +2859,7 @@ func addLegacyFuncs(ctx context.Context, funcs template.FuncMap) {
 			}
 			s := "v" + strconv.Itoa(i)
 			if len(f.SQLName) > 0 {
-				n := strings.Split(snaker.CamelToSnake(f.SQLName), "_")
+				n := strings.Split(strcase.CamelToSnake(f.SQLName), "_")
 				s = strings.ToLower(n[0]) + f.SQLName[len(n[0]):]
 			}
 			// add the go type

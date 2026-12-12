@@ -26,7 +26,7 @@ digraph {{ $s.Name|normalize }} {
 	{{- $fkey := . -}}
 	{{- range $i, $field := .Fields }}
 	{{ edge $t $fkey $i }} [
-		headlabel={{ quotes $fkey.Name }}]
+		{{ edgeattrs $fkey $i }}]
 	{{- end }}
 	{{- end -}}
 	{{- end }}

@@ -1,23 +1,18 @@
-// Command dbtpl generates code from database schemas and custom queries. Works
-// with PostgreSQL, MySQL, Microsoft SQL Server, Oracle Database, and SQLite3.
+// Command dbtpl generates Go code, SQL and diagrams from a database schema or
+// from a query. It reads the schema through dbmeta, so it works with every
+// database that dbmeta and dburl know. See the README for the list.
 //
 //go:debug x509negativeserial=1
 package main
 
-//go:generate ./gen.sh models
+//go:generate go generate ./internal/drivers
 //go:generate go generate ./internal
 
 import (
 	"context"
 
-	// drivers
-	_ "github.com/go-sql-driver/mysql"
-	_ "github.com/lib/pq"
-	_ "github.com/mattn/go-sqlite3"
-	_ "github.com/microsoft/go-mssqldb"
-	_ "github.com/sijms/go-ora/v2"
-
 	"github.com/xo/dbtpl/cmd"
+	_ "github.com/xo/dbtpl/internal/drivers" // the drivers and the dbmeta models
 )
 
 func main() {

@@ -138,7 +138,7 @@ func (err *ErrUpsertFailed) Unwrap() error {
 	return err.Err
 }
 
-{{ if driver "sqlite3" -}}
+{{ if family "sqlite3" -}}
 // ErrInvalidTime is the invalid Time error.
 type ErrInvalidTime string
 
@@ -174,8 +174,11 @@ func (t Time) Time() time.Time {
 }
 
 // Value satisfies the sql/driver.Valuer interface.
+//
+// It writes the first of [TimestampFormats], which every SQLite3 driver reads
+// back. A driver writes a time.Time in a format of its own.
 func (t Time) Value() (driver.Value, error) {
-	return t.time, nil
+	return t.time.Format(TimestampFormats[0]), nil
 }
 
 // Scan satisfies the sql.Scanner interface.
