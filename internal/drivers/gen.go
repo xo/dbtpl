@@ -97,6 +97,13 @@ func main() {
 	}
 }
 
+// unsupported holds, for the tag of a driver, the platforms that the driver
+// does not build on. DuckDB has no library for 32 bit arm on Linux, as usql
+// also finds.
+var unsupported = map[string]string{
+	"duckdb": "!(linux && arm)",
+}
+
 // run writes the files.
 func run() error {
 	slices.SortFunc(drivers, func(a, b driver) int { return cmp.Compare(a.Tag, b.Tag) })
@@ -104,6 +111,9 @@ func run() error {
 		constraint := fmt.Sprintf("(!no_drivers || %[1]s) && !no_%[1]s", d.Tag)
 		if d.OptIn {
 			constraint = fmt.Sprintf("%[1]s && !no_%[1]s", d.Tag)
+		}
+		if s, ok := unsupported[d.Tag]; ok {
+			constraint += " && " + s
 		}
 		buf := new(bytes.Buffer)
 		fmt.Fprintf(buf, "//go:build %s\n\n", constraint)

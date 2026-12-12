@@ -1,4 +1,4 @@
-//go:build (!no_drivers || duckdb) && !no_duckdb
+//go:build (!no_drivers || duckdb) && !no_duckdb && !(linux && arm)
 
 package drivers
 

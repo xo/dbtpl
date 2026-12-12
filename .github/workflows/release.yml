@@ -143,7 +143,7 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Install build dependencies
-        run: choco install zip
+        run: choco install zip unzip
       # The duckdb driver links prebuilt static archives that were built by
       # MinGW-Builds GCC 14.2.0 for x86_64, UCRT, posix-seh. Linking needs a
       # toolchain that matches all three, so this pins it with winget, as usql
