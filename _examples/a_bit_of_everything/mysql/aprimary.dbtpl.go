@@ -73,7 +73,7 @@ func (ap *APrimary) Delete(ctx context.Context, db DB) error {
 
 // APrimaryByAKey retrieves a row from 'a_bit_of_everything.a_primary' as a [APrimary].
 //
-// Generated from index 'a_primary_a_key_pkey'.
+// Generated from index 'PRIMARY'.
 func APrimaryByAKey(ctx context.Context, db DB, aKey int) (*APrimary, error) {
 	// query
 	const sqlstr = `SELECT ` +

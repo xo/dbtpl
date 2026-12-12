@@ -2,7 +2,7 @@
   "schemas": [
     {
       "type": "sqlite3",
-      "name": "a_bit_of_everything.db",
+      "name": "main",
       "tables": [
         {
           "type": "table",
@@ -415,7 +415,7 @@
           ],
           "foreign_keys": [
             {
-              "name": "a_foreign_key_a_key_fkey",
+              "name": "fk_a_foreign_key_0",
               "column": [
                 {
                   "name": "a_key",
@@ -432,7 +432,8 @@
                   "datatype": {
                     "type": "integer"
                   },
-                  "is_primary": true
+                  "is_primary": true,
+                  "is_sequence": true
                 }
               ]
             }
@@ -460,7 +461,7 @@
           ],
           "foreign_keys": [
             {
-              "name": "a_foreign_key_composite_a_key1_a_key2_fkey",
+              "name": "fk_a_foreign_key_composite_0",
               "column": [
                 {
                   "name": "a_key1",
@@ -592,7 +593,8 @@
               "datatype": {
                 "type": "integer"
               },
-              "is_primary": true
+              "is_primary": true,
+              "is_sequence": true
             }
           ],
           "primary_keys": [
@@ -601,7 +603,8 @@
               "datatype": {
                 "type": "integer"
               },
-              "is_primary": true
+              "is_primary": true,
+              "is_sequence": true
             }
           ],
           "indexes": [
@@ -613,14 +616,14 @@
                   "datatype": {
                     "type": "integer"
                   },
-                  "is_primary": true
+                  "is_primary": true,
+                  "is_sequence": true
                 }
               ],
               "is_unique": true,
               "is_primary": true
             }
-          ],
-          "manual": true
+          ]
         },
         {
           "type": "table",
@@ -691,7 +694,8 @@
               "datatype": {
                 "type": "integer"
               },
-              "is_primary": true
+              "is_primary": true,
+              "is_sequence": true
             },
             {
               "name": "a_text",
@@ -708,7 +712,8 @@
               "datatype": {
                 "type": "integer"
               },
-              "is_primary": true
+              "is_primary": true,
+              "is_sequence": true
             }
           ],
           "indexes": [
@@ -720,14 +725,14 @@
                   "datatype": {
                     "type": "integer"
                   },
-                  "is_primary": true
+                  "is_primary": true,
+                  "is_sequence": true
                 }
               ],
               "is_unique": true,
               "is_primary": true
             }
-          ],
-          "manual": true
+          ]
         },
         {
           "type": "table",
@@ -818,6 +823,91 @@
               "is_primary": true
             }
           ]
+        },
+        {
+          "type": "table",
+          "name": "a_strict_of_everything",
+          "columns": [
+            {
+              "name": "a_any",
+              "datatype": {
+                "type": "any"
+              }
+            },
+            {
+              "name": "a_any_nullable",
+              "datatype": {
+                "type": "any",
+                "nullable": true
+              }
+            },
+            {
+              "name": "a_blob",
+              "datatype": {
+                "type": "blob"
+              }
+            },
+            {
+              "name": "a_blob_nullable",
+              "datatype": {
+                "type": "blob",
+                "nullable": true
+              }
+            },
+            {
+              "name": "a_int",
+              "datatype": {
+                "type": "int"
+              }
+            },
+            {
+              "name": "a_int_nullable",
+              "datatype": {
+                "type": "int",
+                "nullable": true
+              }
+            },
+            {
+              "name": "a_integer",
+              "datatype": {
+                "type": "integer"
+              }
+            },
+            {
+              "name": "a_integer_nullable",
+              "datatype": {
+                "type": "integer",
+                "nullable": true
+              }
+            },
+            {
+              "name": "a_real",
+              "datatype": {
+                "type": "real"
+              }
+            },
+            {
+              "name": "a_real_nullable",
+              "datatype": {
+                "type": "real",
+                "nullable": true
+              }
+            },
+            {
+              "name": "a_text",
+              "datatype": {
+                "type": "text"
+              }
+            },
+            {
+              "name": "a_text_nullable",
+              "datatype": {
+                "type": "text",
+                "nullable": true
+              }
+            }
+          ],
+          "manual": true
         },
         {
           "type": "table",

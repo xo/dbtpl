@@ -84,26 +84,36 @@ datetime2
 datetimeoffset
 decimal
 float
+geography
+geometry
+hierarchyid
 image
 int
+json
 money
 nchar
 ntext
 numeric
 nvarchar
 real
+rowversion
 smalldatetime
 smallint
 smallmoney
+sql_variant
+sysname
 text
 time
 tinyint
+uniqueidentifier
 varbinary
 varchar
+vector
 xml
 
 */
 
+-- table with all field types and all nullable field types
 CREATE TABLE a_bit_of_everything (
   a_bigint BIGINT NOT NULL,
   a_bigint_nullable BIGINT,
@@ -125,10 +135,18 @@ CREATE TABLE a_bit_of_everything (
   a_decimal_nullable DECIMAL,
   a_float FLOAT NOT NULL,
   a_float_nullable FLOAT,
+  a_geography GEOGRAPHY NOT NULL,
+  a_geography_nullable GEOGRAPHY,
+  a_geometry GEOMETRY NOT NULL,
+  a_geometry_nullable GEOMETRY,
+  a_hierarchyid HIERARCHYID NOT NULL,
+  a_hierarchyid_nullable HIERARCHYID,
   a_image IMAGE NOT NULL,
   a_image_nullable IMAGE,
   a_int INT NOT NULL,
   a_int_nullable INT,
+  a_json JSON NOT NULL,
+  a_json_nullable JSON,
   a_money MONEY NOT NULL,
   a_money_nullable MONEY,
   a_nchar NCHAR NOT NULL,
@@ -141,22 +159,30 @@ CREATE TABLE a_bit_of_everything (
   a_nvarchar_nullable NVARCHAR,
   a_real REAL NOT NULL,
   a_real_nullable REAL,
+  a_rowversion ROWVERSION NOT NULL,
   a_smalldatetime SMALLDATETIME NOT NULL,
   a_smalldatetime_nullable SMALLDATETIME,
   a_smallint SMALLINT NOT NULL,
   a_smallint_nullable SMALLINT,
   a_smallmoney SMALLMONEY NOT NULL,
   a_smallmoney_nullable SMALLMONEY,
+  a_sql_variant SQL_VARIANT NOT NULL,
+  a_sql_variant_nullable SQL_VARIANT,
+  a_sysname SYSNAME DEFAULT N'name' NOT NULL,
   a_text TEXT NOT NULL,
   a_text_nullable TEXT,
   a_time TIME NOT NULL,
   a_time_nullable TIME,
   a_tinyint TINYINT NOT NULL,
   a_tinyint_nullable TINYINT,
+  a_uniqueidentifier UNIQUEIDENTIFIER NOT NULL,
+  a_uniqueidentifier_nullable UNIQUEIDENTIFIER,
   a_varbinary VARBINARY NOT NULL,
   a_varbinary_nullable VARBINARY,
   a_varchar VARCHAR NOT NULL,
   a_varchar_nullable VARCHAR,
+  a_vector VECTOR(3) NOT NULL,
+  a_vector_nullable VECTOR(3),
   a_xml XML NOT NULL,
   a_xml_nullable XML
 );

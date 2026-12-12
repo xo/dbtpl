@@ -78,25 +78,34 @@ bigint
 binary
 bit
 blob
+bool
 char
 date
 datetime
 dec
-fixed
 decimal
+double
 double precision
 enum
+fixed
 float
+geometry
+geometrycollection
 int
 integer
 json
+linestring
 longblob
 longtext
 mediumblob
 mediumint
 mediumtext
-mediumtext
+multilinestring
+multipoint
+multipolygon
 numeric
+point
+polygon
 real
 set
 smallint
@@ -108,6 +117,7 @@ tinyint
 tinytext
 varbinary
 varchar
+vector
 year
 
 */
@@ -136,18 +146,26 @@ CREATE TABLE a_bit_of_everything (
   a_fixed_nullable FIXED,
   a_decimal DECIMAL NOT NULL,
   a_decimal_nullable DECIMAL,
+  a_double DOUBLE NOT NULL,
+  a_double_nullable DOUBLE,
   a_double_precision DOUBLE PRECISION NOT NULL,
   a_double_precision_nullable DOUBLE PRECISION,
   a_enum ENUM('ONE', 'TWO') NOT NULL,
   a_enum_nullable ENUM('ONE', 'TWO'),
   a_float FLOAT NOT NULL,
   a_float_nullable FLOAT,
+  a_geometry GEOMETRY NOT NULL,
+  a_geometry_nullable GEOMETRY,
+  a_geometrycollection GEOMETRYCOLLECTION NOT NULL,
+  a_geometrycollection_nullable GEOMETRYCOLLECTION,
   a_int INT NOT NULL,
   a_int_nullable INT,
   a_integer INTEGER NOT NULL,
   a_integer_nullable INTEGER,
   a_json JSON NOT NULL,
   a_json_nullable JSON,
+  a_linestring LINESTRING NOT NULL,
+  a_linestring_nullable LINESTRING,
   a_longblob LONGBLOB NOT NULL,
   a_longblob_nullable LONGBLOB,
   a_longtext LONGTEXT NOT NULL,
@@ -158,8 +176,18 @@ CREATE TABLE a_bit_of_everything (
   a_mediumint_nullable MEDIUMINT,
   a_mediumtext MEDIUMTEXT NOT NULL,
   a_mediumtext_nullable MEDIUMTEXT,
+  a_multilinestring MULTILINESTRING NOT NULL,
+  a_multilinestring_nullable MULTILINESTRING,
+  a_multipoint MULTIPOINT NOT NULL,
+  a_multipoint_nullable MULTIPOINT,
+  a_multipolygon MULTIPOLYGON NOT NULL,
+  a_multipolygon_nullable MULTIPOLYGON,
   a_numeric NUMERIC NOT NULL,
   a_numeric_nullable NUMERIC,
+  a_point POINT NOT NULL,
+  a_point_nullable POINT,
+  a_polygon POLYGON NOT NULL,
+  a_polygon_nullable POLYGON,
   a_real REAL NOT NULL,
   a_real_nullable REAL,
   a_set SET('ONE', 'TWO') NOT NULL,
@@ -182,6 +210,8 @@ CREATE TABLE a_bit_of_everything (
   a_varbinary_nullable VARBINARY(255),
   a_varchar VARCHAR(255) NOT NULL,
   a_varchar_nullable VARCHAR(255),
+  a_vector VECTOR(3) NOT NULL,
+  a_vector_nullable VECTOR(3),
   a_year YEAR NOT NULL,
   a_year_nullable YEAR
 ) ENGINE=InnoDB;

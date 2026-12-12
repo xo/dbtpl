@@ -12,9 +12,12 @@ type AForeignKey struct {
 	AKey sql.NullInt64 `json:"a_key"` // a_key
 }
 
-// APrimary returns the APrimary associated with the [AForeignKey]'s (AKey).
+// APrimary returns the [APrimary] associated with the [AForeignKey]'s (AKey).
 //
-// Generated from foreign key 'a_foreign_key_a_key_fkey'.
+// Generated from foreign key 'fk_a_foreign_key_0'.
 func (afk *AForeignKey) APrimary(ctx context.Context, db DB) (*APrimary, error) {
+	if !afk.AKey.Valid {
+		return nil, sql.ErrNoRows
+	}
 	return APrimaryByAKey(ctx, db, int(afk.AKey.Int64))
 }

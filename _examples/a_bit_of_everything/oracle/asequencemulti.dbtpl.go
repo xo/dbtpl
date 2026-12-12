@@ -87,11 +87,11 @@ func (asm *ASequenceMulti) Upsert(ctx context.Context, db DB) error {
 		return logerror(&ErrUpsertFailed{ErrMarkedForDeletion})
 	}
 	// upsert
-	const sqlstr = `MERGE a_bit_of_everything.a_sequence_multit ` +
+	const sqlstr = `MERGE INTO a_bit_of_everything.a_sequence_multi t ` +
 		`USING (` +
 		`SELECT :1 a_seq, :2 a_text ` +
 		`FROM DUAL ) s ` +
-		`ON s.a_seq = t.a_seq ` +
+		`ON (s.a_seq = t.a_seq) ` +
 		`WHEN MATCHED THEN ` +
 		`UPDATE SET ` +
 		`t.a_text = s.a_text ` +
@@ -100,7 +100,7 @@ func (asm *ASequenceMulti) Upsert(ctx context.Context, db DB) error {
 		`a_text` +
 		`) VALUES (` +
 		`s.a_text` +
-		`);`
+		`)`
 	// run
 	logf(sqlstr, asm.ASeq, asm.AText)
 	if _, err := db.ExecContext(ctx, sqlstr, asm.ASeq, asm.AText); err != nil {

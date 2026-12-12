@@ -34,17 +34,24 @@ func (apm *APrimaryMulti) Insert(ctx context.Context, db DB) error {
 	case apm._deleted: // deleted
 		return logerror(&ErrInsertFailed{ErrMarkedForDeletion})
 	}
-	// insert (manual)
+	// insert (primary key generated and returned by database)
 	const sqlstr = `INSERT INTO a_primary_multi (` +
-		`a_key, a_text` +
+		`a_text` +
 		`) VALUES (` +
-		`$1, $2` +
+		`$1` +
 		`)`
 	// run
-	logf(sqlstr, apm.AKey, apm.AText)
-	if _, err := db.ExecContext(ctx, sqlstr, apm.AKey, apm.AText); err != nil {
+	logf(sqlstr, apm.AText)
+	res, err := db.ExecContext(ctx, sqlstr, apm.AText)
+	if err != nil {
 		return logerror(err)
 	}
+	// retrieve id
+	id, err := res.LastInsertId()
+	if err != nil {
+		return logerror(err)
+	} // set primary key
+	apm.AKey = int(id)
 	// set exists
 	apm._exists = true
 	return nil

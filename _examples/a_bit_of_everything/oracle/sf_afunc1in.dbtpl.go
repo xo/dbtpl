@@ -7,11 +7,11 @@ import (
 )
 
 // AFunc1In calls the stored function 'a_bit_of_everything.a_func_1_in(number) number' on db.
-func AFunc1In(ctx context.Context, db DB, aParam int64) (int64, error) {
+func AFunc1In(ctx context.Context, db DB, aParam int) (int, error) {
 	// call a_bit_of_everything.a_func_1_in
 	const sqlstr = `SELECT a_bit_of_everything.a_func_1_in(:1) FROM dual`
 	// run
-	var r0 int64
+	var r0 int
 	logf(sqlstr, aParam)
 	if err := db.QueryRowContext(ctx, sqlstr, aParam).Scan(&r0); err != nil {
 		return 0, logerror(err)

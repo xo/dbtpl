@@ -8,11 +8,11 @@ import (
 )
 
 // A1In1Out calls the stored procedure 'a_bit_of_everything.a_1_in_1_out(number) number' on db.
-func A1In1Out(ctx context.Context, db DB, aParam int64) (int64, error) {
+func A1In1Out(ctx context.Context, db DB, aParam int) (int, error) {
 	// call a_bit_of_everything.a_1_in_1_out
 	const sqlstr = `BEGIN a_1_in_1_out(:a_param, :a_return); END;`
 	// run
-	var aReturn int64
+	var aReturn int
 	logf(sqlstr, aParam)
 	if _, err := db.ExecContext(ctx, sqlstr, sql.Named("a_param", aParam), sql.Out{Dest: &aReturn}); err != nil {
 		return 0, logerror(err)

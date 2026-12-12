@@ -125,7 +125,7 @@ func (apm *APrimaryMulti) Delete(ctx context.Context, db DB) error {
 
 // APrimaryMultiByAKey retrieves a row from 'a_bit_of_everything.a_primary_multi' as a [APrimaryMulti].
 //
-// Generated from index 'a_primary_multi_a_key_pkey'.
+// Generated from index 'PRIMARY'.
 func APrimaryMultiByAKey(ctx context.Context, db DB, aKey int) (*APrimaryMulti, error) {
 	// query
 	const sqlstr = `SELECT ` +

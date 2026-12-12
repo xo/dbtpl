@@ -7,14 +7,17 @@ schemas:
   - type: procedure
     name: a_0_in_0_out
     void: true
-    definition: "-- procs\nCREATE PROCEDURE a_0_in_0_out AS\nBEGIN\n  INSERT INTO a_manual_table (a_text) values ('');\nEND;"
+    definition: |-
+      CREATE PROCEDURE a_0_in_0_out AS
+      BEGIN
+        INSERT INTO a_manual_table (a_text) values ('');
+      END;
   - type: procedure
     name: a_0_in_1_out
     return:
     - name: a_return
       datatype:
         type: int
-        prec: 10
     definition: |-
       CREATE PROCEDURE a_0_in_1_out(@a_return INTEGER OUTPUT) AS
       BEGIN
@@ -42,7 +45,6 @@ schemas:
     - name: a_return
       datatype:
         type: int
-        prec: 10
     definition: |-
       CREATE PROCEDURE a_1_in_1_out(@a_param INTEGER, @a_return INTEGER OUTPUT) AS
       BEGIN
@@ -61,11 +63,9 @@ schemas:
     - name: return_one
       datatype:
         type: int
-        prec: 10
     - name: return_two
       datatype:
         type: int
-        prec: 10
     definition: |-
       CREATE PROCEDURE a_2_in_2_out(@param_one INTEGER, @param_two INTEGER, @return_one INTEGER OUTPUT, @return_two INTEGER OUTPUT) AS
       BEGIN
@@ -78,7 +78,6 @@ schemas:
     - name: r0
       datatype:
         type: int
-        prec: 10
     definition: |-
       CREATE FUNCTION a_func_0_in() RETURNS INTEGER AS
       BEGIN
@@ -94,7 +93,6 @@ schemas:
     - name: r0
       datatype:
         type: int
-        prec: 10
     definition: |-
       CREATE FUNCTION a_func_1_in(@a_param INTEGER) RETURNS INTEGER AS
       BEGIN
@@ -113,7 +111,6 @@ schemas:
     - name: r0
       datatype:
         type: int
-        prec: 10
     definition: |-
       CREATE FUNCTION a_func_2_in(@param_one INTEGER, @param_two INTEGER) RETURNS INTEGER
       BEGIN
@@ -126,11 +123,9 @@ schemas:
     - name: a_bigint
       datatype:
         type: bigint
-        prec: 19
     - name: a_bigint_nullable
       datatype:
         type: bigint
-        prec: 19
         nullable: true
     - name: a_binary
       datatype:
@@ -144,11 +139,9 @@ schemas:
     - name: a_bit
       datatype:
         type: bit
-        prec: 1
     - name: a_bit_nullable
       datatype:
         type: bit
-        prec: 1
         nullable: true
     - name: a_char
       datatype:
@@ -162,44 +155,34 @@ schemas:
     - name: a_date
       datatype:
         type: date
-        prec: 10
     - name: a_date_nullable
       datatype:
         type: date
-        prec: 10
         nullable: true
     - name: a_datetime
       datatype:
         type: datetime
-        prec: 23
-        scale: 3
     - name: a_datetime_nullable
       datatype:
         type: datetime
-        prec: 23
-        scale: 3
         nullable: true
     - name: a_datetime2
       datatype:
         type: datetime2
-        prec: 27
-        scale: 7
+        prec: 7
     - name: a_datetime2_nullable
       datatype:
         type: datetime2
-        prec: 27
-        scale: 7
+        prec: 7
         nullable: true
     - name: a_datetimeoffset
       datatype:
         type: datetimeoffset
-        prec: 34
-        scale: 7
+        prec: 7
     - name: a_datetimeoffset_nullable
       datatype:
         type: datetimeoffset
-        prec: 34
-        scale: 7
+        prec: 7
         nullable: true
     - name: a_decimal
       datatype:
@@ -213,11 +196,30 @@ schemas:
     - name: a_float
       datatype:
         type: float
-        prec: 53
     - name: a_float_nullable
       datatype:
         type: float
-        prec: 53
+        nullable: true
+    - name: a_geography
+      datatype:
+        type: geography
+    - name: a_geography_nullable
+      datatype:
+        type: geography
+        nullable: true
+    - name: a_geometry
+      datatype:
+        type: geometry
+    - name: a_geometry_nullable
+      datatype:
+        type: geometry
+        nullable: true
+    - name: a_hierarchyid
+      datatype:
+        type: hierarchyid
+    - name: a_hierarchyid_nullable
+      datatype:
+        type: hierarchyid
         nullable: true
     - name: a_image
       datatype:
@@ -229,22 +231,23 @@ schemas:
     - name: a_int
       datatype:
         type: int
-        prec: 10
     - name: a_int_nullable
       datatype:
         type: int
-        prec: 10
+        nullable: true
+    - name: a_json
+      datatype:
+        type: json
+    - name: a_json_nullable
+      datatype:
+        type: json
         nullable: true
     - name: a_money
       datatype:
         type: money
-        prec: 19
-        scale: 4
     - name: a_money_nullable
       datatype:
         type: money
-        prec: 19
-        scale: 4
         nullable: true
     - name: a_nchar
       datatype:
@@ -283,41 +286,45 @@ schemas:
     - name: a_real
       datatype:
         type: real
-        prec: 24
     - name: a_real_nullable
       datatype:
         type: real
-        prec: 24
         nullable: true
+    - name: a_rowversion
+      datatype:
+        type: timestamp
     - name: a_smalldatetime
       datatype:
         type: smalldatetime
-        prec: 16
     - name: a_smalldatetime_nullable
       datatype:
         type: smalldatetime
-        prec: 16
         nullable: true
     - name: a_smallint
       datatype:
         type: smallint
-        prec: 5
     - name: a_smallint_nullable
       datatype:
         type: smallint
-        prec: 5
         nullable: true
     - name: a_smallmoney
       datatype:
         type: smallmoney
-        prec: 10
-        scale: 4
     - name: a_smallmoney_nullable
       datatype:
         type: smallmoney
-        prec: 10
-        scale: 4
         nullable: true
+    - name: a_sql_variant
+      datatype:
+        type: sql_variant
+    - name: a_sql_variant_nullable
+      datatype:
+        type: sql_variant
+        nullable: true
+    - name: a_sysname
+      datatype:
+        type: sysname
+      default: (N'name')
     - name: a_text
       datatype:
         type: text
@@ -328,22 +335,25 @@ schemas:
     - name: a_time
       datatype:
         type: time
-        prec: 16
-        scale: 7
+        prec: 7
     - name: a_time_nullable
       datatype:
         type: time
-        prec: 16
-        scale: 7
+        prec: 7
         nullable: true
     - name: a_tinyint
       datatype:
         type: tinyint
-        prec: 3
     - name: a_tinyint_nullable
       datatype:
         type: tinyint
-        prec: 3
+        nullable: true
+    - name: a_uniqueidentifier
+      datatype:
+        type: uniqueidentifier
+    - name: a_uniqueidentifier_nullable
+      datatype:
+        type: uniqueidentifier
         nullable: true
     - name: a_varbinary
       datatype:
@@ -363,6 +373,13 @@ schemas:
         type: varchar
         prec: 1
         nullable: true
+    - name: a_vector
+      datatype:
+        type: vector
+    - name: a_vector_nullable
+      datatype:
+        type: vector
+        nullable: true
     - name: a_xml
       datatype:
         type: xml
@@ -377,7 +394,6 @@ schemas:
     - name: a_key
       datatype:
         type: int
-        prec: 10
         nullable: true
     foreign_keys:
     - name: a_key_fkey
@@ -385,14 +401,12 @@ schemas:
       - name: a_key
         datatype:
           type: int
-          prec: 10
           nullable: true
       ref_table: a_primary
       ref_column:
       - name: a_key
         datatype:
           type: int
-          prec: 10
         is_primary: true
     manual: true
   - type: table
@@ -401,12 +415,10 @@ schemas:
     - name: a_key1
       datatype:
         type: int
-        prec: 10
         nullable: true
     - name: a_key2
       datatype:
         type: int
-        prec: 10
         nullable: true
     foreign_keys:
     - name: a_foreign_key_composite_fkey
@@ -414,24 +426,20 @@ schemas:
       - name: a_key1
         datatype:
           type: int
-          prec: 10
           nullable: true
       - name: a_key2
         datatype:
           type: int
-          prec: 10
           nullable: true
       ref_table: a_primary_composite
       ref_column:
       - name: a_key1
         datatype:
           type: int
-          prec: 10
         is_primary: true
       - name: a_key2
         datatype:
           type: int
-          prec: 10
         is_primary: true
     manual: true
   - type: table
@@ -440,7 +448,6 @@ schemas:
     - name: a_key
       datatype:
         type: int
-        prec: 10
         nullable: true
     indexes:
     - name: a_index_idx
@@ -448,7 +455,6 @@ schemas:
       - name: a_key
         datatype:
           type: int
-          prec: 10
           nullable: true
     manual: true
   - type: table
@@ -457,12 +463,10 @@ schemas:
     - name: a_key1
       datatype:
         type: int
-        prec: 10
         nullable: true
     - name: a_key2
       datatype:
         type: int
-        prec: 10
         nullable: true
     indexes:
     - name: a_index_composite_idx
@@ -470,12 +474,10 @@ schemas:
       - name: a_key1
         datatype:
           type: int
-          prec: 10
           nullable: true
       - name: a_key2
         datatype:
           type: int
-          prec: 10
           nullable: true
     manual: true
   - type: table
@@ -493,13 +495,11 @@ schemas:
     - name: a_key
       datatype:
         type: int
-        prec: 10
       is_primary: true
     primary_keys:
     - name: a_key
       datatype:
         type: int
-        prec: 10
       is_primary: true
     indexes:
     - name: a_primary_pkey
@@ -507,7 +507,6 @@ schemas:
       - name: a_key
         datatype:
           type: int
-          prec: 10
         is_primary: true
       is_unique: true
       is_primary: true
@@ -518,23 +517,19 @@ schemas:
     - name: a_key1
       datatype:
         type: int
-        prec: 10
       is_primary: true
     - name: a_key2
       datatype:
         type: int
-        prec: 10
       is_primary: true
     primary_keys:
     - name: a_key1
       datatype:
         type: int
-        prec: 10
       is_primary: true
     - name: a_key2
       datatype:
         type: int
-        prec: 10
       is_primary: true
     indexes:
     - name: a_primary_composite_pkey
@@ -542,12 +537,10 @@ schemas:
       - name: a_key1
         datatype:
           type: int
-          prec: 10
         is_primary: true
       - name: a_key2
         datatype:
           type: int
-          prec: 10
         is_primary: true
       is_unique: true
       is_primary: true
@@ -558,7 +551,6 @@ schemas:
     - name: a_key
       datatype:
         type: int
-        prec: 10
       is_primary: true
     - name: a_text
       datatype:
@@ -569,7 +561,6 @@ schemas:
     - name: a_key
       datatype:
         type: int
-        prec: 10
       is_primary: true
     indexes:
     - name: a_primary_multi_pkey
@@ -577,7 +568,6 @@ schemas:
       - name: a_key
         datatype:
           type: int
-          prec: 10
         is_primary: true
       is_unique: true
       is_primary: true
@@ -588,14 +578,12 @@ schemas:
     - name: a_seq
       datatype:
         type: int
-        prec: 10
       is_primary: true
       is_sequence: true
     primary_keys:
     - name: a_seq
       datatype:
         type: int
-        prec: 10
       is_primary: true
       is_sequence: true
     indexes:
@@ -604,7 +592,6 @@ schemas:
       - name: a_seq
         datatype:
           type: int
-          prec: 10
         is_primary: true
         is_sequence: true
       is_unique: true
@@ -615,7 +602,6 @@ schemas:
     - name: a_seq
       datatype:
         type: int
-        prec: 10
       is_primary: true
       is_sequence: true
     - name: a_text
@@ -627,7 +613,6 @@ schemas:
     - name: a_seq
       datatype:
         type: int
-        prec: 10
       is_primary: true
       is_sequence: true
     indexes:
@@ -636,7 +621,6 @@ schemas:
       - name: a_seq
         datatype:
           type: int
-          prec: 10
         is_primary: true
         is_sequence: true
       is_unique: true
@@ -647,7 +631,6 @@ schemas:
     - name: a_key
       datatype:
         type: int
-        prec: 10
         nullable: true
     indexes:
     - name: a_unique_index_idx
@@ -655,7 +638,6 @@ schemas:
       - name: a_key
         datatype:
           type: int
-          prec: 10
           nullable: true
       is_unique: true
     manual: true
@@ -665,12 +647,10 @@ schemas:
     - name: a_key1
       datatype:
         type: int
-        prec: 10
         nullable: true
     - name: a_key2
       datatype:
         type: int
-        prec: 10
         nullable: true
     indexes:
     - name: a_unique_index_composite_idx
@@ -678,12 +658,10 @@ schemas:
       - name: a_key1
         datatype:
           type: int
-          prec: 10
           nullable: true
       - name: a_key2
         datatype:
           type: int
-          prec: 10
           nullable: true
       is_unique: true
     manual: true
@@ -694,11 +672,9 @@ schemas:
     - name: a_bigint
       datatype:
         type: bigint
-        prec: 19
     - name: a_bigint_nullable
       datatype:
         type: bigint
-        prec: 19
         nullable: true
     - name: a_binary
       datatype:
@@ -712,11 +688,9 @@ schemas:
     - name: a_bit
       datatype:
         type: bit
-        prec: 1
     - name: a_bit_nullable
       datatype:
         type: bit
-        prec: 1
         nullable: true
     - name: a_char
       datatype:
@@ -730,44 +704,34 @@ schemas:
     - name: a_date
       datatype:
         type: date
-        prec: 10
     - name: a_date_nullable
       datatype:
         type: date
-        prec: 10
         nullable: true
     - name: a_datetime
       datatype:
         type: datetime
-        prec: 23
-        scale: 3
     - name: a_datetime_nullable
       datatype:
         type: datetime
-        prec: 23
-        scale: 3
         nullable: true
     - name: a_datetime2
       datatype:
         type: datetime2
-        prec: 27
-        scale: 7
+        prec: 7
     - name: a_datetime2_nullable
       datatype:
         type: datetime2
-        prec: 27
-        scale: 7
+        prec: 7
         nullable: true
     - name: a_datetimeoffset
       datatype:
         type: datetimeoffset
-        prec: 34
-        scale: 7
+        prec: 7
     - name: a_datetimeoffset_nullable
       datatype:
         type: datetimeoffset
-        prec: 34
-        scale: 7
+        prec: 7
         nullable: true
     - name: a_decimal
       datatype:
@@ -781,11 +745,30 @@ schemas:
     - name: a_float
       datatype:
         type: float
-        prec: 53
     - name: a_float_nullable
       datatype:
         type: float
-        prec: 53
+        nullable: true
+    - name: a_geography
+      datatype:
+        type: geography
+    - name: a_geography_nullable
+      datatype:
+        type: geography
+        nullable: true
+    - name: a_geometry
+      datatype:
+        type: geometry
+    - name: a_geometry_nullable
+      datatype:
+        type: geometry
+        nullable: true
+    - name: a_hierarchyid
+      datatype:
+        type: hierarchyid
+    - name: a_hierarchyid_nullable
+      datatype:
+        type: hierarchyid
         nullable: true
     - name: a_image
       datatype:
@@ -797,22 +780,23 @@ schemas:
     - name: a_int
       datatype:
         type: int
-        prec: 10
     - name: a_int_nullable
       datatype:
         type: int
-        prec: 10
+        nullable: true
+    - name: a_json
+      datatype:
+        type: json
+    - name: a_json_nullable
+      datatype:
+        type: json
         nullable: true
     - name: a_money
       datatype:
         type: money
-        prec: 19
-        scale: 4
     - name: a_money_nullable
       datatype:
         type: money
-        prec: 19
-        scale: 4
         nullable: true
     - name: a_nchar
       datatype:
@@ -851,41 +835,44 @@ schemas:
     - name: a_real
       datatype:
         type: real
-        prec: 24
     - name: a_real_nullable
       datatype:
         type: real
-        prec: 24
         nullable: true
+    - name: a_rowversion
+      datatype:
+        type: timestamp
     - name: a_smalldatetime
       datatype:
         type: smalldatetime
-        prec: 16
     - name: a_smalldatetime_nullable
       datatype:
         type: smalldatetime
-        prec: 16
         nullable: true
     - name: a_smallint
       datatype:
         type: smallint
-        prec: 5
     - name: a_smallint_nullable
       datatype:
         type: smallint
-        prec: 5
         nullable: true
     - name: a_smallmoney
       datatype:
         type: smallmoney
-        prec: 10
-        scale: 4
     - name: a_smallmoney_nullable
       datatype:
         type: smallmoney
-        prec: 10
-        scale: 4
         nullable: true
+    - name: a_sql_variant
+      datatype:
+        type: sql_variant
+    - name: a_sql_variant_nullable
+      datatype:
+        type: sql_variant
+        nullable: true
+    - name: a_sysname
+      datatype:
+        type: sysname
     - name: a_text
       datatype:
         type: text
@@ -896,22 +883,25 @@ schemas:
     - name: a_time
       datatype:
         type: time
-        prec: 16
-        scale: 7
+        prec: 7
     - name: a_time_nullable
       datatype:
         type: time
-        prec: 16
-        scale: 7
+        prec: 7
         nullable: true
     - name: a_tinyint
       datatype:
         type: tinyint
-        prec: 3
     - name: a_tinyint_nullable
       datatype:
         type: tinyint
-        prec: 3
+        nullable: true
+    - name: a_uniqueidentifier
+      datatype:
+        type: uniqueidentifier
+    - name: a_uniqueidentifier_nullable
+      datatype:
+        type: uniqueidentifier
         nullable: true
     - name: a_varbinary
       datatype:
@@ -931,6 +921,13 @@ schemas:
         type: varchar
         prec: 1
         nullable: true
+    - name: a_vector
+      datatype:
+        type: vector
+    - name: a_vector_nullable
+      datatype:
+        type: vector
+        nullable: true
     - name: a_xml
       datatype:
         type: xml
@@ -939,14 +936,14 @@ schemas:
         type: xml
         nullable: true
     manual: true
-    definition: "-- views CREATE VIEW a_view_of_everything AS   SELECT * FROM a_bit_of_everything;\n"
+    definition: |
+      CREATE VIEW a_view_of_everything AS   SELECT * FROM a_bit_of_everything;
   - type: view
     name: a_view_of_everything_some
     columns:
     - name: a_bit
       datatype:
         type: bit
-        prec: 1
     - name: a_text
       datatype:
         type: text

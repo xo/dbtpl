@@ -75,20 +75,26 @@ CREATE TABLE a_unique_index_composite (
 
 /*
 
-bool
+binary_double
+binary_float
 blob
+boolean
 char
+character
 clob
 date
-double precision
 decimal
+double precision
 float
 int
 integer
-long raw
+interval day to second
+interval year to month
+json
 nchar
 nclob
 number
+numeric
 nvarchar2
 raw
 real
@@ -97,16 +103,26 @@ smallint
 timestamp
 timestamp with local time zone
 timestamp with time zone
+urowid
 varchar
 varchar2
+vector
 xmltype
 
 */
+
+-- table with all field types and all nullable field types
 CREATE TABLE a_bit_of_everything (
-  a_bool NUMBER(1) NOT NULL,
-  a_bool_nullable NUMBER(1),
+  a_binary_double BINARY_DOUBLE NOT NULL,
+  a_binary_double_nullable BINARY_DOUBLE,
+  a_binary_float BINARY_FLOAT NOT NULL,
+  a_binary_float_nullable BINARY_FLOAT,
   a_blob BLOB NOT NULL,
   a_blob_nullable BLOB,
+  a_bool NUMBER(1) NOT NULL,
+  a_bool_nullable NUMBER(1),
+  a_boolean BOOLEAN NOT NULL,
+  a_boolean_nullable BOOLEAN,
   a_char CHAR(255) NOT NULL,
   a_char_nullable CHAR(255),
   a_character CHARACTER(255) NOT NULL,
@@ -123,9 +139,14 @@ CREATE TABLE a_bit_of_everything (
   a_float_nullable FLOAT,
   a_int INT NOT NULL,
   a_int_nullable INT,
-  a_integer INT NOT NULL,
-  a_integer_nullable INT,
-  a_long_raw LONG RAW NOT NULL,
+  a_integer INTEGER NOT NULL,
+  a_integer_nullable INTEGER,
+  a_interval_day_to_second INTERVAL DAY TO SECOND NOT NULL,
+  a_interval_day_to_second_nullable INTERVAL DAY TO SECOND,
+  a_interval_year_to_month INTERVAL YEAR TO MONTH NOT NULL,
+  a_interval_year_to_month_nullable INTERVAL YEAR TO MONTH,
+  a_json JSON NOT NULL,
+  a_json_nullable JSON,
   a_nchar NCHAR(255) NOT NULL,
   a_nchar_nullable NCHAR(255),
   a_nclob NCLOB NOT NULL,
@@ -150,10 +171,14 @@ CREATE TABLE a_bit_of_everything (
   a_timestamp_with_local_time_zone_nullable TIMESTAMP WITH LOCAL TIME ZONE,
   a_timestamp_with_time_zone TIMESTAMP WITH TIME ZONE NOT NULL,
   a_timestamp_with_time_zone_nullable TIMESTAMP WITH TIME ZONE,
+  a_urowid UROWID NOT NULL,
+  a_urowid_nullable UROWID,
   a_varchar VARCHAR(255) NOT NULL,
   a_varchar_nullable VARCHAR(255),
   a_varchar2 VARCHAR2(255) NOT NULL,
   a_varchar2_nullable VARCHAR2(255),
+  a_vector VECTOR(3, FLOAT32) NOT NULL,
+  a_vector_nullable VECTOR(3, FLOAT32),
   a_xmltype XMLTYPE NOT NULL,
   a_xmltype_nullable XMLTYPE
 );

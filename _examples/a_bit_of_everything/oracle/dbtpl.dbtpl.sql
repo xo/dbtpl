@@ -2,10 +2,16 @@
 
 -- table a_bit_of_everything
 CREATE TABLE a_bit_of_everything (
-  a_bool NUMBER(1) NOT NULL,
-  a_bool_nullable NUMBER(1),
+  a_binary_double BINARY_DOUBLE NOT NULL,
+  a_binary_double_nullable BINARY_DOUBLE,
+  a_binary_float BINARY_FLOAT NOT NULL,
+  a_binary_float_nullable BINARY_FLOAT,
   a_blob BLOB NOT NULL,
   a_blob_nullable BLOB,
+  a_bool NUMBER(1) NOT NULL,
+  a_bool_nullable NUMBER(1),
+  a_boolean BOOLEAN NOT NULL,
+  a_boolean_nullable BOOLEAN,
   a_char CHAR(255) NOT NULL,
   a_char_nullable CHAR(255),
   a_character CHAR(255) NOT NULL,
@@ -14,17 +20,22 @@ CREATE TABLE a_bit_of_everything (
   a_clob_nullable CLOB,
   a_date DATE NOT NULL,
   a_date_nullable DATE,
-  a_double_precision FLOAT NOT NULL,
-  a_double_precision_nullable FLOAT,
+  a_double_precision FLOAT(126) NOT NULL,
+  a_double_precision_nullable FLOAT(126),
   a_decimal NUMBER NOT NULL,
   a_decimal_nullable NUMBER,
-  a_float FLOAT NOT NULL,
-  a_float_nullable FLOAT,
+  a_float FLOAT(126) NOT NULL,
+  a_float_nullable FLOAT(126),
   a_int NUMBER NOT NULL,
   a_int_nullable NUMBER,
   a_integer NUMBER NOT NULL,
   a_integer_nullable NUMBER,
-  a_long_raw LONG RAW NOT NULL,
+  a_interval_day_to_second INTERVAL DAY(2) TO SECOND(6) NOT NULL,
+  a_interval_day_to_second_nullable INTERVAL DAY(2) TO SECOND(6),
+  a_interval_year_to_month INTERVAL YEAR(2) TO MONTH NOT NULL,
+  a_interval_year_to_month_nullable INTERVAL YEAR(2) TO MONTH,
+  a_json JSON NOT NULL,
+  a_json_nullable JSON,
   a_nchar NCHAR(255) NOT NULL,
   a_nchar_nullable NCHAR(255),
   a_nclob NCLOB NOT NULL,
@@ -37,8 +48,8 @@ CREATE TABLE a_bit_of_everything (
   a_nvarchar2_nullable NVARCHAR2(255),
   a_raw RAW(2000) NOT NULL,
   a_raw_nullable RAW(2000),
-  a_real FLOAT NOT NULL,
-  a_real_nullable FLOAT,
+  a_real FLOAT(63) NOT NULL,
+  a_real_nullable FLOAT(63),
   a_rowid ROWID NOT NULL,
   a_rowid_nullable ROWID,
   a_smallint NUMBER NOT NULL,
@@ -49,10 +60,14 @@ CREATE TABLE a_bit_of_everything (
   a_timestamp_with_local_time_zone_nullable TIMESTAMP WITH LOCAL TIME ZONE,
   a_timestamp_with_time_zone TIMESTAMP WITH TIME ZONE NOT NULL,
   a_timestamp_with_time_zone_nullable TIMESTAMP WITH TIME ZONE,
+  a_urowid UROWID(4000) NOT NULL,
+  a_urowid_nullable UROWID(4000),
   a_varchar VARCHAR2(255) NOT NULL,
   a_varchar_nullable VARCHAR2(255),
   a_varchar2 VARCHAR2(255) NOT NULL,
   a_varchar2_nullable VARCHAR2(255),
+  a_vector VECTOR NOT NULL,
+  a_vector_nullable VECTOR,
   a_xmltype XMLTYPE NOT NULL,
   a_xmltype_nullable XMLTYPE
 );
@@ -139,7 +154,7 @@ CREATE TABLE a_unique_index_composite (
 
 -- view a_view_of_everything
 CREATE VIEW a_view_of_everything AS
-SELECT "A_BOOL","A_BOOL_NULLABLE","A_BLOB","A_BLOB_NULLABLE","A_CHAR","A_CHAR_NULLABLE","A_CHARACTER","A_CHARACTER_NULLABLE","A_CLOB","A_CLOB_NULLABLE","A_DATE","A_DATE_NULLABLE","A_DOUBLE_PRECISION","A_DOUBLE_PRECISION_NULLABLE","A_DECIMAL","A_DECIMAL_NULLABLE","A_FLOAT","A_FLOAT_NULLABLE","A_INT","A_INT_NULLABLE","A_INTEGER","A_INTEGER_NULLABLE","A_LONG_RAW","A_NCHAR","A_NCHAR_NULLABLE","A_NCLOB","A_NCLOB_NULLABLE","A_NUMBER","A_NUMBER_NULLABLE","A_NUMERIC","A_NUMERIC_NULLABLE","A_NVARCHAR2","A_NVARCHAR2_NULLABLE","A_RAW","A_RAW_NULLABLE","A_REAL","A_REAL_NULLABLE","A_ROWID","A_ROWID_NULLABLE","A_SMALLINT","A_SMALLINT_NULLABLE","A_TIMESTAMP","A_TIMESTAMP_NULLABLE","A_TIMESTAMP_WITH_LOCAL_TIME_ZONE","A_TIMESTAMP_WITH_LOCAL_TIME_ZONE_NULLABLE","A_TIMESTAMP_WITH_TIME_ZONE","A_TIMESTAMP_WITH_TIME_ZONE_NULLABLE","A_VARCHAR","A_VARCHAR_NULLABLE","A_VARCHAR2","A_VARCHAR2_NULLABLE","A_XMLTYPE","A_XMLTYPE_NULLABLE" FROM a_bit_of_everything;
+SELECT "A_BINARY_DOUBLE","A_BINARY_DOUBLE_NULLABLE","A_BINARY_FLOAT","A_BINARY_FLOAT_NULLABLE","A_BLOB","A_BLOB_NULLABLE","A_BOOL","A_BOOL_NULLABLE","A_BOOLEAN","A_BOOLEAN_NULLABLE","A_CHAR","A_CHAR_NULLABLE","A_CHARACTER","A_CHARACTER_NULLABLE","A_CLOB","A_CLOB_NULLABLE","A_DATE","A_DATE_NULLABLE","A_DOUBLE_PRECISION","A_DOUBLE_PRECISION_NULLABLE","A_DECIMAL","A_DECIMAL_NULLABLE","A_FLOAT","A_FLOAT_NULLABLE","A_INT","A_INT_NULLABLE","A_INTEGER","A_INTEGER_NULLABLE","A_INTERVAL_DAY_TO_SECOND","A_INTERVAL_DAY_TO_SECOND_NULLABLE","A_INTERVAL_YEAR_TO_MONTH","A_INTERVAL_YEAR_TO_MONTH_NULLABLE","A_JSON","A_JSON_NULLABLE","A_NCHAR","A_NCHAR_NULLABLE","A_NCLOB","A_NCLOB_NULLABLE","A_NUMBER","A_NUMBER_NULLABLE","A_NUMERIC","A_NUMERIC_NULLABLE","A_NVARCHAR2","A_NVARCHAR2_NULLABLE","A_RAW","A_RAW_NULLABLE","A_REAL","A_REAL_NULLABLE","A_ROWID","A_ROWID_NULLABLE","A_SMALLINT","A_SMALLINT_NULLABLE","A_TIMESTAMP","A_TIMESTAMP_NULLABLE","A_TIMESTAMP_WITH_LOCAL_TIME_ZONE","A_TIMESTAMP_WITH_LOCAL_TIME_ZONE_NULLABLE","A_TIMESTAMP_WITH_TIME_ZONE","A_TIMESTAMP_WITH_TIME_ZONE_NULLABLE","A_UROWID","A_UROWID_NULLABLE","A_VARCHAR","A_VARCHAR_NULLABLE","A_VARCHAR2","A_VARCHAR2_NULLABLE","A_VECTOR","A_VECTOR_NULLABLE","A_XMLTYPE","A_XMLTYPE_NULLABLE" FROM a_bit_of_everything;
 
 -- view a_view_of_everything_some
 CREATE VIEW a_view_of_everything_some AS

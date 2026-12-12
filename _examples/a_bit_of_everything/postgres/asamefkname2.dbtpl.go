@@ -12,9 +12,12 @@ type ASameFkName2 struct {
 	AFkey sql.NullInt64 `json:"a_fkey"` // a_fkey
 }
 
-// APrimary returns the APrimary associated with the [ASameFkName2]'s (AFkey).
+// APrimary returns the [APrimary] associated with the [ASameFkName2]'s (AFkey).
 //
 // Generated from foreign key 'foreign_key_1'.
 func (asfn *ASameFkName2) APrimary(ctx context.Context, db DB) (*APrimary, error) {
+	if !asfn.AFkey.Valid {
+		return nil, sql.ErrNoRows
+	}
 	return APrimaryByAKey(ctx, db, int(asfn.AFkey.Int64))
 }

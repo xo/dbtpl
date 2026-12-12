@@ -14,10 +14,10 @@ import (
 
 	// drivers
 	_ "github.com/go-sql-driver/mysql"
-	_ "github.com/lib/pq"
-	_ "github.com/mattn/go-sqlite3"
+	_ "github.com/jackc/pgx/v5/stdlib"
 	_ "github.com/microsoft/go-mssqldb"
-	_ "github.com/sijms/go-ora/v2"
+	_ "github.com/xo/oracle"
+	_ "modernc.org/sqlite"
 
 	// models
 	"github.com/xo/dbtpl/_examples/a_bit_of_everything/mysql"
@@ -66,7 +66,7 @@ func run(ctx context.Context, verbose bool, dsn string) error {
 		return err
 	}
 	var f func(context.Context, *sql.DB) error
-	switch u.Driver {
+	switch u.Dialect {
 	case "mysql":
 		f = runMysql
 	case "oracle":
@@ -86,15 +86,10 @@ func parse(dsn string) (*dburl.URL, error) {
 	if err != nil {
 		return nil, err
 	}
-	switch v.Driver {
+	switch v.Dialect {
 	case "mysql":
 		q := v.Query()
 		q.Set("parseTime", "true")
-		v.RawQuery = q.Encode()
-		return dburl.Parse(v.String())
-	case "sqlite3":
-		q := v.Query()
-		q.Set("_loc", "auto")
 		v.RawQuery = q.Encode()
 		return dburl.Parse(v.String())
 	}

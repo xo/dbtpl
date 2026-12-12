@@ -8,7 +8,7 @@
           "type": "procedure",
           "name": "a_0_in_0_out",
           "void": true,
-          "definition": "-- procs\nCREATE PROCEDURE a_0_in_0_out AS\nBEGIN\n  INSERT INTO a_manual_table (a_text) values ('');\nEND;"
+          "definition": "CREATE PROCEDURE a_0_in_0_out AS\nBEGIN\n  INSERT INTO a_manual_table (a_text) values ('');\nEND;"
         },
         {
           "type": "procedure",
@@ -17,8 +17,7 @@
             {
               "name": "a_return",
               "datatype": {
-                "type": "int",
-                "prec": 10
+                "type": "int"
               }
             }
           ],
@@ -53,8 +52,7 @@
             {
               "name": "a_return",
               "datatype": {
-                "type": "int",
-                "prec": 10
+                "type": "int"
               }
             }
           ],
@@ -81,15 +79,13 @@
             {
               "name": "return_one",
               "datatype": {
-                "type": "int",
-                "prec": 10
+                "type": "int"
               }
             },
             {
               "name": "return_two",
               "datatype": {
-                "type": "int",
-                "prec": 10
+                "type": "int"
               }
             }
           ],
@@ -102,8 +98,7 @@
             {
               "name": "r0",
               "datatype": {
-                "type": "int",
-                "prec": 10
+                "type": "int"
               }
             }
           ],
@@ -124,8 +119,7 @@
             {
               "name": "r0",
               "datatype": {
-                "type": "int",
-                "prec": 10
+                "type": "int"
               }
             }
           ],
@@ -152,8 +146,7 @@
             {
               "name": "r0",
               "datatype": {
-                "type": "int",
-                "prec": 10
+                "type": "int"
               }
             }
           ],
@@ -168,15 +161,13 @@
             {
               "name": "a_bigint",
               "datatype": {
-                "type": "bigint",
-                "prec": 19
+                "type": "bigint"
               }
             },
             {
               "name": "a_bigint_nullable",
               "datatype": {
                 "type": "bigint",
-                "prec": 19,
                 "nullable": true
               }
             },
@@ -198,15 +189,13 @@
             {
               "name": "a_bit",
               "datatype": {
-                "type": "bit",
-                "prec": 1
+                "type": "bit"
               }
             },
             {
               "name": "a_bit_nullable",
               "datatype": {
                 "type": "bit",
-                "prec": 1,
                 "nullable": true
               }
             },
@@ -228,32 +217,26 @@
             {
               "name": "a_date",
               "datatype": {
-                "type": "date",
-                "prec": 10
+                "type": "date"
               }
             },
             {
               "name": "a_date_nullable",
               "datatype": {
                 "type": "date",
-                "prec": 10,
                 "nullable": true
               }
             },
             {
               "name": "a_datetime",
               "datatype": {
-                "type": "datetime",
-                "prec": 23,
-                "scale": 3
+                "type": "datetime"
               }
             },
             {
               "name": "a_datetime_nullable",
               "datatype": {
                 "type": "datetime",
-                "prec": 23,
-                "scale": 3,
                 "nullable": true
               }
             },
@@ -261,16 +244,14 @@
               "name": "a_datetime2",
               "datatype": {
                 "type": "datetime2",
-                "prec": 27,
-                "scale": 7
+                "prec": 7
               }
             },
             {
               "name": "a_datetime2_nullable",
               "datatype": {
                 "type": "datetime2",
-                "prec": 27,
-                "scale": 7,
+                "prec": 7,
                 "nullable": true
               }
             },
@@ -278,16 +259,14 @@
               "name": "a_datetimeoffset",
               "datatype": {
                 "type": "datetimeoffset",
-                "prec": 34,
-                "scale": 7
+                "prec": 7
               }
             },
             {
               "name": "a_datetimeoffset_nullable",
               "datatype": {
                 "type": "datetimeoffset",
-                "prec": 34,
-                "scale": 7,
+                "prec": 7,
                 "nullable": true
               }
             },
@@ -309,15 +288,52 @@
             {
               "name": "a_float",
               "datatype": {
-                "type": "float",
-                "prec": 53
+                "type": "float"
               }
             },
             {
               "name": "a_float_nullable",
               "datatype": {
                 "type": "float",
-                "prec": 53,
+                "nullable": true
+              }
+            },
+            {
+              "name": "a_geography",
+              "datatype": {
+                "type": "geography"
+              }
+            },
+            {
+              "name": "a_geography_nullable",
+              "datatype": {
+                "type": "geography",
+                "nullable": true
+              }
+            },
+            {
+              "name": "a_geometry",
+              "datatype": {
+                "type": "geometry"
+              }
+            },
+            {
+              "name": "a_geometry_nullable",
+              "datatype": {
+                "type": "geometry",
+                "nullable": true
+              }
+            },
+            {
+              "name": "a_hierarchyid",
+              "datatype": {
+                "type": "hierarchyid"
+              }
+            },
+            {
+              "name": "a_hierarchyid_nullable",
+              "datatype": {
+                "type": "hierarchyid",
                 "nullable": true
               }
             },
@@ -337,32 +353,39 @@
             {
               "name": "a_int",
               "datatype": {
-                "type": "int",
-                "prec": 10
+                "type": "int"
               }
             },
             {
               "name": "a_int_nullable",
               "datatype": {
                 "type": "int",
-                "prec": 10,
+                "nullable": true
+              }
+            },
+            {
+              "name": "a_json",
+              "datatype": {
+                "type": "json"
+              }
+            },
+            {
+              "name": "a_json_nullable",
+              "datatype": {
+                "type": "json",
                 "nullable": true
               }
             },
             {
               "name": "a_money",
               "datatype": {
-                "type": "money",
-                "prec": 19,
-                "scale": 4
+                "type": "money"
               }
             },
             {
               "name": "a_money_nullable",
               "datatype": {
                 "type": "money",
-                "prec": 19,
-                "scale": 4,
                 "nullable": true
               }
             },
@@ -427,64 +450,80 @@
             {
               "name": "a_real",
               "datatype": {
-                "type": "real",
-                "prec": 24
+                "type": "real"
               }
             },
             {
               "name": "a_real_nullable",
               "datatype": {
                 "type": "real",
-                "prec": 24,
                 "nullable": true
+              }
+            },
+            {
+              "name": "a_rowversion",
+              "datatype": {
+                "type": "timestamp"
               }
             },
             {
               "name": "a_smalldatetime",
               "datatype": {
-                "type": "smalldatetime",
-                "prec": 16
+                "type": "smalldatetime"
               }
             },
             {
               "name": "a_smalldatetime_nullable",
               "datatype": {
                 "type": "smalldatetime",
-                "prec": 16,
                 "nullable": true
               }
             },
             {
               "name": "a_smallint",
               "datatype": {
-                "type": "smallint",
-                "prec": 5
+                "type": "smallint"
               }
             },
             {
               "name": "a_smallint_nullable",
               "datatype": {
                 "type": "smallint",
-                "prec": 5,
                 "nullable": true
               }
             },
             {
               "name": "a_smallmoney",
               "datatype": {
-                "type": "smallmoney",
-                "prec": 10,
-                "scale": 4
+                "type": "smallmoney"
               }
             },
             {
               "name": "a_smallmoney_nullable",
               "datatype": {
                 "type": "smallmoney",
-                "prec": 10,
-                "scale": 4,
                 "nullable": true
               }
+            },
+            {
+              "name": "a_sql_variant",
+              "datatype": {
+                "type": "sql_variant"
+              }
+            },
+            {
+              "name": "a_sql_variant_nullable",
+              "datatype": {
+                "type": "sql_variant",
+                "nullable": true
+              }
+            },
+            {
+              "name": "a_sysname",
+              "datatype": {
+                "type": "sysname"
+              },
+              "default": "(N'name')"
             },
             {
               "name": "a_text",
@@ -503,31 +542,40 @@
               "name": "a_time",
               "datatype": {
                 "type": "time",
-                "prec": 16,
-                "scale": 7
+                "prec": 7
               }
             },
             {
               "name": "a_time_nullable",
               "datatype": {
                 "type": "time",
-                "prec": 16,
-                "scale": 7,
+                "prec": 7,
                 "nullable": true
               }
             },
             {
               "name": "a_tinyint",
               "datatype": {
-                "type": "tinyint",
-                "prec": 3
+                "type": "tinyint"
               }
             },
             {
               "name": "a_tinyint_nullable",
               "datatype": {
                 "type": "tinyint",
-                "prec": 3,
+                "nullable": true
+              }
+            },
+            {
+              "name": "a_uniqueidentifier",
+              "datatype": {
+                "type": "uniqueidentifier"
+              }
+            },
+            {
+              "name": "a_uniqueidentifier_nullable",
+              "datatype": {
+                "type": "uniqueidentifier",
                 "nullable": true
               }
             },
@@ -562,6 +610,19 @@
               }
             },
             {
+              "name": "a_vector",
+              "datatype": {
+                "type": "vector"
+              }
+            },
+            {
+              "name": "a_vector_nullable",
+              "datatype": {
+                "type": "vector",
+                "nullable": true
+              }
+            },
+            {
               "name": "a_xml",
               "datatype": {
                 "type": "xml"
@@ -585,7 +646,6 @@
               "name": "a_key",
               "datatype": {
                 "type": "int",
-                "prec": 10,
                 "nullable": true
               }
             }
@@ -598,7 +658,6 @@
                   "name": "a_key",
                   "datatype": {
                     "type": "int",
-                    "prec": 10,
                     "nullable": true
                   }
                 }
@@ -608,8 +667,7 @@
                 {
                   "name": "a_key",
                   "datatype": {
-                    "type": "int",
-                    "prec": 10
+                    "type": "int"
                   },
                   "is_primary": true
                 }
@@ -626,7 +684,6 @@
               "name": "a_key1",
               "datatype": {
                 "type": "int",
-                "prec": 10,
                 "nullable": true
               }
             },
@@ -634,7 +691,6 @@
               "name": "a_key2",
               "datatype": {
                 "type": "int",
-                "prec": 10,
                 "nullable": true
               }
             }
@@ -647,7 +703,6 @@
                   "name": "a_key1",
                   "datatype": {
                     "type": "int",
-                    "prec": 10,
                     "nullable": true
                   }
                 },
@@ -655,7 +710,6 @@
                   "name": "a_key2",
                   "datatype": {
                     "type": "int",
-                    "prec": 10,
                     "nullable": true
                   }
                 }
@@ -665,16 +719,14 @@
                 {
                   "name": "a_key1",
                   "datatype": {
-                    "type": "int",
-                    "prec": 10
+                    "type": "int"
                   },
                   "is_primary": true
                 },
                 {
                   "name": "a_key2",
                   "datatype": {
-                    "type": "int",
-                    "prec": 10
+                    "type": "int"
                   },
                   "is_primary": true
                 }
@@ -691,7 +743,6 @@
               "name": "a_key",
               "datatype": {
                 "type": "int",
-                "prec": 10,
                 "nullable": true
               }
             }
@@ -704,7 +755,6 @@
                   "name": "a_key",
                   "datatype": {
                     "type": "int",
-                    "prec": 10,
                     "nullable": true
                   }
                 }
@@ -721,7 +771,6 @@
               "name": "a_key1",
               "datatype": {
                 "type": "int",
-                "prec": 10,
                 "nullable": true
               }
             },
@@ -729,7 +778,6 @@
               "name": "a_key2",
               "datatype": {
                 "type": "int",
-                "prec": 10,
                 "nullable": true
               }
             }
@@ -742,7 +790,6 @@
                   "name": "a_key1",
                   "datatype": {
                     "type": "int",
-                    "prec": 10,
                     "nullable": true
                   }
                 },
@@ -750,7 +797,6 @@
                   "name": "a_key2",
                   "datatype": {
                     "type": "int",
-                    "prec": 10,
                     "nullable": true
                   }
                 }
@@ -781,8 +827,7 @@
             {
               "name": "a_key",
               "datatype": {
-                "type": "int",
-                "prec": 10
+                "type": "int"
               },
               "is_primary": true
             }
@@ -791,8 +836,7 @@
             {
               "name": "a_key",
               "datatype": {
-                "type": "int",
-                "prec": 10
+                "type": "int"
               },
               "is_primary": true
             }
@@ -804,8 +848,7 @@
                 {
                   "name": "a_key",
                   "datatype": {
-                    "type": "int",
-                    "prec": 10
+                    "type": "int"
                   },
                   "is_primary": true
                 }
@@ -823,16 +866,14 @@
             {
               "name": "a_key1",
               "datatype": {
-                "type": "int",
-                "prec": 10
+                "type": "int"
               },
               "is_primary": true
             },
             {
               "name": "a_key2",
               "datatype": {
-                "type": "int",
-                "prec": 10
+                "type": "int"
               },
               "is_primary": true
             }
@@ -841,16 +882,14 @@
             {
               "name": "a_key1",
               "datatype": {
-                "type": "int",
-                "prec": 10
+                "type": "int"
               },
               "is_primary": true
             },
             {
               "name": "a_key2",
               "datatype": {
-                "type": "int",
-                "prec": 10
+                "type": "int"
               },
               "is_primary": true
             }
@@ -862,16 +901,14 @@
                 {
                   "name": "a_key1",
                   "datatype": {
-                    "type": "int",
-                    "prec": 10
+                    "type": "int"
                   },
                   "is_primary": true
                 },
                 {
                   "name": "a_key2",
                   "datatype": {
-                    "type": "int",
-                    "prec": 10
+                    "type": "int"
                   },
                   "is_primary": true
                 }
@@ -889,8 +926,7 @@
             {
               "name": "a_key",
               "datatype": {
-                "type": "int",
-                "prec": 10
+                "type": "int"
               },
               "is_primary": true
             },
@@ -907,8 +943,7 @@
             {
               "name": "a_key",
               "datatype": {
-                "type": "int",
-                "prec": 10
+                "type": "int"
               },
               "is_primary": true
             }
@@ -920,8 +955,7 @@
                 {
                   "name": "a_key",
                   "datatype": {
-                    "type": "int",
-                    "prec": 10
+                    "type": "int"
                   },
                   "is_primary": true
                 }
@@ -939,8 +973,7 @@
             {
               "name": "a_seq",
               "datatype": {
-                "type": "int",
-                "prec": 10
+                "type": "int"
               },
               "is_primary": true,
               "is_sequence": true
@@ -950,8 +983,7 @@
             {
               "name": "a_seq",
               "datatype": {
-                "type": "int",
-                "prec": 10
+                "type": "int"
               },
               "is_primary": true,
               "is_sequence": true
@@ -964,8 +996,7 @@
                 {
                   "name": "a_seq",
                   "datatype": {
-                    "type": "int",
-                    "prec": 10
+                    "type": "int"
                   },
                   "is_primary": true,
                   "is_sequence": true
@@ -983,8 +1014,7 @@
             {
               "name": "a_seq",
               "datatype": {
-                "type": "int",
-                "prec": 10
+                "type": "int"
               },
               "is_primary": true,
               "is_sequence": true
@@ -1002,8 +1032,7 @@
             {
               "name": "a_seq",
               "datatype": {
-                "type": "int",
-                "prec": 10
+                "type": "int"
               },
               "is_primary": true,
               "is_sequence": true
@@ -1016,8 +1045,7 @@
                 {
                   "name": "a_seq",
                   "datatype": {
-                    "type": "int",
-                    "prec": 10
+                    "type": "int"
                   },
                   "is_primary": true,
                   "is_sequence": true
@@ -1036,7 +1064,6 @@
               "name": "a_key",
               "datatype": {
                 "type": "int",
-                "prec": 10,
                 "nullable": true
               }
             }
@@ -1049,7 +1076,6 @@
                   "name": "a_key",
                   "datatype": {
                     "type": "int",
-                    "prec": 10,
                     "nullable": true
                   }
                 }
@@ -1067,7 +1093,6 @@
               "name": "a_key1",
               "datatype": {
                 "type": "int",
-                "prec": 10,
                 "nullable": true
               }
             },
@@ -1075,7 +1100,6 @@
               "name": "a_key2",
               "datatype": {
                 "type": "int",
-                "prec": 10,
                 "nullable": true
               }
             }
@@ -1088,7 +1112,6 @@
                   "name": "a_key1",
                   "datatype": {
                     "type": "int",
-                    "prec": 10,
                     "nullable": true
                   }
                 },
@@ -1096,7 +1119,6 @@
                   "name": "a_key2",
                   "datatype": {
                     "type": "int",
-                    "prec": 10,
                     "nullable": true
                   }
                 }
@@ -1115,15 +1137,13 @@
             {
               "name": "a_bigint",
               "datatype": {
-                "type": "bigint",
-                "prec": 19
+                "type": "bigint"
               }
             },
             {
               "name": "a_bigint_nullable",
               "datatype": {
                 "type": "bigint",
-                "prec": 19,
                 "nullable": true
               }
             },
@@ -1145,15 +1165,13 @@
             {
               "name": "a_bit",
               "datatype": {
-                "type": "bit",
-                "prec": 1
+                "type": "bit"
               }
             },
             {
               "name": "a_bit_nullable",
               "datatype": {
                 "type": "bit",
-                "prec": 1,
                 "nullable": true
               }
             },
@@ -1175,32 +1193,26 @@
             {
               "name": "a_date",
               "datatype": {
-                "type": "date",
-                "prec": 10
+                "type": "date"
               }
             },
             {
               "name": "a_date_nullable",
               "datatype": {
                 "type": "date",
-                "prec": 10,
                 "nullable": true
               }
             },
             {
               "name": "a_datetime",
               "datatype": {
-                "type": "datetime",
-                "prec": 23,
-                "scale": 3
+                "type": "datetime"
               }
             },
             {
               "name": "a_datetime_nullable",
               "datatype": {
                 "type": "datetime",
-                "prec": 23,
-                "scale": 3,
                 "nullable": true
               }
             },
@@ -1208,16 +1220,14 @@
               "name": "a_datetime2",
               "datatype": {
                 "type": "datetime2",
-                "prec": 27,
-                "scale": 7
+                "prec": 7
               }
             },
             {
               "name": "a_datetime2_nullable",
               "datatype": {
                 "type": "datetime2",
-                "prec": 27,
-                "scale": 7,
+                "prec": 7,
                 "nullable": true
               }
             },
@@ -1225,16 +1235,14 @@
               "name": "a_datetimeoffset",
               "datatype": {
                 "type": "datetimeoffset",
-                "prec": 34,
-                "scale": 7
+                "prec": 7
               }
             },
             {
               "name": "a_datetimeoffset_nullable",
               "datatype": {
                 "type": "datetimeoffset",
-                "prec": 34,
-                "scale": 7,
+                "prec": 7,
                 "nullable": true
               }
             },
@@ -1256,15 +1264,52 @@
             {
               "name": "a_float",
               "datatype": {
-                "type": "float",
-                "prec": 53
+                "type": "float"
               }
             },
             {
               "name": "a_float_nullable",
               "datatype": {
                 "type": "float",
-                "prec": 53,
+                "nullable": true
+              }
+            },
+            {
+              "name": "a_geography",
+              "datatype": {
+                "type": "geography"
+              }
+            },
+            {
+              "name": "a_geography_nullable",
+              "datatype": {
+                "type": "geography",
+                "nullable": true
+              }
+            },
+            {
+              "name": "a_geometry",
+              "datatype": {
+                "type": "geometry"
+              }
+            },
+            {
+              "name": "a_geometry_nullable",
+              "datatype": {
+                "type": "geometry",
+                "nullable": true
+              }
+            },
+            {
+              "name": "a_hierarchyid",
+              "datatype": {
+                "type": "hierarchyid"
+              }
+            },
+            {
+              "name": "a_hierarchyid_nullable",
+              "datatype": {
+                "type": "hierarchyid",
                 "nullable": true
               }
             },
@@ -1284,32 +1329,39 @@
             {
               "name": "a_int",
               "datatype": {
-                "type": "int",
-                "prec": 10
+                "type": "int"
               }
             },
             {
               "name": "a_int_nullable",
               "datatype": {
                 "type": "int",
-                "prec": 10,
+                "nullable": true
+              }
+            },
+            {
+              "name": "a_json",
+              "datatype": {
+                "type": "json"
+              }
+            },
+            {
+              "name": "a_json_nullable",
+              "datatype": {
+                "type": "json",
                 "nullable": true
               }
             },
             {
               "name": "a_money",
               "datatype": {
-                "type": "money",
-                "prec": 19,
-                "scale": 4
+                "type": "money"
               }
             },
             {
               "name": "a_money_nullable",
               "datatype": {
                 "type": "money",
-                "prec": 19,
-                "scale": 4,
                 "nullable": true
               }
             },
@@ -1374,63 +1426,78 @@
             {
               "name": "a_real",
               "datatype": {
-                "type": "real",
-                "prec": 24
+                "type": "real"
               }
             },
             {
               "name": "a_real_nullable",
               "datatype": {
                 "type": "real",
-                "prec": 24,
                 "nullable": true
+              }
+            },
+            {
+              "name": "a_rowversion",
+              "datatype": {
+                "type": "timestamp"
               }
             },
             {
               "name": "a_smalldatetime",
               "datatype": {
-                "type": "smalldatetime",
-                "prec": 16
+                "type": "smalldatetime"
               }
             },
             {
               "name": "a_smalldatetime_nullable",
               "datatype": {
                 "type": "smalldatetime",
-                "prec": 16,
                 "nullable": true
               }
             },
             {
               "name": "a_smallint",
               "datatype": {
-                "type": "smallint",
-                "prec": 5
+                "type": "smallint"
               }
             },
             {
               "name": "a_smallint_nullable",
               "datatype": {
                 "type": "smallint",
-                "prec": 5,
                 "nullable": true
               }
             },
             {
               "name": "a_smallmoney",
               "datatype": {
-                "type": "smallmoney",
-                "prec": 10,
-                "scale": 4
+                "type": "smallmoney"
               }
             },
             {
               "name": "a_smallmoney_nullable",
               "datatype": {
                 "type": "smallmoney",
-                "prec": 10,
-                "scale": 4,
                 "nullable": true
+              }
+            },
+            {
+              "name": "a_sql_variant",
+              "datatype": {
+                "type": "sql_variant"
+              }
+            },
+            {
+              "name": "a_sql_variant_nullable",
+              "datatype": {
+                "type": "sql_variant",
+                "nullable": true
+              }
+            },
+            {
+              "name": "a_sysname",
+              "datatype": {
+                "type": "sysname"
               }
             },
             {
@@ -1450,31 +1517,40 @@
               "name": "a_time",
               "datatype": {
                 "type": "time",
-                "prec": 16,
-                "scale": 7
+                "prec": 7
               }
             },
             {
               "name": "a_time_nullable",
               "datatype": {
                 "type": "time",
-                "prec": 16,
-                "scale": 7,
+                "prec": 7,
                 "nullable": true
               }
             },
             {
               "name": "a_tinyint",
               "datatype": {
-                "type": "tinyint",
-                "prec": 3
+                "type": "tinyint"
               }
             },
             {
               "name": "a_tinyint_nullable",
               "datatype": {
                 "type": "tinyint",
-                "prec": 3,
+                "nullable": true
+              }
+            },
+            {
+              "name": "a_uniqueidentifier",
+              "datatype": {
+                "type": "uniqueidentifier"
+              }
+            },
+            {
+              "name": "a_uniqueidentifier_nullable",
+              "datatype": {
+                "type": "uniqueidentifier",
                 "nullable": true
               }
             },
@@ -1509,6 +1585,19 @@
               }
             },
             {
+              "name": "a_vector",
+              "datatype": {
+                "type": "vector"
+              }
+            },
+            {
+              "name": "a_vector_nullable",
+              "datatype": {
+                "type": "vector",
+                "nullable": true
+              }
+            },
+            {
               "name": "a_xml",
               "datatype": {
                 "type": "xml"
@@ -1523,7 +1612,7 @@
             }
           ],
           "manual": true,
-          "definition": "-- views CREATE VIEW a_view_of_everything AS   SELECT * FROM a_bit_of_everything;"
+          "definition": "CREATE VIEW a_view_of_everything AS   SELECT * FROM a_bit_of_everything;"
         },
         {
           "type": "view",
@@ -1532,8 +1621,7 @@
             {
               "name": "a_bit",
               "datatype": {
-                "type": "bit",
-                "prec": 1
+                "type": "bit"
               }
             },
             {

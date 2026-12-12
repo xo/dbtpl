@@ -32,17 +32,24 @@ func (ap *APrimary) Insert(ctx context.Context, db DB) error {
 	case ap._deleted: // deleted
 		return logerror(&ErrInsertFailed{ErrMarkedForDeletion})
 	}
-	// insert (manual)
+	// insert (primary key generated and returned by database)
 	const sqlstr = `INSERT INTO a_primary (` +
-		`a_key` +
+		`` +
 		`) VALUES (` +
-		`$1` +
+		`` +
 		`)`
 	// run
-	logf(sqlstr, ap.AKey)
-	if _, err := db.ExecContext(ctx, sqlstr, ap.AKey); err != nil {
+	logf(sqlstr)
+	res, err := db.ExecContext(ctx, sqlstr)
+	if err != nil {
 		return logerror(err)
 	}
+	// retrieve id
+	id, err := res.LastInsertId()
+	if err != nil {
+		return logerror(err)
+	} // set primary key
+	ap.AKey = int(id)
 	// set exists
 	ap._exists = true
 	return nil

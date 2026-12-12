@@ -13,9 +13,15 @@ type AForeignKeyComposite struct {
 	AKey2 sql.NullInt64 `json:"a_key2"` // a_key2
 }
 
-// APrimaryComposite returns the APrimaryComposite associated with the [AForeignKeyComposite]'s (AKey1, AKey2).
+// APrimaryComposite returns the [APrimaryComposite] associated with the [AForeignKeyComposite]'s (AKey1, AKey2).
 //
 // Generated from foreign key 'a_foreign_key_composite_a_key1_a_key2_fkey'.
 func (afkc *AForeignKeyComposite) APrimaryComposite(ctx context.Context, db DB) (*APrimaryComposite, error) {
+	if !afkc.AKey1.Valid {
+		return nil, sql.ErrNoRows
+	}
+	if !afkc.AKey2.Valid {
+		return nil, sql.ErrNoRows
+	}
 	return APrimaryCompositeByAKey1AKey2(ctx, db, int(afkc.AKey1.Int64), int(afkc.AKey2.Int64))
 }

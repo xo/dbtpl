@@ -74,7 +74,7 @@ func (apc *APrimaryComposite) Delete(ctx context.Context, db DB) error {
 
 // APrimaryCompositeByAKey1AKey2 retrieves a row from 'a_bit_of_everything.a_primary_composite' as a [APrimaryComposite].
 //
-// Generated from index 'a_primary_composite_a_key1_a_key2_pkey'.
+// Generated from index 'PRIMARY'.
 func APrimaryCompositeByAKey1AKey2(ctx context.Context, db DB, aKey1, aKey2 int) (*APrimaryComposite, error) {
 	// query
 	const sqlstr = `SELECT ` +

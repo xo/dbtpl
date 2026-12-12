@@ -192,6 +192,13 @@ schemas:
       datatype:
         type: boolean
         nullable: true
+    - name: a_box
+      datatype:
+        type: box
+    - name: a_box_nullable
+      datatype:
+        type: box
+        nullable: true
     - name: a_bpchar
       datatype:
         type: bpchar
@@ -231,12 +238,40 @@ schemas:
       datatype:
         type: character varying
         nullable: true
+    - name: a_cidr
+      datatype:
+        type: cidr
+    - name: a_cidr_nullable
+      datatype:
+        type: cidr
+        nullable: true
+    - name: a_circle
+      datatype:
+        type: circle
+    - name: a_circle_nullable
+      datatype:
+        type: circle
+        nullable: true
     - name: a_date
       datatype:
         type: date
     - name: a_date_nullable
       datatype:
         type: date
+        nullable: true
+    - name: a_datemultirange
+      datatype:
+        type: datemultirange
+    - name: a_datemultirange_nullable
+      datatype:
+        type: datemultirange
+        nullable: true
+    - name: a_daterange
+      datatype:
+        type: daterange
+    - name: a_daterange_nullable
+      datatype:
+        type: daterange
         nullable: true
     - name: a_decimal
       datatype:
@@ -266,6 +301,34 @@ schemas:
       datatype:
         type: integer
         nullable: true
+    - name: a_int4multirange
+      datatype:
+        type: int4multirange
+    - name: a_int4multirange_nullable
+      datatype:
+        type: int4multirange
+        nullable: true
+    - name: a_int4range
+      datatype:
+        type: int4range
+    - name: a_int4range_nullable
+      datatype:
+        type: int4range
+        nullable: true
+    - name: a_int8multirange
+      datatype:
+        type: int8multirange
+    - name: a_int8multirange_nullable
+      datatype:
+        type: int8multirange
+        nullable: true
+    - name: a_int8range
+      datatype:
+        type: int8range
+    - name: a_int8range_nullable
+      datatype:
+        type: int8range
+        nullable: true
     - name: a_integer
       datatype:
         type: integer
@@ -273,6 +336,15 @@ schemas:
       datatype:
         type: integer
         nullable: true
+    - name: a_integer_array
+      datatype:
+        type: integer
+        array: true
+    - name: a_integer_array_nullable
+      datatype:
+        type: integer
+        nullable: true
+        array: true
     - name: a_interval
       datatype:
         type: interval
@@ -294,6 +366,41 @@ schemas:
       datatype:
         type: jsonb
         nullable: true
+    - name: a_jsonpath
+      datatype:
+        type: jsonpath
+    - name: a_jsonpath_nullable
+      datatype:
+        type: jsonpath
+        nullable: true
+    - name: a_line
+      datatype:
+        type: line
+    - name: a_line_nullable
+      datatype:
+        type: line
+        nullable: true
+    - name: a_lseg
+      datatype:
+        type: lseg
+    - name: a_lseg_nullable
+      datatype:
+        type: lseg
+        nullable: true
+    - name: a_macaddr
+      datatype:
+        type: macaddr
+    - name: a_macaddr_nullable
+      datatype:
+        type: macaddr
+        nullable: true
+    - name: a_macaddr8
+      datatype:
+        type: macaddr8
+    - name: a_macaddr8_nullable
+      datatype:
+        type: macaddr8
+        nullable: true
     - name: a_money
       datatype:
         type: money
@@ -307,6 +414,55 @@ schemas:
     - name: a_numeric_nullable
       datatype:
         type: numeric
+        nullable: true
+    - name: a_nummultirange
+      datatype:
+        type: nummultirange
+    - name: a_nummultirange_nullable
+      datatype:
+        type: nummultirange
+        nullable: true
+    - name: a_numrange
+      datatype:
+        type: numrange
+    - name: a_numrange_nullable
+      datatype:
+        type: numrange
+        nullable: true
+    - name: a_path
+      datatype:
+        type: path
+    - name: a_path_nullable
+      datatype:
+        type: path
+        nullable: true
+    - name: a_pg_lsn
+      datatype:
+        type: pg_lsn
+    - name: a_pg_lsn_nullable
+      datatype:
+        type: pg_lsn
+        nullable: true
+    - name: a_pg_snapshot
+      datatype:
+        type: pg_snapshot
+    - name: a_pg_snapshot_nullable
+      datatype:
+        type: pg_snapshot
+        nullable: true
+    - name: a_point
+      datatype:
+        type: point
+    - name: a_point_nullable
+      datatype:
+        type: point
+        nullable: true
+    - name: a_polygon
+      datatype:
+        type: polygon
+    - name: a_polygon_nullable
+      datatype:
+        type: polygon
         nullable: true
     - name: a_real
       datatype:
@@ -345,6 +501,15 @@ schemas:
       datatype:
         type: text
         nullable: true
+    - name: a_text_array
+      datatype:
+        type: text
+        array: true
+    - name: a_text_array_nullable
+      datatype:
+        type: text
+        nullable: true
+        array: true
     - name: a_time
       datatype:
         type: time without time zone
@@ -372,6 +537,48 @@ schemas:
     - name: a_timetz_nullable
       datatype:
         type: time with time zone
+        nullable: true
+    - name: a_tsmultirange
+      datatype:
+        type: tsmultirange
+    - name: a_tsmultirange_nullable
+      datatype:
+        type: tsmultirange
+        nullable: true
+    - name: a_tsquery
+      datatype:
+        type: tsquery
+    - name: a_tsquery_nullable
+      datatype:
+        type: tsquery
+        nullable: true
+    - name: a_tsrange
+      datatype:
+        type: tsrange
+    - name: a_tsrange_nullable
+      datatype:
+        type: tsrange
+        nullable: true
+    - name: a_tstzmultirange
+      datatype:
+        type: tstzmultirange
+    - name: a_tstzmultirange_nullable
+      datatype:
+        type: tstzmultirange
+        nullable: true
+    - name: a_tstzrange
+      datatype:
+        type: tstzrange
+    - name: a_tstzrange_nullable
+      datatype:
+        type: tstzrange
+        nullable: true
+    - name: a_tsvector
+      datatype:
+        type: tsvector
+    - name: a_tsvector_nullable
+      datatype:
+        type: tsvector
         nullable: true
     - name: a_uuid
       datatype:
@@ -775,6 +982,14 @@ schemas:
       datatype:
         type: boolean
         nullable: true
+    - name: a_box
+      datatype:
+        type: box
+        nullable: true
+    - name: a_box_nullable
+      datatype:
+        type: box
+        nullable: true
     - name: a_bpchar
       datatype:
         type: bpchar
@@ -819,6 +1034,22 @@ schemas:
       datatype:
         type: character varying
         nullable: true
+    - name: a_cidr
+      datatype:
+        type: cidr
+        nullable: true
+    - name: a_cidr_nullable
+      datatype:
+        type: cidr
+        nullable: true
+    - name: a_circle
+      datatype:
+        type: circle
+        nullable: true
+    - name: a_circle_nullable
+      datatype:
+        type: circle
+        nullable: true
     - name: a_date
       datatype:
         type: date
@@ -826,6 +1057,22 @@ schemas:
     - name: a_date_nullable
       datatype:
         type: date
+        nullable: true
+    - name: a_datemultirange
+      datatype:
+        type: datemultirange
+        nullable: true
+    - name: a_datemultirange_nullable
+      datatype:
+        type: datemultirange
+        nullable: true
+    - name: a_daterange
+      datatype:
+        type: daterange
+        nullable: true
+    - name: a_daterange_nullable
+      datatype:
+        type: daterange
         nullable: true
     - name: a_decimal
       datatype:
@@ -859,6 +1106,38 @@ schemas:
       datatype:
         type: integer
         nullable: true
+    - name: a_int4multirange
+      datatype:
+        type: int4multirange
+        nullable: true
+    - name: a_int4multirange_nullable
+      datatype:
+        type: int4multirange
+        nullable: true
+    - name: a_int4range
+      datatype:
+        type: int4range
+        nullable: true
+    - name: a_int4range_nullable
+      datatype:
+        type: int4range
+        nullable: true
+    - name: a_int8multirange
+      datatype:
+        type: int8multirange
+        nullable: true
+    - name: a_int8multirange_nullable
+      datatype:
+        type: int8multirange
+        nullable: true
+    - name: a_int8range
+      datatype:
+        type: int8range
+        nullable: true
+    - name: a_int8range_nullable
+      datatype:
+        type: int8range
+        nullable: true
     - name: a_integer
       datatype:
         type: integer
@@ -867,6 +1146,16 @@ schemas:
       datatype:
         type: integer
         nullable: true
+    - name: a_integer_array
+      datatype:
+        type: integer
+        nullable: true
+        array: true
+    - name: a_integer_array_nullable
+      datatype:
+        type: integer
+        nullable: true
+        array: true
     - name: a_interval
       datatype:
         type: interval
@@ -891,6 +1180,46 @@ schemas:
       datatype:
         type: jsonb
         nullable: true
+    - name: a_jsonpath
+      datatype:
+        type: jsonpath
+        nullable: true
+    - name: a_jsonpath_nullable
+      datatype:
+        type: jsonpath
+        nullable: true
+    - name: a_line
+      datatype:
+        type: line
+        nullable: true
+    - name: a_line_nullable
+      datatype:
+        type: line
+        nullable: true
+    - name: a_lseg
+      datatype:
+        type: lseg
+        nullable: true
+    - name: a_lseg_nullable
+      datatype:
+        type: lseg
+        nullable: true
+    - name: a_macaddr
+      datatype:
+        type: macaddr
+        nullable: true
+    - name: a_macaddr_nullable
+      datatype:
+        type: macaddr
+        nullable: true
+    - name: a_macaddr8
+      datatype:
+        type: macaddr8
+        nullable: true
+    - name: a_macaddr8_nullable
+      datatype:
+        type: macaddr8
+        nullable: true
     - name: a_money
       datatype:
         type: money
@@ -906,6 +1235,62 @@ schemas:
     - name: a_numeric_nullable
       datatype:
         type: numeric
+        nullable: true
+    - name: a_nummultirange
+      datatype:
+        type: nummultirange
+        nullable: true
+    - name: a_nummultirange_nullable
+      datatype:
+        type: nummultirange
+        nullable: true
+    - name: a_numrange
+      datatype:
+        type: numrange
+        nullable: true
+    - name: a_numrange_nullable
+      datatype:
+        type: numrange
+        nullable: true
+    - name: a_path
+      datatype:
+        type: path
+        nullable: true
+    - name: a_path_nullable
+      datatype:
+        type: path
+        nullable: true
+    - name: a_pg_lsn
+      datatype:
+        type: pg_lsn
+        nullable: true
+    - name: a_pg_lsn_nullable
+      datatype:
+        type: pg_lsn
+        nullable: true
+    - name: a_pg_snapshot
+      datatype:
+        type: pg_snapshot
+        nullable: true
+    - name: a_pg_snapshot_nullable
+      datatype:
+        type: pg_snapshot
+        nullable: true
+    - name: a_point
+      datatype:
+        type: point
+        nullable: true
+    - name: a_point_nullable
+      datatype:
+        type: point
+        nullable: true
+    - name: a_polygon
+      datatype:
+        type: polygon
+        nullable: true
+    - name: a_polygon_nullable
+      datatype:
+        type: polygon
         nullable: true
     - name: a_real
       datatype:
@@ -947,6 +1332,16 @@ schemas:
       datatype:
         type: text
         nullable: true
+    - name: a_text_array
+      datatype:
+        type: text
+        nullable: true
+        array: true
+    - name: a_text_array_nullable
+      datatype:
+        type: text
+        nullable: true
+        array: true
     - name: a_time
       datatype:
         type: time without time zone
@@ -979,6 +1374,54 @@ schemas:
       datatype:
         type: time with time zone
         nullable: true
+    - name: a_tsmultirange
+      datatype:
+        type: tsmultirange
+        nullable: true
+    - name: a_tsmultirange_nullable
+      datatype:
+        type: tsmultirange
+        nullable: true
+    - name: a_tsquery
+      datatype:
+        type: tsquery
+        nullable: true
+    - name: a_tsquery_nullable
+      datatype:
+        type: tsquery
+        nullable: true
+    - name: a_tsrange
+      datatype:
+        type: tsrange
+        nullable: true
+    - name: a_tsrange_nullable
+      datatype:
+        type: tsrange
+        nullable: true
+    - name: a_tstzmultirange
+      datatype:
+        type: tstzmultirange
+        nullable: true
+    - name: a_tstzmultirange_nullable
+      datatype:
+        type: tstzmultirange
+        nullable: true
+    - name: a_tstzrange
+      datatype:
+        type: tstzrange
+        nullable: true
+    - name: a_tstzrange_nullable
+      datatype:
+        type: tstzrange
+        nullable: true
+    - name: a_tsvector
+      datatype:
+        type: tsvector
+        nullable: true
+    - name: a_tsvector_nullable
+      datatype:
+        type: tsvector
+        nullable: true
     - name: a_uuid
       datatype:
         type: uuid
@@ -1005,7 +1448,7 @@ schemas:
         nullable: true
     manual: true
     definition: |
-      SELECT a_enum,     a_enum_nullable,     a_bigint,     a_bigint_nullable,     a_bigserial,     a_bigserial_nullable,     a_bit,     a_bit_nullable,     a_bit_varying,     a_bit_varying_nullable,     a_bool,     a_bool_nullable,     a_boolean,     a_boolean_nullable,     a_bpchar,     a_bpchar_nullable,     a_bytea,     a_bytea_nullable,     a_char,     a_char_nullable,     a_character,     a_character_nullable,     a_character_varying,     a_character_varying_nullable,     a_date,     a_date_nullable,     a_decimal,     a_decimal_nullable,     a_double_precision,     a_double_precision_nullable,     a_inet,     a_inet_nullable,     a_int,     a_int_nullable,     a_integer,     a_integer_nullable,     a_interval,     a_interval_nullable,     a_json,     a_json_nullable,     a_jsonb,     a_jsonb_nullable,     a_money,     a_money_nullable,     a_numeric,     a_numeric_nullable,     a_real,     a_real_nullable,     a_serial,     a_serial_nullable,     a_smallint,     a_smallint_nullable,     a_smallserial,     a_smallserial_nullable,     a_text,     a_text_nullable,     a_time,     a_time_nullable,     a_timestamp,     a_timestamp_nullable,     a_timestamptz,     a_timestamptz_nullable,     a_timetz,     a_timetz_nullable,     a_uuid,     a_uuid_nullable,     a_varchar,     a_varchar_nullable,     a_xml,     a_xml_nullable    FROM a_bit_of_everything;
+      SELECT a_enum,     a_enum_nullable,     a_bigint,     a_bigint_nullable,     a_bigserial,     a_bigserial_nullable,     a_bit,     a_bit_nullable,     a_bit_varying,     a_bit_varying_nullable,     a_bool,     a_bool_nullable,     a_boolean,     a_boolean_nullable,     a_box,     a_box_nullable,     a_bpchar,     a_bpchar_nullable,     a_bytea,     a_bytea_nullable,     a_char,     a_char_nullable,     a_character,     a_character_nullable,     a_character_varying,     a_character_varying_nullable,     a_cidr,     a_cidr_nullable,     a_circle,     a_circle_nullable,     a_date,     a_date_nullable,     a_datemultirange,     a_datemultirange_nullable,     a_daterange,     a_daterange_nullable,     a_decimal,     a_decimal_nullable,     a_double_precision,     a_double_precision_nullable,     a_inet,     a_inet_nullable,     a_int,     a_int_nullable,     a_int4multirange,     a_int4multirange_nullable,     a_int4range,     a_int4range_nullable,     a_int8multirange,     a_int8multirange_nullable,     a_int8range,     a_int8range_nullable,     a_integer,     a_integer_nullable,     a_integer_array,     a_integer_array_nullable,     a_interval,     a_interval_nullable,     a_json,     a_json_nullable,     a_jsonb,     a_jsonb_nullable,     a_jsonpath,     a_jsonpath_nullable,     a_line,     a_line_nullable,     a_lseg,     a_lseg_nullable,     a_macaddr,     a_macaddr_nullable,     a_macaddr8,     a_macaddr8_nullable,     a_money,     a_money_nullable,     a_numeric,     a_numeric_nullable,     a_nummultirange,     a_nummultirange_nullable,     a_numrange,     a_numrange_nullable,     a_path,     a_path_nullable,     a_pg_lsn,     a_pg_lsn_nullable,     a_pg_snapshot,     a_pg_snapshot_nullable,     a_point,     a_point_nullable,     a_polygon,     a_polygon_nullable,     a_real,     a_real_nullable,     a_serial,     a_serial_nullable,     a_smallint,     a_smallint_nullable,     a_smallserial,     a_smallserial_nullable,     a_text,     a_text_nullable,     a_text_array,     a_text_array_nullable,     a_time,     a_time_nullable,     a_timestamp,     a_timestamp_nullable,     a_timestamptz,     a_timestamptz_nullable,     a_timetz,     a_timetz_nullable,     a_tsmultirange,     a_tsmultirange_nullable,     a_tsquery,     a_tsquery_nullable,     a_tsrange,     a_tsrange_nullable,     a_tstzmultirange,     a_tstzmultirange_nullable,     a_tstzrange,     a_tstzrange_nullable,     a_tsvector,     a_tsvector_nullable,     a_uuid,     a_uuid_nullable,     a_varchar,     a_varchar_nullable,     a_xml,     a_xml_nullable    FROM a_bit_of_everything;
   - type: view
     name: a_view_of_everything_some
     columns:

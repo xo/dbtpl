@@ -9,7 +9,11 @@ import (
 )
 
 func runOracle(ctx context.Context, db *sql.DB) error {
-	var res1, res2 int64
+	// read and write a row of every type
+	if err := roundTrip[models.ABitOfEverything](ctx, db, "a_bit_of_everything", colon); err != nil {
+		return err
+	}
+	var res1, res2 int
 	var err error
 	// run procs
 	if err := models.A0In0Out(ctx, db); err != nil {

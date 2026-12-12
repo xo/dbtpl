@@ -72,6 +72,7 @@ CREATE TABLE a_unique_index_composite (
 
 /*
 
+any
 bigint
 blob
 bool
@@ -94,11 +95,11 @@ real
 smallint
 text
 time
-timestamp
-timestamp without timezone
-timestamp with timezone
-time without timezone
 time with timezone
+time without timezone
+timestamp
+timestamp with timezone
+timestamp without timezone
 tinyint
 varchar
 varying character
@@ -168,6 +169,28 @@ CREATE TABLE a_bit_of_everything (
   a_varying_character VARYING CHARACTER NOT NULL,
   a_varying_character_nullable VARYING CHARACTER
 );
+
+-- a STRICT table, which allows only its own types
+CREATE TABLE a_strict_of_everything (
+  a_any ANY NOT NULL,
+  a_any_nullable ANY,
+  a_blob BLOB NOT NULL,
+  a_blob_nullable BLOB,
+  a_int INT NOT NULL,
+  a_int_nullable INT,
+  a_integer INTEGER NOT NULL,
+  a_integer_nullable INTEGER,
+  a_real REAL NOT NULL,
+  a_real_nullable REAL,
+  a_text TEXT NOT NULL,
+  a_text_nullable TEXT
+) STRICT;
+
+
+
+
+
+
 
 -- views
 CREATE VIEW a_view_of_everything AS

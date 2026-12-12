@@ -29,7 +29,6 @@ schemas:
     - name: a_return
       datatype:
         type: int
-        prec: 11
     definition: |-
       BEGIN
         SELECT 10 INTO a_return;
@@ -40,7 +39,6 @@ schemas:
     - name: a_param
       datatype:
         type: int
-        prec: 11
     void: true
     definition: |-
       BEGIN
@@ -51,12 +49,10 @@ schemas:
     - name: a_param
       datatype:
         type: int
-        prec: 11
     return:
     - name: a_return
       datatype:
         type: int
-        prec: 11
     definition: |-
       BEGIN
         SELECT a_param INTO a_return;
@@ -67,20 +63,16 @@ schemas:
     - name: param_one
       datatype:
         type: int
-        prec: 11
     - name: param_two
       datatype:
         type: int
-        prec: 11
     return:
     - name: return_one
       datatype:
         type: int
-        prec: 11
     - name: return_two
       datatype:
         type: int
-        prec: 11
     definition: |-
       BEGIN
         SELECT param_one, param_two INTO return_one, return_two;
@@ -91,7 +83,6 @@ schemas:
     - name: r0
       datatype:
         type: int
-        prec: 11
     definition: |-
       BEGIN
         RETURN 10;
@@ -102,12 +93,10 @@ schemas:
     - name: a_param
       datatype:
         type: int
-        prec: 11
     return:
     - name: r0
       datatype:
         type: int
-        prec: 11
     definition: |-
       BEGIN
         RETURN a_param;
@@ -118,16 +107,13 @@ schemas:
     - name: param_one
       datatype:
         type: int
-        prec: 11
     - name: param_two
       datatype:
         type: int
-        prec: 11
     return:
     - name: r0
       datatype:
         type: int
-        prec: 11
     definition: |-
       BEGIN
         RETURN param_one + param_two;
@@ -139,11 +125,9 @@ schemas:
     - name: a_bigint
       datatype:
         type: bigint
-        prec: 20
     - name: a_bigint_nullable
       datatype:
         type: bigint
-        prec: 20
         nullable: true
     - name: a_binary
       datatype:
@@ -229,6 +213,13 @@ schemas:
         type: decimal
         prec: 10
         nullable: true
+    - name: a_double
+      datatype:
+        type: double
+    - name: a_double_nullable
+      datatype:
+        type: double
+        nullable: true
     - name: a_double_precision
       datatype:
         type: double
@@ -250,30 +241,47 @@ schemas:
       datatype:
         type: float
         nullable: true
+    - name: a_geometry
+      datatype:
+        type: geometry
+    - name: a_geometry_nullable
+      datatype:
+        type: geometry
+        nullable: true
+    - name: a_geometrycollection
+      datatype:
+        type: geomcollection
+    - name: a_geometrycollection_nullable
+      datatype:
+        type: geomcollection
+        nullable: true
     - name: a_int
       datatype:
         type: int
-        prec: 11
     - name: a_int_nullable
       datatype:
         type: int
-        prec: 11
         nullable: true
     - name: a_integer
       datatype:
         type: int
-        prec: 11
     - name: a_integer_nullable
       datatype:
         type: int
-        prec: 11
         nullable: true
     - name: a_json
       datatype:
-        type: longtext
+        type: json
     - name: a_json_nullable
       datatype:
-        type: longtext
+        type: json
+        nullable: true
+    - name: a_linestring
+      datatype:
+        type: linestring
+    - name: a_linestring_nullable
+      datatype:
+        type: linestring
         nullable: true
     - name: a_longblob
       datatype:
@@ -299,11 +307,9 @@ schemas:
     - name: a_mediumint
       datatype:
         type: mediumint
-        prec: 9
     - name: a_mediumint_nullable
       datatype:
         type: mediumint
-        prec: 9
         nullable: true
     - name: a_mediumtext
       datatype:
@@ -311,6 +317,27 @@ schemas:
     - name: a_mediumtext_nullable
       datatype:
         type: mediumtext
+        nullable: true
+    - name: a_multilinestring
+      datatype:
+        type: multilinestring
+    - name: a_multilinestring_nullable
+      datatype:
+        type: multilinestring
+        nullable: true
+    - name: a_multipoint
+      datatype:
+        type: multipoint
+    - name: a_multipoint_nullable
+      datatype:
+        type: multipoint
+        nullable: true
+    - name: a_multipolygon
+      datatype:
+        type: multipolygon
+    - name: a_multipolygon_nullable
+      datatype:
+        type: multipolygon
         nullable: true
     - name: a_numeric
       datatype:
@@ -320,6 +347,20 @@ schemas:
       datatype:
         type: decimal
         prec: 10
+        nullable: true
+    - name: a_point
+      datatype:
+        type: point
+    - name: a_point_nullable
+      datatype:
+        type: point
+        nullable: true
+    - name: a_polygon
+      datatype:
+        type: polygon
+    - name: a_polygon_nullable
+      datatype:
+        type: polygon
         nullable: true
     - name: a_real
       datatype:
@@ -338,11 +379,9 @@ schemas:
     - name: a_smallint
       datatype:
         type: smallint
-        prec: 6
     - name: a_smallint_nullable
       datatype:
         type: smallint
-        prec: 6
         nullable: true
     - name: a_text
       datatype:
@@ -375,11 +414,9 @@ schemas:
     - name: a_tinyint
       datatype:
         type: tinyint
-        prec: 4
     - name: a_tinyint_nullable
       datatype:
         type: tinyint
-        prec: 4
         nullable: true
     - name: a_tinytext
       datatype:
@@ -406,14 +443,21 @@ schemas:
         type: varchar
         prec: 255
         nullable: true
+    - name: a_vector
+      datatype:
+        type: vector
+        prec: 3
+    - name: a_vector_nullable
+      datatype:
+        type: vector
+        prec: 3
+        nullable: true
     - name: a_year
       datatype:
         type: year
-        prec: 4
     - name: a_year_nullable
       datatype:
         type: year
-        prec: 4
         nullable: true
     manual: true
   - type: table
@@ -422,7 +466,6 @@ schemas:
     - name: a_key
       datatype:
         type: int
-        prec: 11
         nullable: true
     indexes:
     - name: a_key
@@ -430,7 +473,6 @@ schemas:
       - name: a_key
         datatype:
           type: int
-          prec: 11
           nullable: true
     foreign_keys:
     - name: a_foreign_key_ibfk_1
@@ -438,14 +480,12 @@ schemas:
       - name: a_key
         datatype:
           type: int
-          prec: 11
           nullable: true
       ref_table: a_primary
       ref_column:
       - name: a_key
         datatype:
           type: int
-          prec: 11
         is_primary: true
     manual: true
   - type: table
@@ -454,12 +494,10 @@ schemas:
     - name: a_key1
       datatype:
         type: int
-        prec: 11
         nullable: true
     - name: a_key2
       datatype:
         type: int
-        prec: 11
         nullable: true
     indexes:
     - name: a_key1
@@ -467,12 +505,10 @@ schemas:
       - name: a_key1
         datatype:
           type: int
-          prec: 11
           nullable: true
       - name: a_key2
         datatype:
           type: int
-          prec: 11
           nullable: true
     foreign_keys:
     - name: a_foreign_key_composite_ibfk_1
@@ -480,24 +516,20 @@ schemas:
       - name: a_key1
         datatype:
           type: int
-          prec: 11
           nullable: true
       - name: a_key2
         datatype:
           type: int
-          prec: 11
           nullable: true
       ref_table: a_primary_composite
       ref_column:
       - name: a_key1
         datatype:
           type: int
-          prec: 11
         is_primary: true
       - name: a_key2
         datatype:
           type: int
-          prec: 11
         is_primary: true
     manual: true
   - type: table
@@ -506,7 +538,6 @@ schemas:
     - name: a_key
       datatype:
         type: int
-        prec: 11
         nullable: true
     indexes:
     - name: a_index_idx
@@ -514,7 +545,6 @@ schemas:
       - name: a_key
         datatype:
           type: int
-          prec: 11
           nullable: true
     manual: true
   - type: table
@@ -523,12 +553,10 @@ schemas:
     - name: a_key1
       datatype:
         type: int
-        prec: 11
         nullable: true
     - name: a_key2
       datatype:
         type: int
-        prec: 11
         nullable: true
     indexes:
     - name: a_index_composite_idx
@@ -536,12 +564,10 @@ schemas:
       - name: a_key1
         datatype:
           type: int
-          prec: 11
           nullable: true
       - name: a_key2
         datatype:
           type: int
-          prec: 11
           nullable: true
     manual: true
   - type: table
@@ -559,21 +585,18 @@ schemas:
     - name: a_key
       datatype:
         type: int
-        prec: 11
       is_primary: true
     primary_keys:
     - name: a_key
       datatype:
         type: int
-        prec: 11
       is_primary: true
     indexes:
-    - name: a_primary_a_key_pkey
+    - name: PRIMARY
       fields:
       - name: a_key
         datatype:
           type: int
-          prec: 11
         is_primary: true
       is_unique: true
       is_primary: true
@@ -584,36 +607,30 @@ schemas:
     - name: a_key1
       datatype:
         type: int
-        prec: 11
       is_primary: true
     - name: a_key2
       datatype:
         type: int
-        prec: 11
       is_primary: true
     primary_keys:
     - name: a_key1
       datatype:
         type: int
-        prec: 11
       is_primary: true
     - name: a_key2
       datatype:
         type: int
-        prec: 11
       is_primary: true
     indexes:
-    - name: a_primary_composite_a_key1_a_key2_pkey
+    - name: PRIMARY
       fields:
       - name: a_key1
         datatype:
           type: int
-          prec: 11
         is_primary: true
       - name: a_key2
         datatype:
           type: int
-          prec: 11
         is_primary: true
       is_unique: true
       is_primary: true
@@ -624,7 +641,6 @@ schemas:
     - name: a_key
       datatype:
         type: int
-        prec: 11
       is_primary: true
     - name: a_text
       datatype:
@@ -635,15 +651,13 @@ schemas:
     - name: a_key
       datatype:
         type: int
-        prec: 11
       is_primary: true
     indexes:
-    - name: a_primary_multi_a_key_pkey
+    - name: PRIMARY
       fields:
       - name: a_key
         datatype:
           type: int
-          prec: 11
         is_primary: true
       is_unique: true
       is_primary: true
@@ -654,23 +668,20 @@ schemas:
     - name: a_seq
       datatype:
         type: int
-        prec: 11
       is_primary: true
       is_sequence: true
     primary_keys:
     - name: a_seq
       datatype:
         type: int
-        prec: 11
       is_primary: true
       is_sequence: true
     indexes:
-    - name: a_sequence_a_seq_pkey
+    - name: PRIMARY
       fields:
       - name: a_seq
         datatype:
           type: int
-          prec: 11
         is_primary: true
         is_sequence: true
       is_unique: true
@@ -681,7 +692,6 @@ schemas:
     - name: a_seq
       datatype:
         type: int
-        prec: 11
       is_primary: true
       is_sequence: true
     - name: a_text
@@ -693,16 +703,14 @@ schemas:
     - name: a_seq
       datatype:
         type: int
-        prec: 11
       is_primary: true
       is_sequence: true
     indexes:
-    - name: a_sequence_multi_a_seq_pkey
+    - name: PRIMARY
       fields:
       - name: a_seq
         datatype:
           type: int
-          prec: 11
         is_primary: true
         is_sequence: true
       is_unique: true
@@ -713,7 +721,6 @@ schemas:
     - name: a_key
       datatype:
         type: int
-        prec: 11
         nullable: true
     indexes:
     - name: a_key
@@ -721,7 +728,6 @@ schemas:
       - name: a_key
         datatype:
           type: int
-          prec: 11
           nullable: true
       is_unique: true
     manual: true
@@ -731,12 +737,10 @@ schemas:
     - name: a_key1
       datatype:
         type: int
-        prec: 11
         nullable: true
     - name: a_key2
       datatype:
         type: int
-        prec: 11
         nullable: true
     indexes:
     - name: a_key1
@@ -744,12 +748,10 @@ schemas:
       - name: a_key1
         datatype:
           type: int
-          prec: 11
           nullable: true
       - name: a_key2
         datatype:
           type: int
-          prec: 11
           nullable: true
       is_unique: true
     manual: true
@@ -760,11 +762,9 @@ schemas:
     - name: a_bigint
       datatype:
         type: bigint
-        prec: 20
     - name: a_bigint_nullable
       datatype:
         type: bigint
-        prec: 20
         nullable: true
     - name: a_binary
       datatype:
@@ -779,6 +779,7 @@ schemas:
       datatype:
         type: bit
         prec: 1
+      default: "'b''0'''"
     - name: a_bit_nullable
       datatype:
         type: bit
@@ -850,6 +851,13 @@ schemas:
         type: decimal
         prec: 10
         nullable: true
+    - name: a_double
+      datatype:
+        type: double
+    - name: a_double_nullable
+      datatype:
+        type: double
+        nullable: true
     - name: a_double_precision
       datatype:
         type: double
@@ -871,30 +879,47 @@ schemas:
       datatype:
         type: float
         nullable: true
+    - name: a_geometry
+      datatype:
+        type: geometry
+    - name: a_geometry_nullable
+      datatype:
+        type: geometry
+        nullable: true
+    - name: a_geometrycollection
+      datatype:
+        type: geomcollection
+    - name: a_geometrycollection_nullable
+      datatype:
+        type: geomcollection
+        nullable: true
     - name: a_int
       datatype:
         type: int
-        prec: 11
     - name: a_int_nullable
       datatype:
         type: int
-        prec: 11
         nullable: true
     - name: a_integer
       datatype:
         type: int
-        prec: 11
     - name: a_integer_nullable
       datatype:
         type: int
-        prec: 11
         nullable: true
     - name: a_json
       datatype:
-        type: longtext
+        type: json
     - name: a_json_nullable
       datatype:
-        type: longtext
+        type: json
+        nullable: true
+    - name: a_linestring
+      datatype:
+        type: linestring
+    - name: a_linestring_nullable
+      datatype:
+        type: linestring
         nullable: true
     - name: a_longblob
       datatype:
@@ -920,11 +945,9 @@ schemas:
     - name: a_mediumint
       datatype:
         type: mediumint
-        prec: 9
     - name: a_mediumint_nullable
       datatype:
         type: mediumint
-        prec: 9
         nullable: true
     - name: a_mediumtext
       datatype:
@@ -932,6 +955,27 @@ schemas:
     - name: a_mediumtext_nullable
       datatype:
         type: mediumtext
+        nullable: true
+    - name: a_multilinestring
+      datatype:
+        type: multilinestring
+    - name: a_multilinestring_nullable
+      datatype:
+        type: multilinestring
+        nullable: true
+    - name: a_multipoint
+      datatype:
+        type: multipoint
+    - name: a_multipoint_nullable
+      datatype:
+        type: multipoint
+        nullable: true
+    - name: a_multipolygon
+      datatype:
+        type: multipolygon
+    - name: a_multipolygon_nullable
+      datatype:
+        type: multipolygon
         nullable: true
     - name: a_numeric
       datatype:
@@ -941,6 +985,20 @@ schemas:
       datatype:
         type: decimal
         prec: 10
+        nullable: true
+    - name: a_point
+      datatype:
+        type: point
+    - name: a_point_nullable
+      datatype:
+        type: point
+        nullable: true
+    - name: a_polygon
+      datatype:
+        type: polygon
+    - name: a_polygon_nullable
+      datatype:
+        type: polygon
         nullable: true
     - name: a_real
       datatype:
@@ -959,11 +1017,9 @@ schemas:
     - name: a_smallint
       datatype:
         type: smallint
-        prec: 6
     - name: a_smallint_nullable
       datatype:
         type: smallint
-        prec: 6
         nullable: true
     - name: a_text
       datatype:
@@ -996,11 +1052,9 @@ schemas:
     - name: a_tinyint
       datatype:
         type: tinyint
-        prec: 4
     - name: a_tinyint_nullable
       datatype:
         type: tinyint
-        prec: 4
         nullable: true
     - name: a_tinytext
       datatype:
@@ -1027,18 +1081,25 @@ schemas:
         type: varchar
         prec: 255
         nullable: true
+    - name: a_vector
+      datatype:
+        type: vector
+        prec: 3
+    - name: a_vector_nullable
+      datatype:
+        type: vector
+        prec: 3
+        nullable: true
     - name: a_year
       datatype:
         type: year
-        prec: 4
     - name: a_year_nullable
       datatype:
         type: year
-        prec: 4
         nullable: true
     manual: true
     definition: |
-      select `a_bit_of_everything`.`a_bit_of_everything`.`a_bigint` AS `a_bigint`,`a_bit_of_everything`.`a_bit_of_everything`.`a_bigint_nullable` AS `a_bigint_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_binary` AS `a_binary`,`a_bit_of_everything`.`a_bit_of_everything`.`a_binary_nullable` AS `a_binary_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_bit` AS `a_bit`,`a_bit_of_everything`.`a_bit_of_everything`.`a_bit_nullable` AS `a_bit_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_blob` AS `a_blob`,`a_bit_of_everything`.`a_bit_of_everything`.`a_blob_nullable` AS `a_blob_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_bool` AS `a_bool`,`a_bit_of_everything`.`a_bit_of_everything`.`a_bool_nullable` AS `a_bool_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_char` AS `a_char`,`a_bit_of_everything`.`a_bit_of_everything`.`a_char_nullable` AS `a_char_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_date` AS `a_date`,`a_bit_of_everything`.`a_bit_of_everything`.`a_date_nullable` AS `a_date_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_datetime` AS `a_datetime`,`a_bit_of_everything`.`a_bit_of_everything`.`a_datetime_nullable` AS `a_datetime_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_dec` AS `a_dec`,`a_bit_of_everything`.`a_bit_of_everything`.`a_dec_nullable` AS `a_dec_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_fixed` AS `a_fixed`,`a_bit_of_everything`.`a_bit_of_everything`.`a_fixed_nullable` AS `a_fixed_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_decimal` AS `a_decimal`,`a_bit_of_everything`.`a_bit_of_everything`.`a_decimal_nullable` AS `a_decimal_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_double_precision` AS `a_double_precision`,`a_bit_of_everything`.`a_bit_of_everything`.`a_double_precision_nullable` AS `a_double_precision_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_enum` AS `a_enum`,`a_bit_of_everything`.`a_bit_of_everything`.`a_enum_nullable` AS `a_enum_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_float` AS `a_float`,`a_bit_of_everything`.`a_bit_of_everything`.`a_float_nullable` AS `a_float_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_int` AS `a_int`,`a_bit_of_everything`.`a_bit_of_everything`.`a_int_nullable` AS `a_int_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_integer` AS `a_integer`,`a_bit_of_everything`.`a_bit_of_everything`.`a_integer_nullable` AS `a_integer_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_json` AS `a_json`,`a_bit_of_everything`.`a_bit_of_everything`.`a_json_nullable` AS `a_json_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_longblob` AS `a_longblob`,`a_bit_of_everything`.`a_bit_of_everything`.`a_longblob_nullable` AS `a_longblob_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_longtext` AS `a_longtext`,`a_bit_of_everything`.`a_bit_of_everything`.`a_longtext_nullable` AS `a_longtext_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_mediumblob` AS `a_mediumblob`,`a_bit_of_everything`.`a_bit_of_everything`.`a_mediumblob_nullable` AS `a_mediumblob_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_mediumint` AS `a_mediumint`,`a_bit_of_everything`.`a_bit_of_everything`.`a_mediumint_nullable` AS `a_mediumint_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_mediumtext` AS `a_mediumtext`,`a_bit_of_everything`.`a_bit_of_everything`.`a_mediumtext_nullable` AS `a_mediumtext_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_numeric` AS `a_numeric`,`a_bit_of_everything`.`a_bit_of_everything`.`a_numeric_nullable` AS `a_numeric_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_real` AS `a_real`,`a_bit_of_everything`.`a_bit_of_everything`.`a_real_nullable` AS `a_real_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_set` AS `a_set`,`a_bit_of_everything`.`a_bit_of_everything`.`a_set_nullable` AS `a_set_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_smallint` AS `a_smallint`,`a_bit_of_everything`.`a_bit_of_everything`.`a_smallint_nullable` AS `a_smallint_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_text` AS `a_text`,`a_bit_of_everything`.`a_bit_of_everything`.`a_text_nullable` AS `a_text_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_time` AS `a_time`,`a_bit_of_everything`.`a_bit_of_everything`.`a_time_nullable` AS `a_time_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_timestamp` AS `a_timestamp`,`a_bit_of_everything`.`a_bit_of_everything`.`a_timestamp_nullable` AS `a_timestamp_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_tinyblob` AS `a_tinyblob`,`a_bit_of_everything`.`a_bit_of_everything`.`a_tinyblob_nullable` AS `a_tinyblob_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_tinyint` AS `a_tinyint`,`a_bit_of_everything`.`a_bit_of_everything`.`a_tinyint_nullable` AS `a_tinyint_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_tinytext` AS `a_tinytext`,`a_bit_of_everything`.`a_bit_of_everything`.`a_tinytext_nullable` AS `a_tinytext_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_varbinary` AS `a_varbinary`,`a_bit_of_everything`.`a_bit_of_everything`.`a_varbinary_nullable` AS `a_varbinary_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_varchar` AS `a_varchar`,`a_bit_of_everything`.`a_bit_of_everything`.`a_varchar_nullable` AS `a_varchar_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_year` AS `a_year`,`a_bit_of_everything`.`a_bit_of_everything`.`a_year_nullable` AS `a_year_nullable` from `a_bit_of_everything`.`a_bit_of_everything`
+      select `a_bit_of_everything`.`a_bit_of_everything`.`a_bigint` AS `a_bigint`,`a_bit_of_everything`.`a_bit_of_everything`.`a_bigint_nullable` AS `a_bigint_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_binary` AS `a_binary`,`a_bit_of_everything`.`a_bit_of_everything`.`a_binary_nullable` AS `a_binary_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_bit` AS `a_bit`,`a_bit_of_everything`.`a_bit_of_everything`.`a_bit_nullable` AS `a_bit_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_blob` AS `a_blob`,`a_bit_of_everything`.`a_bit_of_everything`.`a_blob_nullable` AS `a_blob_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_bool` AS `a_bool`,`a_bit_of_everything`.`a_bit_of_everything`.`a_bool_nullable` AS `a_bool_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_char` AS `a_char`,`a_bit_of_everything`.`a_bit_of_everything`.`a_char_nullable` AS `a_char_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_date` AS `a_date`,`a_bit_of_everything`.`a_bit_of_everything`.`a_date_nullable` AS `a_date_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_datetime` AS `a_datetime`,`a_bit_of_everything`.`a_bit_of_everything`.`a_datetime_nullable` AS `a_datetime_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_dec` AS `a_dec`,`a_bit_of_everything`.`a_bit_of_everything`.`a_dec_nullable` AS `a_dec_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_fixed` AS `a_fixed`,`a_bit_of_everything`.`a_bit_of_everything`.`a_fixed_nullable` AS `a_fixed_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_decimal` AS `a_decimal`,`a_bit_of_everything`.`a_bit_of_everything`.`a_decimal_nullable` AS `a_decimal_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_double` AS `a_double`,`a_bit_of_everything`.`a_bit_of_everything`.`a_double_nullable` AS `a_double_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_double_precision` AS `a_double_precision`,`a_bit_of_everything`.`a_bit_of_everything`.`a_double_precision_nullable` AS `a_double_precision_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_enum` AS `a_enum`,`a_bit_of_everything`.`a_bit_of_everything`.`a_enum_nullable` AS `a_enum_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_float` AS `a_float`,`a_bit_of_everything`.`a_bit_of_everything`.`a_float_nullable` AS `a_float_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_geometry` AS `a_geometry`,`a_bit_of_everything`.`a_bit_of_everything`.`a_geometry_nullable` AS `a_geometry_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_geometrycollection` AS `a_geometrycollection`,`a_bit_of_everything`.`a_bit_of_everything`.`a_geometrycollection_nullable` AS `a_geometrycollection_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_int` AS `a_int`,`a_bit_of_everything`.`a_bit_of_everything`.`a_int_nullable` AS `a_int_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_integer` AS `a_integer`,`a_bit_of_everything`.`a_bit_of_everything`.`a_integer_nullable` AS `a_integer_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_json` AS `a_json`,`a_bit_of_everything`.`a_bit_of_everything`.`a_json_nullable` AS `a_json_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_linestring` AS `a_linestring`,`a_bit_of_everything`.`a_bit_of_everything`.`a_linestring_nullable` AS `a_linestring_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_longblob` AS `a_longblob`,`a_bit_of_everything`.`a_bit_of_everything`.`a_longblob_nullable` AS `a_longblob_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_longtext` AS `a_longtext`,`a_bit_of_everything`.`a_bit_of_everything`.`a_longtext_nullable` AS `a_longtext_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_mediumblob` AS `a_mediumblob`,`a_bit_of_everything`.`a_bit_of_everything`.`a_mediumblob_nullable` AS `a_mediumblob_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_mediumint` AS `a_mediumint`,`a_bit_of_everything`.`a_bit_of_everything`.`a_mediumint_nullable` AS `a_mediumint_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_mediumtext` AS `a_mediumtext`,`a_bit_of_everything`.`a_bit_of_everything`.`a_mediumtext_nullable` AS `a_mediumtext_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_multilinestring` AS `a_multilinestring`,`a_bit_of_everything`.`a_bit_of_everything`.`a_multilinestring_nullable` AS `a_multilinestring_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_multipoint` AS `a_multipoint`,`a_bit_of_everything`.`a_bit_of_everything`.`a_multipoint_nullable` AS `a_multipoint_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_multipolygon` AS `a_multipolygon`,`a_bit_of_everything`.`a_bit_of_everything`.`a_multipolygon_nullable` AS `a_multipolygon_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_numeric` AS `a_numeric`,`a_bit_of_everything`.`a_bit_of_everything`.`a_numeric_nullable` AS `a_numeric_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_point` AS `a_point`,`a_bit_of_everything`.`a_bit_of_everything`.`a_point_nullable` AS `a_point_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_polygon` AS `a_polygon`,`a_bit_of_everything`.`a_bit_of_everything`.`a_polygon_nullable` AS `a_polygon_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_real` AS `a_real`,`a_bit_of_everything`.`a_bit_of_everything`.`a_real_nullable` AS `a_real_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_set` AS `a_set`,`a_bit_of_everything`.`a_bit_of_everything`.`a_set_nullable` AS `a_set_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_smallint` AS `a_smallint`,`a_bit_of_everything`.`a_bit_of_everything`.`a_smallint_nullable` AS `a_smallint_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_text` AS `a_text`,`a_bit_of_everything`.`a_bit_of_everything`.`a_text_nullable` AS `a_text_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_time` AS `a_time`,`a_bit_of_everything`.`a_bit_of_everything`.`a_time_nullable` AS `a_time_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_timestamp` AS `a_timestamp`,`a_bit_of_everything`.`a_bit_of_everything`.`a_timestamp_nullable` AS `a_timestamp_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_tinyblob` AS `a_tinyblob`,`a_bit_of_everything`.`a_bit_of_everything`.`a_tinyblob_nullable` AS `a_tinyblob_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_tinyint` AS `a_tinyint`,`a_bit_of_everything`.`a_bit_of_everything`.`a_tinyint_nullable` AS `a_tinyint_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_tinytext` AS `a_tinytext`,`a_bit_of_everything`.`a_bit_of_everything`.`a_tinytext_nullable` AS `a_tinytext_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_varbinary` AS `a_varbinary`,`a_bit_of_everything`.`a_bit_of_everything`.`a_varbinary_nullable` AS `a_varbinary_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_varchar` AS `a_varchar`,`a_bit_of_everything`.`a_bit_of_everything`.`a_varchar_nullable` AS `a_varchar_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_vector` AS `a_vector`,`a_bit_of_everything`.`a_bit_of_everything`.`a_vector_nullable` AS `a_vector_nullable`,`a_bit_of_everything`.`a_bit_of_everything`.`a_year` AS `a_year`,`a_bit_of_everything`.`a_bit_of_everything`.`a_year_nullable` AS `a_year_nullable` from `a_bit_of_everything`.`a_bit_of_everything`
   - type: view
     name: a_view_of_everything_some
     columns:

@@ -8,7 +8,7 @@ import (
 )
 
 // A1In0Out calls the stored procedure 'a_bit_of_everything.a_1_in_0_out(number)' on db.
-func A1In0Out(ctx context.Context, db DB, aParam int64) error {
+func A1In0Out(ctx context.Context, db DB, aParam int) error {
 	// call a_bit_of_everything.a_1_in_0_out
 	const sqlstr = `BEGIN a_1_in_0_out(:a_param); END;`
 	// run

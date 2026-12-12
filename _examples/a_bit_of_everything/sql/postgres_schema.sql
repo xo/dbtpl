@@ -98,31 +98,60 @@ bit
 bit varying
 bool
 boolean
+box
 bpchar
 bytea
 char
 character
 character varying
+cidr
+circle
 date
+datemultirange
+daterange
 decimal
 double precision
 inet
 int
+int4multirange
+int4range
+int8multirange
+int8range
 integer
+integer[]
 interval
 json
 jsonb
+jsonpath
+line
+lseg
+macaddr
+macaddr8
 money
 numeric
+nummultirange
+numrange
+path
+pg_lsn
+pg_snapshot
+point
+polygon
 real
 serial
 smallint
 smallserial
 text
+text[]
 time
 timestamp
 timestamptz
 timetz
+tsmultirange
+tsquery
+tsrange
+tstzmultirange
+tstzrange
+tsvector
 uuid
 varchar
 xml
@@ -145,6 +174,8 @@ CREATE TABLE a_bit_of_everything (
   a_bool_nullable BOOL,
   a_boolean BOOLEAN NOT NULL,
   a_boolean_nullable BOOLEAN,
+  a_box BOX NOT NULL,
+  a_box_nullable BOX,
   a_bpchar BPCHAR NOT NULL,
   a_bpchar_nullable BPCHAR,
   a_bytea BYTEA NOT NULL,
@@ -155,8 +186,16 @@ CREATE TABLE a_bit_of_everything (
   a_character_nullable CHARACTER,
   a_character_varying CHARACTER VARYING NOT NULL,
   a_character_varying_nullable CHARACTER VARYING,
+  a_cidr CIDR NOT NULL,
+  a_cidr_nullable CIDR,
+  a_circle CIRCLE NOT NULL,
+  a_circle_nullable CIRCLE,
   a_date DATE NOT NULL,
   a_date_nullable DATE,
+  a_datemultirange DATEMULTIRANGE NOT NULL,
+  a_datemultirange_nullable DATEMULTIRANGE,
+  a_daterange DATERANGE NOT NULL,
+  a_daterange_nullable DATERANGE,
   a_decimal DECIMAL NOT NULL,
   a_decimal_nullable DECIMAL,
   a_double_precision DOUBLE PRECISION NOT NULL,
@@ -165,18 +204,52 @@ CREATE TABLE a_bit_of_everything (
   a_inet_nullable INET,
   a_int INT NOT NULL,
   a_int_nullable INT,
+  a_int4multirange INT4MULTIRANGE NOT NULL,
+  a_int4multirange_nullable INT4MULTIRANGE,
+  a_int4range INT4RANGE NOT NULL,
+  a_int4range_nullable INT4RANGE,
+  a_int8multirange INT8MULTIRANGE NOT NULL,
+  a_int8multirange_nullable INT8MULTIRANGE,
+  a_int8range INT8RANGE NOT NULL,
+  a_int8range_nullable INT8RANGE,
   a_integer INTEGER NOT NULL,
   a_integer_nullable INTEGER,
+  a_integer_array INTEGER[] NOT NULL,
+  a_integer_array_nullable INTEGER[],
   a_interval INTERVAL NOT NULL,
   a_interval_nullable INTERVAL,
   a_json JSON NOT NULL,
   a_json_nullable JSON,
   a_jsonb JSONB NOT NULL,
   a_jsonb_nullable JSONB,
+  a_jsonpath JSONPATH NOT NULL,
+  a_jsonpath_nullable JSONPATH,
+  a_line LINE NOT NULL,
+  a_line_nullable LINE,
+  a_lseg LSEG NOT NULL,
+  a_lseg_nullable LSEG,
+  a_macaddr MACADDR NOT NULL,
+  a_macaddr_nullable MACADDR,
+  a_macaddr8 MACADDR8 NOT NULL,
+  a_macaddr8_nullable MACADDR8,
   a_money MONEY NOT NULL,
   a_money_nullable MONEY,
   a_numeric NUMERIC NOT NULL,
   a_numeric_nullable NUMERIC,
+  a_nummultirange NUMMULTIRANGE NOT NULL,
+  a_nummultirange_nullable NUMMULTIRANGE,
+  a_numrange NUMRANGE NOT NULL,
+  a_numrange_nullable NUMRANGE,
+  a_path PATH NOT NULL,
+  a_path_nullable PATH,
+  a_pg_lsn PG_LSN NOT NULL,
+  a_pg_lsn_nullable PG_LSN,
+  a_pg_snapshot PG_SNAPSHOT NOT NULL,
+  a_pg_snapshot_nullable PG_SNAPSHOT,
+  a_point POINT NOT NULL,
+  a_point_nullable POINT,
+  a_polygon POLYGON NOT NULL,
+  a_polygon_nullable POLYGON,
   a_real REAL NOT NULL,
   a_real_nullable REAL,
   a_serial SERIAL NOT NULL,
@@ -187,6 +260,8 @@ CREATE TABLE a_bit_of_everything (
   a_smallserial_nullable SMALLSERIAL,
   a_text TEXT NOT NULL,
   a_text_nullable TEXT,
+  a_text_array TEXT[] NOT NULL,
+  a_text_array_nullable TEXT[],
   a_time TIME NOT NULL,
   a_time_nullable TIME,
   a_timestamp TIMESTAMP NOT NULL,
@@ -195,6 +270,18 @@ CREATE TABLE a_bit_of_everything (
   a_timestamptz_nullable TIMESTAMPTZ,
   a_timetz TIMETZ NOT NULL,
   a_timetz_nullable TIMETZ,
+  a_tsmultirange TSMULTIRANGE NOT NULL,
+  a_tsmultirange_nullable TSMULTIRANGE,
+  a_tsquery TSQUERY NOT NULL,
+  a_tsquery_nullable TSQUERY,
+  a_tsrange TSRANGE NOT NULL,
+  a_tsrange_nullable TSRANGE,
+  a_tstzmultirange TSTZMULTIRANGE NOT NULL,
+  a_tstzmultirange_nullable TSTZMULTIRANGE,
+  a_tstzrange TSTZRANGE NOT NULL,
+  a_tstzrange_nullable TSTZRANGE,
+  a_tsvector TSVECTOR NOT NULL,
+  a_tsvector_nullable TSVECTOR,
   a_uuid UUID NOT NULL,
   a_uuid_nullable UUID,
   a_varchar VARCHAR NOT NULL,

@@ -9,6 +9,10 @@ import (
 )
 
 func runSqlserver(ctx context.Context, db *sql.DB) error {
+	// read and write a row of every type
+	if err := roundTrip[models.ABitOfEverything](ctx, db, "a_bit_of_everything", atP, skipCols("a_rowversion")); err != nil {
+		return err
+	}
 	// run procs
 	if err := models.A0In0Out(ctx, db); err != nil {
 		return fmt.Errorf("0 in 0 out: %v", err)

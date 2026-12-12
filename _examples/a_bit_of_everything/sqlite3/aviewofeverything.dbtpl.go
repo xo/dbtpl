@@ -58,10 +58,10 @@ type AViewOfEverything struct {
 	ATimestampWithoutTimezoneNullable *Time           `json:"a_timestamp_without_timezone_nullable"` // a_timestamp_without_timezone_nullable
 	ATimestampWithTimezone            *Time           `json:"a_timestamp_with_timezone"`             // a_timestamp_with_timezone
 	ATimestampWithTimezoneNullable    *Time           `json:"a_timestamp_with_timezone_nullable"`    // a_timestamp_with_timezone_nullable
-	ATimeWithoutTimezone              *Time           `json:"a_time_without_timezone"`               // a_time_without_timezone
-	ATimeWithoutTimezoneNullable      *Time           `json:"a_time_without_timezone_nullable"`      // a_time_without_timezone_nullable
-	ATimeWithTimezone                 *Time           `json:"a_time_with_timezone"`                  // a_time_with_timezone
-	ATimeWithTimezoneNullable         *Time           `json:"a_time_with_timezone_nullable"`         // a_time_with_timezone_nullable
+	ATimeWithoutTimezone              sql.NullString  `json:"a_time_without_timezone"`               // a_time_without_timezone
+	ATimeWithoutTimezoneNullable      sql.NullString  `json:"a_time_without_timezone_nullable"`      // a_time_without_timezone_nullable
+	ATimeWithTimezone                 sql.NullString  `json:"a_time_with_timezone"`                  // a_time_with_timezone
+	ATimeWithTimezoneNullable         sql.NullString  `json:"a_time_with_timezone_nullable"`         // a_time_with_timezone_nullable
 	ATinyint                          sql.NullInt64   `json:"a_tinyint"`                             // a_tinyint
 	ATinyintNullable                  sql.NullInt64   `json:"a_tinyint_nullable"`                    // a_tinyint_nullable
 	AVarchar                          sql.NullString  `json:"a_varchar"`                             // a_varchar
