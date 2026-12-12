@@ -88,11 +88,11 @@ func (auup *AuthUserUserPermission) Upsert(ctx context.Context, db DB) error {
 		return logerror(&ErrUpsertFailed{ErrMarkedForDeletion})
 	}
 	// upsert
-	const sqlstr = `MERGE django.auth_user_user_permissionst ` +
+	const sqlstr = `MERGE INTO django.auth_user_user_permissions t ` +
 		`USING (` +
 		`SELECT :1 id, :2 user_id, :3 permission_id ` +
 		`FROM DUAL ) s ` +
-		`ON s.id = t.id ` +
+		`ON (s.id = t.id) ` +
 		`WHEN MATCHED THEN ` +
 		`UPDATE SET ` +
 		`t.user_id = s.user_id, t.permission_id = s.permission_id ` +
@@ -101,7 +101,7 @@ func (auup *AuthUserUserPermission) Upsert(ctx context.Context, db DB) error {
 		`user_id, permission_id` +
 		`) VALUES (` +
 		`s.user_id, s.permission_id` +
-		`);`
+		`)`
 	// run
 	logf(sqlstr, auup.ID, auup.UserID, auup.PermissionID)
 	if _, err := db.ExecContext(ctx, sqlstr, auup.ID, auup.UserID, auup.PermissionID); err != nil {
@@ -241,14 +241,14 @@ func AuthUserUserPermissionByID(ctx context.Context, db DB, id int64) (*AuthUser
 	return &auup, nil
 }
 
-// AuthPermission returns the AuthPermission associated with the [AuthUserUserPermission]'s (PermissionID).
+// AuthPermission returns the [AuthPermission] associated with the [AuthUserUserPermission]'s (PermissionID).
 //
 // Generated from foreign key 'auth_user_permissio_1fbb5f2c_f'.
 func (auup *AuthUserUserPermission) AuthPermission(ctx context.Context, db DB) (*AuthPermission, error) {
 	return AuthPermissionByID(ctx, db, auup.PermissionID)
 }
 
-// AuthUser returns the AuthUser associated with the [AuthUserUserPermission]'s (UserID).
+// AuthUser returns the [AuthUser] associated with the [AuthUserUserPermission]'s (UserID).
 //
 // Generated from foreign key 'auth_user_user_id_a95ead1b_f'.
 func (auup *AuthUserUserPermission) AuthUser(ctx context.Context, db DB) (*AuthUser, error) {

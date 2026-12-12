@@ -88,11 +88,11 @@ func (dct *DjangoContentType) Upsert(ctx context.Context, db DB) error {
 		return logerror(&ErrUpsertFailed{ErrMarkedForDeletion})
 	}
 	// upsert
-	const sqlstr = `MERGE django.django_content_typet ` +
+	const sqlstr = `MERGE INTO django.django_content_type t ` +
 		`USING (` +
 		`SELECT :1 id, :2 app_label, :3 model ` +
 		`FROM DUAL ) s ` +
-		`ON s.id = t.id ` +
+		`ON (s.id = t.id) ` +
 		`WHEN MATCHED THEN ` +
 		`UPDATE SET ` +
 		`t.app_label = s.app_label, t.model = s.model ` +
@@ -101,7 +101,7 @@ func (dct *DjangoContentType) Upsert(ctx context.Context, db DB) error {
 		`app_label, model` +
 		`) VALUES (` +
 		`s.app_label, s.model` +
-		`);`
+		`)`
 	// run
 	logf(sqlstr, dct.ID, dct.AppLabel, dct.Model)
 	if _, err := db.ExecContext(ctx, sqlstr, dct.ID, dct.AppLabel, dct.Model); err != nil {

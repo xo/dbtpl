@@ -219,14 +219,17 @@ func DjangoAdminLogByUserID(ctx context.Context, db DB, userID int) ([]*DjangoAd
 	return res, nil
 }
 
-// DjangoContentType returns the DjangoContentType associated with the [DjangoAdminLog]'s (ContentTypeID).
+// DjangoContentType returns the [DjangoContentType] associated with the [DjangoAdminLog]'s (ContentTypeID).
 //
 // Generated from foreign key 'django_admin_log_content_type_id_c4bce8eb_fk_django_co'.
 func (dal *DjangoAdminLog) DjangoContentType(ctx context.Context, db DB) (*DjangoContentType, error) {
+	if !dal.ContentTypeID.Valid {
+		return nil, sql.ErrNoRows
+	}
 	return DjangoContentTypeByID(ctx, db, int(dal.ContentTypeID.Int64))
 }
 
-// AuthUser returns the AuthUser associated with the [DjangoAdminLog]'s (UserID).
+// AuthUser returns the [AuthUser] associated with the [DjangoAdminLog]'s (UserID).
 //
 // Generated from foreign key 'django_admin_log_user_id_c564eba6_fk_auth_user_id'.
 func (dal *DjangoAdminLog) AuthUser(ctx context.Context, db DB) (*AuthUser, error) {

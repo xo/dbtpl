@@ -36,13 +36,13 @@ func (agp *AuthGroupPermission) Insert(ctx context.Context, db DB) error {
 	}
 	// insert (primary key generated and returned by database)
 	const sqlstr = `INSERT INTO auth_group_permissions (` +
-		`id, group_id, permission_id` +
+		`group_id, permission_id` +
 		`) VALUES (` +
-		`$1, $2, $3` +
+		`$1, $2` +
 		`)`
 	// run
 	logf(sqlstr, agp.GroupID, agp.PermissionID)
-	res, err := db.ExecContext(ctx, sqlstr, agp.ID, agp.GroupID, agp.PermissionID)
+	res, err := db.ExecContext(ctx, sqlstr, agp.GroupID, agp.PermissionID)
 	if err != nil {
 		return logerror(err)
 	}
@@ -239,16 +239,16 @@ func AuthGroupPermissionsByPermissionID(ctx context.Context, db DB, permissionID
 	return res, nil
 }
 
-// AuthGroup returns the AuthGroup associated with the [AuthGroupPermission]'s (GroupID).
+// AuthPermission returns the [AuthPermission] associated with the [AuthGroupPermission]'s (PermissionID).
 //
-// Generated from foreign key 'auth_group_permissions_group_id_fkey'.
-func (agp *AuthGroupPermission) AuthGroup(ctx context.Context, db DB) (*AuthGroup, error) {
-	return AuthGroupByID(ctx, db, agp.GroupID)
-}
-
-// AuthPermission returns the AuthPermission associated with the [AuthGroupPermission]'s (PermissionID).
-//
-// Generated from foreign key 'auth_group_permissions_permission_id_fkey'.
+// Generated from foreign key 'fk_auth_group_permissions_0'.
 func (agp *AuthGroupPermission) AuthPermission(ctx context.Context, db DB) (*AuthPermission, error) {
 	return AuthPermissionByID(ctx, db, agp.PermissionID)
+}
+
+// AuthGroup returns the [AuthGroup] associated with the [AuthGroupPermission]'s (GroupID).
+//
+// Generated from foreign key 'fk_auth_group_permissions_1'.
+func (agp *AuthGroupPermission) AuthGroup(ctx context.Context, db DB) (*AuthGroup, error) {
+	return AuthGroupByID(ctx, db, agp.GroupID)
 }

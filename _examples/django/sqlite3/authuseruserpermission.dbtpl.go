@@ -36,13 +36,13 @@ func (auup *AuthUserUserPermission) Insert(ctx context.Context, db DB) error {
 	}
 	// insert (primary key generated and returned by database)
 	const sqlstr = `INSERT INTO auth_user_user_permissions (` +
-		`id, user_id, permission_id` +
+		`user_id, permission_id` +
 		`) VALUES (` +
-		`$1, $2, $3` +
+		`$1, $2` +
 		`)`
 	// run
 	logf(sqlstr, auup.UserID, auup.PermissionID)
-	res, err := db.ExecContext(ctx, sqlstr, auup.ID, auup.UserID, auup.PermissionID)
+	res, err := db.ExecContext(ctx, sqlstr, auup.UserID, auup.PermissionID)
 	if err != nil {
 		return logerror(err)
 	}
@@ -239,16 +239,16 @@ func AuthUserUserPermissionByUserIDPermissionID(ctx context.Context, db DB, user
 	return &auup, nil
 }
 
-// AuthPermission returns the AuthPermission associated with the [AuthUserUserPermission]'s (PermissionID).
+// AuthPermission returns the [AuthPermission] associated with the [AuthUserUserPermission]'s (PermissionID).
 //
-// Generated from foreign key 'auth_user_user_permissions_permission_id_fkey'.
+// Generated from foreign key 'fk_auth_user_user_permissions_0'.
 func (auup *AuthUserUserPermission) AuthPermission(ctx context.Context, db DB) (*AuthPermission, error) {
 	return AuthPermissionByID(ctx, db, auup.PermissionID)
 }
 
-// AuthUser returns the AuthUser associated with the [AuthUserUserPermission]'s (UserID).
+// AuthUser returns the [AuthUser] associated with the [AuthUserUserPermission]'s (UserID).
 //
-// Generated from foreign key 'auth_user_user_permissions_user_id_fkey'.
+// Generated from foreign key 'fk_auth_user_user_permissions_1'.
 func (auup *AuthUserUserPermission) AuthUser(ctx context.Context, db DB) (*AuthUser, error) {
 	return AuthUserByID(ctx, db, auup.UserID)
 }

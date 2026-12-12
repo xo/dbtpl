@@ -183,7 +183,7 @@ func BookByBookID(ctx context.Context, db DB, bookID int64) (*Book, error) {
 	return &b, nil
 }
 
-// Author returns the Author associated with the [Book]'s (BooksAuthorIDFkey).
+// Author returns the [Author] associated with the [Book]'s (BooksAuthorIDFkey).
 //
 // Generated from foreign key 'books_books_author_id_fkey_73ac0c26_fk_authors_author_id'.
 func (b *Book) Author(ctx context.Context, db DB) (*Author, error) {

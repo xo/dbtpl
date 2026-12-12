@@ -36,13 +36,13 @@ func (bt *BooksTag) Insert(ctx context.Context, db DB) error {
 	}
 	// insert (primary key generated and returned by database)
 	const sqlstr = `INSERT INTO books_tags (` +
-		`id, book_id, tag_id` +
+		`book_id, tag_id` +
 		`) VALUES (` +
-		`$1, $2, $3` +
+		`$1, $2` +
 		`)`
 	// run
 	logf(sqlstr, bt.BookID, bt.TagID)
-	res, err := db.ExecContext(ctx, sqlstr, bt.ID, bt.BookID, bt.TagID)
+	res, err := db.ExecContext(ctx, sqlstr, bt.BookID, bt.TagID)
 	if err != nil {
 		return logerror(err)
 	}
@@ -239,16 +239,16 @@ func BooksTagsByTagID(ctx context.Context, db DB, tagID int64) ([]*BooksTag, err
 	return res, nil
 }
 
-// Book returns the Book associated with the [BooksTag]'s (BookID).
+// Tag returns the [Tag] associated with the [BooksTag]'s (TagID).
 //
-// Generated from foreign key 'books_tags_book_id_fkey'.
-func (bt *BooksTag) Book(ctx context.Context, db DB) (*Book, error) {
-	return BookByBookID(ctx, db, int(bt.BookID))
-}
-
-// Tag returns the Tag associated with the [BooksTag]'s (TagID).
-//
-// Generated from foreign key 'books_tags_tag_id_fkey'.
+// Generated from foreign key 'fk_books_tags_0'.
 func (bt *BooksTag) Tag(ctx context.Context, db DB) (*Tag, error) {
 	return TagByTagID(ctx, db, int(bt.TagID))
+}
+
+// Book returns the [Book] associated with the [BooksTag]'s (BookID).
+//
+// Generated from foreign key 'fk_books_tags_1'.
+func (bt *BooksTag) Book(ctx context.Context, db DB) (*Book, error) {
+	return BookByBookID(ctx, db, int(bt.BookID))
 }

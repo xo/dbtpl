@@ -137,7 +137,7 @@ func (b *Book) Delete(ctx context.Context, db DB) error {
 
 // BookByBookID retrieves a row from 'django.books' as a [Book].
 //
-// Generated from index 'books_book_id_pkey'.
+// Generated from index 'PRIMARY'.
 func BookByBookID(ctx context.Context, db DB, bookID int64) (*Book, error) {
 	// query
 	const sqlstr = `SELECT ` +
@@ -189,7 +189,7 @@ func BooksByBooksAuthorIDFkey(ctx context.Context, db DB, booksAuthorIDFkey int6
 	return res, nil
 }
 
-// Author returns the Author associated with the [Book]'s (BooksAuthorIDFkey).
+// Author returns the [Author] associated with the [Book]'s (BooksAuthorIDFkey).
 //
 // Generated from foreign key 'books_books_author_id_fkey_73ac0c26_fk_authors_author_id'.
 func (b *Book) Author(ctx context.Context, db DB) (*Author, error) {

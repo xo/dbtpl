@@ -88,11 +88,11 @@ func (aug *AuthUserGroup) Upsert(ctx context.Context, db DB) error {
 		return logerror(&ErrUpsertFailed{ErrMarkedForDeletion})
 	}
 	// upsert
-	const sqlstr = `MERGE django.auth_user_groupst ` +
+	const sqlstr = `MERGE INTO django.auth_user_groups t ` +
 		`USING (` +
 		`SELECT :1 id, :2 user_id, :3 group_id ` +
 		`FROM DUAL ) s ` +
-		`ON s.id = t.id ` +
+		`ON (s.id = t.id) ` +
 		`WHEN MATCHED THEN ` +
 		`UPDATE SET ` +
 		`t.user_id = s.user_id, t.group_id = s.group_id ` +
@@ -101,7 +101,7 @@ func (aug *AuthUserGroup) Upsert(ctx context.Context, db DB) error {
 		`user_id, group_id` +
 		`) VALUES (` +
 		`s.user_id, s.group_id` +
-		`);`
+		`)`
 	// run
 	logf(sqlstr, aug.ID, aug.UserID, aug.GroupID)
 	if _, err := db.ExecContext(ctx, sqlstr, aug.ID, aug.UserID, aug.GroupID); err != nil {
@@ -241,14 +241,14 @@ func AuthUserGroupByUserIDGroupID(ctx context.Context, db DB, userID, groupID in
 	return &aug, nil
 }
 
-// AuthGroup returns the AuthGroup associated with the [AuthUserGroup]'s (GroupID).
+// AuthGroup returns the [AuthGroup] associated with the [AuthUserGroup]'s (GroupID).
 //
 // Generated from foreign key 'auth_user_group_id_97559544_f'.
 func (aug *AuthUserGroup) AuthGroup(ctx context.Context, db DB) (*AuthGroup, error) {
 	return AuthGroupByID(ctx, db, aug.GroupID)
 }
 
-// AuthUser returns the AuthUser associated with the [AuthUserGroup]'s (UserID).
+// AuthUser returns the [AuthUser] associated with the [AuthUserGroup]'s (UserID).
 //
 // Generated from foreign key 'auth_user_user_id_6a12ed8b_f'.
 func (aug *AuthUserGroup) AuthUser(ctx context.Context, db DB) (*AuthUser, error) {

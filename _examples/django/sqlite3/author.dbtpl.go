@@ -35,13 +35,13 @@ func (a *Author) Insert(ctx context.Context, db DB) error {
 	}
 	// insert (primary key generated and returned by database)
 	const sqlstr = `INSERT INTO authors (` +
-		`author_id, name` +
+		`name` +
 		`) VALUES (` +
-		`$1, $2` +
+		`$1` +
 		`)`
 	// run
 	logf(sqlstr, a.Name)
-	res, err := db.ExecContext(ctx, sqlstr, a.AuthorID, a.Name)
+	res, err := db.ExecContext(ctx, sqlstr, a.Name)
 	if err != nil {
 		return logerror(err)
 	}

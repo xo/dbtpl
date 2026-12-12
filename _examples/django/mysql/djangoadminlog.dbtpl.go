@@ -137,6 +137,26 @@ func (dal *DjangoAdminLog) Delete(ctx context.Context, db DB) error {
 	return nil
 }
 
+// DjangoAdminLogByID retrieves a row from 'django.django_admin_log' as a [DjangoAdminLog].
+//
+// Generated from index 'PRIMARY'.
+func DjangoAdminLogByID(ctx context.Context, db DB, id int) (*DjangoAdminLog, error) {
+	// query
+	const sqlstr = `SELECT ` +
+		`id, action_time, object_id, object_repr, action_flag, change_message, content_type_id, user_id ` +
+		`FROM django.django_admin_log ` +
+		`WHERE id = ?`
+	// run
+	logf(sqlstr, id)
+	dal := DjangoAdminLog{
+		_exists: true,
+	}
+	if err := db.QueryRowContext(ctx, sqlstr, id).Scan(&dal.ID, &dal.ActionTime, &dal.ObjectID, &dal.ObjectRepr, &dal.ActionFlag, &dal.ChangeMessage, &dal.ContentTypeID, &dal.UserID); err != nil {
+		return nil, logerror(err)
+	}
+	return &dal, nil
+}
+
 // DjangoAdminLogByContentTypeID retrieves a row from 'django.django_admin_log' as a [DjangoAdminLog].
 //
 // Generated from index 'django_admin_log_content_type_id_c4bce8eb_fk_django_co'.
@@ -169,26 +189,6 @@ func DjangoAdminLogByContentTypeID(ctx context.Context, db DB, contentTypeID sql
 		return nil, logerror(err)
 	}
 	return res, nil
-}
-
-// DjangoAdminLogByID retrieves a row from 'django.django_admin_log' as a [DjangoAdminLog].
-//
-// Generated from index 'django_admin_log_id_pkey'.
-func DjangoAdminLogByID(ctx context.Context, db DB, id int) (*DjangoAdminLog, error) {
-	// query
-	const sqlstr = `SELECT ` +
-		`id, action_time, object_id, object_repr, action_flag, change_message, content_type_id, user_id ` +
-		`FROM django.django_admin_log ` +
-		`WHERE id = ?`
-	// run
-	logf(sqlstr, id)
-	dal := DjangoAdminLog{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, id).Scan(&dal.ID, &dal.ActionTime, &dal.ObjectID, &dal.ObjectRepr, &dal.ActionFlag, &dal.ChangeMessage, &dal.ContentTypeID, &dal.UserID); err != nil {
-		return nil, logerror(err)
-	}
-	return &dal, nil
 }
 
 // DjangoAdminLogByUserID retrieves a row from 'django.django_admin_log' as a [DjangoAdminLog].
@@ -225,14 +225,17 @@ func DjangoAdminLogByUserID(ctx context.Context, db DB, userID int) ([]*DjangoAd
 	return res, nil
 }
 
-// DjangoContentType returns the DjangoContentType associated with the [DjangoAdminLog]'s (ContentTypeID).
+// DjangoContentType returns the [DjangoContentType] associated with the [DjangoAdminLog]'s (ContentTypeID).
 //
 // Generated from foreign key 'django_admin_log_content_type_id_c4bce8eb_fk_django_co'.
 func (dal *DjangoAdminLog) DjangoContentType(ctx context.Context, db DB) (*DjangoContentType, error) {
+	if !dal.ContentTypeID.Valid {
+		return nil, sql.ErrNoRows
+	}
 	return DjangoContentTypeByID(ctx, db, int(dal.ContentTypeID.Int64))
 }
 
-// AuthUser returns the AuthUser associated with the [DjangoAdminLog]'s (UserID).
+// AuthUser returns the [AuthUser] associated with the [DjangoAdminLog]'s (UserID).
 //
 // Generated from foreign key 'django_admin_log_user_id_c564eba6_fk_auth_user_id'.
 func (dal *DjangoAdminLog) AuthUser(ctx context.Context, db DB) (*AuthUser, error) {

@@ -130,6 +130,26 @@ func (auup *AuthUserUserPermission) Delete(ctx context.Context, db DB) error {
 	return nil
 }
 
+// AuthUserUserPermissionByID retrieves a row from 'django.auth_user_user_permissions' as a [AuthUserUserPermission].
+//
+// Generated from index 'PRIMARY'.
+func AuthUserUserPermissionByID(ctx context.Context, db DB, id int64) (*AuthUserUserPermission, error) {
+	// query
+	const sqlstr = `SELECT ` +
+		`id, user_id, permission_id ` +
+		`FROM django.auth_user_user_permissions ` +
+		`WHERE id = ?`
+	// run
+	logf(sqlstr, id)
+	auup := AuthUserUserPermission{
+		_exists: true,
+	}
+	if err := db.QueryRowContext(ctx, sqlstr, id).Scan(&auup.ID, &auup.UserID, &auup.PermissionID); err != nil {
+		return nil, logerror(err)
+	}
+	return &auup, nil
+}
+
 // AuthUserUserPermissionsByPermissionID retrieves a row from 'django.auth_user_user_permissions' as a [AuthUserUserPermission].
 //
 // Generated from index 'auth_user_user_permi_permission_id_1fbb5f2c_fk_auth_perm'.
@@ -164,26 +184,6 @@ func AuthUserUserPermissionsByPermissionID(ctx context.Context, db DB, permissio
 	return res, nil
 }
 
-// AuthUserUserPermissionByID retrieves a row from 'django.auth_user_user_permissions' as a [AuthUserUserPermission].
-//
-// Generated from index 'auth_user_user_permissions_id_pkey'.
-func AuthUserUserPermissionByID(ctx context.Context, db DB, id int64) (*AuthUserUserPermission, error) {
-	// query
-	const sqlstr = `SELECT ` +
-		`id, user_id, permission_id ` +
-		`FROM django.auth_user_user_permissions ` +
-		`WHERE id = ?`
-	// run
-	logf(sqlstr, id)
-	auup := AuthUserUserPermission{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, id).Scan(&auup.ID, &auup.UserID, &auup.PermissionID); err != nil {
-		return nil, logerror(err)
-	}
-	return &auup, nil
-}
-
 // AuthUserUserPermissionByUserIDPermissionID retrieves a row from 'django.auth_user_user_permissions' as a [AuthUserUserPermission].
 //
 // Generated from index 'auth_user_user_permissions_user_id_permission_id_14a6b632_uniq'.
@@ -204,14 +204,14 @@ func AuthUserUserPermissionByUserIDPermissionID(ctx context.Context, db DB, user
 	return &auup, nil
 }
 
-// AuthPermission returns the AuthPermission associated with the [AuthUserUserPermission]'s (PermissionID).
+// AuthPermission returns the [AuthPermission] associated with the [AuthUserUserPermission]'s (PermissionID).
 //
 // Generated from foreign key 'auth_user_user_permi_permission_id_1fbb5f2c_fk_auth_perm'.
 func (auup *AuthUserUserPermission) AuthPermission(ctx context.Context, db DB) (*AuthPermission, error) {
 	return AuthPermissionByID(ctx, db, auup.PermissionID)
 }
 
-// AuthUser returns the AuthUser associated with the [AuthUserUserPermission]'s (UserID).
+// AuthUser returns the [AuthUser] associated with the [AuthUserUserPermission]'s (UserID).
 //
 // Generated from foreign key 'auth_user_user_permissions_user_id_a95ead1b_fk_auth_user_id'.
 func (auup *AuthUserUserPermission) AuthUser(ctx context.Context, db DB) (*AuthUser, error) {

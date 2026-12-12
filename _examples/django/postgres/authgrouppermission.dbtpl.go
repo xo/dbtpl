@@ -232,14 +232,14 @@ func AuthGroupPermissionByID(ctx context.Context, db DB, id int64) (*AuthGroupPe
 	return &agp, nil
 }
 
-// AuthPermission returns the AuthPermission associated with the [AuthGroupPermission]'s (PermissionID).
+// AuthPermission returns the [AuthPermission] associated with the [AuthGroupPermission]'s (PermissionID).
 //
 // Generated from foreign key 'auth_group_permissio_permission_id_84c5c92e_fk_auth_perm'.
 func (agp *AuthGroupPermission) AuthPermission(ctx context.Context, db DB) (*AuthPermission, error) {
 	return AuthPermissionByID(ctx, db, agp.PermissionID)
 }
 
-// AuthGroup returns the AuthGroup associated with the [AuthGroupPermission]'s (GroupID).
+// AuthGroup returns the [AuthGroup] associated with the [AuthGroupPermission]'s (GroupID).
 //
 // Generated from foreign key 'auth_group_permissions_group_id_b120cbf9_fk_auth_group_id'.
 func (agp *AuthGroupPermission) AuthGroup(ctx context.Context, db DB) (*AuthGroup, error) {

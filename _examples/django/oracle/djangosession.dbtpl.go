@@ -87,11 +87,11 @@ func (ds *DjangoSession) Upsert(ctx context.Context, db DB) error {
 		return logerror(&ErrUpsertFailed{ErrMarkedForDeletion})
 	}
 	// upsert
-	const sqlstr = `MERGE django.django_sessiont ` +
+	const sqlstr = `MERGE INTO django.django_session t ` +
 		`USING (` +
 		`SELECT :1 session_key, :2 session_data, :3 expire_date ` +
 		`FROM DUAL ) s ` +
-		`ON s.session_key = t.session_key ` +
+		`ON (s.session_key = t.session_key) ` +
 		`WHEN MATCHED THEN ` +
 		`UPDATE SET ` +
 		`t.session_data = s.session_data, t.expire_date = s.expire_date ` +
@@ -100,7 +100,7 @@ func (ds *DjangoSession) Upsert(ctx context.Context, db DB) error {
 		`session_key, session_data, expire_date` +
 		`) VALUES (` +
 		`s.session_key, s.session_data, s.expire_date` +
-		`);`
+		`)`
 	// run
 	logf(sqlstr, ds.SessionKey, ds.SessionData, ds.ExpireDate)
 	if _, err := db.ExecContext(ctx, sqlstr, ds.SessionKey, ds.SessionData, ds.ExpireDate); err != nil {

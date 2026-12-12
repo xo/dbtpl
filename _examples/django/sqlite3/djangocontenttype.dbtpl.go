@@ -36,13 +36,13 @@ func (dct *DjangoContentType) Insert(ctx context.Context, db DB) error {
 	}
 	// insert (primary key generated and returned by database)
 	const sqlstr = `INSERT INTO django_content_type (` +
-		`id, app_label, model` +
+		`app_label, model` +
 		`) VALUES (` +
-		`$1, $2, $3` +
+		`$1, $2` +
 		`)`
 	// run
 	logf(sqlstr, dct.AppLabel, dct.Model)
-	res, err := db.ExecContext(ctx, sqlstr, dct.ID, dct.AppLabel, dct.Model)
+	res, err := db.ExecContext(ctx, sqlstr, dct.AppLabel, dct.Model)
 	if err != nil {
 		return logerror(err)
 	}

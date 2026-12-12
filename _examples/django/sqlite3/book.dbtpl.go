@@ -40,13 +40,13 @@ func (b *Book) Insert(ctx context.Context, db DB) error {
 	}
 	// insert (primary key generated and returned by database)
 	const sqlstr = `INSERT INTO books (` +
-		`book_id, isbn, book_type, title, year, available, books_author_id_fkey` +
+		`isbn, book_type, title, year, available, books_author_id_fkey` +
 		`) VALUES (` +
-		`$1, $2, $3, $4, $5, $6, $7` +
+		`$1, $2, $3, $4, $5, $6` +
 		`)`
 	// run
 	logf(sqlstr, b.ISBN, b.BookType, b.Title, b.Year, b.Available, b.BooksAuthorIDFkey)
-	res, err := db.ExecContext(ctx, sqlstr, b.BookID, b.ISBN, b.BookType, b.Title, b.Year, b.Available, b.BooksAuthorIDFkey)
+	res, err := db.ExecContext(ctx, sqlstr, b.ISBN, b.BookType, b.Title, b.Year, b.Available, b.BooksAuthorIDFkey)
 	if err != nil {
 		return logerror(err)
 	}
@@ -189,9 +189,9 @@ func BooksByBooksAuthorIDFkey(ctx context.Context, db DB, booksAuthorIDFkey int6
 	return res, nil
 }
 
-// Author returns the Author associated with the [Book]'s (BooksAuthorIDFkey).
+// Author returns the [Author] associated with the [Book]'s (BooksAuthorIDFkey).
 //
-// Generated from foreign key 'books_books_author_id_fkey_fkey'.
+// Generated from foreign key 'fk_books_0'.
 func (b *Book) Author(ctx context.Context, db DB) (*Author, error) {
 	return AuthorByAuthorID(ctx, db, int(b.BooksAuthorIDFkey))
 }

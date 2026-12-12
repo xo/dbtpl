@@ -232,14 +232,14 @@ func AuthUserUserPermissionByUserIDPermissionID(ctx context.Context, db DB, user
 	return &auup, nil
 }
 
-// AuthPermission returns the AuthPermission associated with the [AuthUserUserPermission]'s (PermissionID).
+// AuthPermission returns the [AuthPermission] associated with the [AuthUserUserPermission]'s (PermissionID).
 //
 // Generated from foreign key 'auth_user_user_permi_permission_id_1fbb5f2c_fk_auth_perm'.
 func (auup *AuthUserUserPermission) AuthPermission(ctx context.Context, db DB) (*AuthPermission, error) {
 	return AuthPermissionByID(ctx, db, auup.PermissionID)
 }
 
-// AuthUser returns the AuthUser associated with the [AuthUserUserPermission]'s (UserID).
+// AuthUser returns the [AuthUser] associated with the [AuthUserUserPermission]'s (UserID).
 //
 // Generated from foreign key 'auth_user_user_permissions_user_id_a95ead1b_fk_auth_user_id'.
 func (auup *AuthUserUserPermission) AuthUser(ctx context.Context, db DB) (*AuthUser, error) {

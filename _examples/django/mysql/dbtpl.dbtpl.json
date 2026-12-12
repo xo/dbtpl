@@ -11,8 +11,7 @@
             {
               "name": "id",
               "datatype": {
-                "type": "int",
-                "prec": 11
+                "type": "int"
               },
               "is_primary": true,
               "is_sequence": true
@@ -29,14 +28,28 @@
             {
               "name": "id",
               "datatype": {
-                "type": "int",
-                "prec": 11
+                "type": "int"
               },
               "is_primary": true,
               "is_sequence": true
             }
           ],
           "indexes": [
+            {
+              "name": "PRIMARY",
+              "fields": [
+                {
+                  "name": "id",
+                  "datatype": {
+                    "type": "int"
+                  },
+                  "is_primary": true,
+                  "is_sequence": true
+                }
+              ],
+              "is_unique": true,
+              "is_primary": true
+            },
             {
               "name": "name",
               "fields": [
@@ -49,22 +62,6 @@
                 }
               ],
               "is_unique": true
-            },
-            {
-              "name": "auth_group_id_pkey",
-              "fields": [
-                {
-                  "name": "id",
-                  "datatype": {
-                    "type": "int",
-                    "prec": 11
-                  },
-                  "is_primary": true,
-                  "is_sequence": true
-                }
-              ],
-              "is_unique": true,
-              "is_primary": true
             }
           ]
         },
@@ -75,8 +72,7 @@
             {
               "name": "id",
               "datatype": {
-                "type": "bigint",
-                "prec": 20
+                "type": "bigint"
               },
               "is_primary": true,
               "is_sequence": true
@@ -84,15 +80,13 @@
             {
               "name": "group_id",
               "datatype": {
-                "type": "int",
-                "prec": 11
+                "type": "int"
               }
             },
             {
               "name": "permission_id",
               "datatype": {
-                "type": "int",
-                "prec": 11
+                "type": "int"
               }
             }
           ],
@@ -100,8 +94,7 @@
             {
               "name": "id",
               "datatype": {
-                "type": "bigint",
-                "prec": 20
+                "type": "bigint"
               },
               "is_primary": true,
               "is_sequence": true
@@ -109,13 +102,27 @@
           ],
           "indexes": [
             {
+              "name": "PRIMARY",
+              "fields": [
+                {
+                  "name": "id",
+                  "datatype": {
+                    "type": "bigint"
+                  },
+                  "is_primary": true,
+                  "is_sequence": true
+                }
+              ],
+              "is_unique": true,
+              "is_primary": true
+            },
+            {
               "name": "auth_group_permissio_permission_id_84c5c92e_fk_auth_perm",
               "fields": [
                 {
                   "name": "permission_id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 11
+                    "type": "int"
                   }
                 }
               ]
@@ -126,35 +133,17 @@
                 {
                   "name": "group_id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 11
+                    "type": "int"
                   }
                 },
                 {
                   "name": "permission_id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 11
+                    "type": "int"
                   }
                 }
               ],
               "is_unique": true
-            },
-            {
-              "name": "auth_group_permissions_id_pkey",
-              "fields": [
-                {
-                  "name": "id",
-                  "datatype": {
-                    "type": "bigint",
-                    "prec": 20
-                  },
-                  "is_primary": true,
-                  "is_sequence": true
-                }
-              ],
-              "is_unique": true,
-              "is_primary": true
             }
           ],
           "foreign_keys": [
@@ -164,8 +153,7 @@
                 {
                   "name": "permission_id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 11
+                    "type": "int"
                   }
                 }
               ],
@@ -174,8 +162,7 @@
                 {
                   "name": "id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 11
+                    "type": "int"
                   },
                   "is_primary": true,
                   "is_sequence": true
@@ -188,8 +175,7 @@
                 {
                   "name": "group_id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 11
+                    "type": "int"
                   }
                 }
               ],
@@ -198,8 +184,7 @@
                 {
                   "name": "id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 11
+                    "type": "int"
                   },
                   "is_primary": true,
                   "is_sequence": true
@@ -215,8 +200,7 @@
             {
               "name": "id",
               "datatype": {
-                "type": "int",
-                "prec": 11
+                "type": "int"
               },
               "is_primary": true,
               "is_sequence": true
@@ -231,8 +215,7 @@
             {
               "name": "content_type_id",
               "datatype": {
-                "type": "int",
-                "prec": 11
+                "type": "int"
               }
             },
             {
@@ -247,8 +230,7 @@
             {
               "name": "id",
               "datatype": {
-                "type": "int",
-                "prec": 11
+                "type": "int"
               },
               "is_primary": true,
               "is_sequence": true
@@ -256,13 +238,27 @@
           ],
           "indexes": [
             {
+              "name": "PRIMARY",
+              "fields": [
+                {
+                  "name": "id",
+                  "datatype": {
+                    "type": "int"
+                  },
+                  "is_primary": true,
+                  "is_sequence": true
+                }
+              ],
+              "is_unique": true,
+              "is_primary": true
+            },
+            {
               "name": "auth_permission_content_type_id_codename_01ab375a_uniq",
               "fields": [
                 {
                   "name": "content_type_id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 11
+                    "type": "int"
                   }
                 },
                 {
@@ -274,22 +270,6 @@
                 }
               ],
               "is_unique": true
-            },
-            {
-              "name": "auth_permission_id_pkey",
-              "fields": [
-                {
-                  "name": "id",
-                  "datatype": {
-                    "type": "int",
-                    "prec": 11
-                  },
-                  "is_primary": true,
-                  "is_sequence": true
-                }
-              ],
-              "is_unique": true,
-              "is_primary": true
             }
           ],
           "foreign_keys": [
@@ -299,8 +279,7 @@
                 {
                   "name": "content_type_id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 11
+                    "type": "int"
                   }
                 }
               ],
@@ -309,8 +288,7 @@
                 {
                   "name": "id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 11
+                    "type": "int"
                   },
                   "is_primary": true,
                   "is_sequence": true
@@ -326,8 +304,7 @@
             {
               "name": "id",
               "datatype": {
-                "type": "int",
-                "prec": 11
+                "type": "int"
               },
               "is_primary": true,
               "is_sequence": true
@@ -408,14 +385,28 @@
             {
               "name": "id",
               "datatype": {
-                "type": "int",
-                "prec": 11
+                "type": "int"
               },
               "is_primary": true,
               "is_sequence": true
             }
           ],
           "indexes": [
+            {
+              "name": "PRIMARY",
+              "fields": [
+                {
+                  "name": "id",
+                  "datatype": {
+                    "type": "int"
+                  },
+                  "is_primary": true,
+                  "is_sequence": true
+                }
+              ],
+              "is_unique": true,
+              "is_primary": true
+            },
             {
               "name": "username",
               "fields": [
@@ -428,22 +419,6 @@
                 }
               ],
               "is_unique": true
-            },
-            {
-              "name": "auth_user_id_pkey",
-              "fields": [
-                {
-                  "name": "id",
-                  "datatype": {
-                    "type": "int",
-                    "prec": 11
-                  },
-                  "is_primary": true,
-                  "is_sequence": true
-                }
-              ],
-              "is_unique": true,
-              "is_primary": true
             }
           ]
         },
@@ -454,8 +429,7 @@
             {
               "name": "id",
               "datatype": {
-                "type": "bigint",
-                "prec": 20
+                "type": "bigint"
               },
               "is_primary": true,
               "is_sequence": true
@@ -463,15 +437,13 @@
             {
               "name": "user_id",
               "datatype": {
-                "type": "int",
-                "prec": 11
+                "type": "int"
               }
             },
             {
               "name": "group_id",
               "datatype": {
-                "type": "int",
-                "prec": 11
+                "type": "int"
               }
             }
           ],
@@ -479,8 +451,7 @@
             {
               "name": "id",
               "datatype": {
-                "type": "bigint",
-                "prec": 20
+                "type": "bigint"
               },
               "is_primary": true,
               "is_sequence": true
@@ -488,13 +459,27 @@
           ],
           "indexes": [
             {
+              "name": "PRIMARY",
+              "fields": [
+                {
+                  "name": "id",
+                  "datatype": {
+                    "type": "bigint"
+                  },
+                  "is_primary": true,
+                  "is_sequence": true
+                }
+              ],
+              "is_unique": true,
+              "is_primary": true
+            },
+            {
               "name": "auth_user_groups_group_id_97559544_fk_auth_group_id",
               "fields": [
                 {
                   "name": "group_id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 11
+                    "type": "int"
                   }
                 }
               ]
@@ -505,35 +490,17 @@
                 {
                   "name": "user_id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 11
+                    "type": "int"
                   }
                 },
                 {
                   "name": "group_id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 11
+                    "type": "int"
                   }
                 }
               ],
               "is_unique": true
-            },
-            {
-              "name": "auth_user_groups_id_pkey",
-              "fields": [
-                {
-                  "name": "id",
-                  "datatype": {
-                    "type": "bigint",
-                    "prec": 20
-                  },
-                  "is_primary": true,
-                  "is_sequence": true
-                }
-              ],
-              "is_unique": true,
-              "is_primary": true
             }
           ],
           "foreign_keys": [
@@ -543,8 +510,7 @@
                 {
                   "name": "group_id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 11
+                    "type": "int"
                   }
                 }
               ],
@@ -553,8 +519,7 @@
                 {
                   "name": "id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 11
+                    "type": "int"
                   },
                   "is_primary": true,
                   "is_sequence": true
@@ -567,8 +532,7 @@
                 {
                   "name": "user_id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 11
+                    "type": "int"
                   }
                 }
               ],
@@ -577,8 +541,7 @@
                 {
                   "name": "id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 11
+                    "type": "int"
                   },
                   "is_primary": true,
                   "is_sequence": true
@@ -594,8 +557,7 @@
             {
               "name": "id",
               "datatype": {
-                "type": "bigint",
-                "prec": 20
+                "type": "bigint"
               },
               "is_primary": true,
               "is_sequence": true
@@ -603,15 +565,13 @@
             {
               "name": "user_id",
               "datatype": {
-                "type": "int",
-                "prec": 11
+                "type": "int"
               }
             },
             {
               "name": "permission_id",
               "datatype": {
-                "type": "int",
-                "prec": 11
+                "type": "int"
               }
             }
           ],
@@ -619,8 +579,7 @@
             {
               "name": "id",
               "datatype": {
-                "type": "bigint",
-                "prec": 20
+                "type": "bigint"
               },
               "is_primary": true,
               "is_sequence": true
@@ -628,13 +587,27 @@
           ],
           "indexes": [
             {
+              "name": "PRIMARY",
+              "fields": [
+                {
+                  "name": "id",
+                  "datatype": {
+                    "type": "bigint"
+                  },
+                  "is_primary": true,
+                  "is_sequence": true
+                }
+              ],
+              "is_unique": true,
+              "is_primary": true
+            },
+            {
               "name": "auth_user_user_permi_permission_id_1fbb5f2c_fk_auth_perm",
               "fields": [
                 {
                   "name": "permission_id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 11
+                    "type": "int"
                   }
                 }
               ]
@@ -645,35 +618,17 @@
                 {
                   "name": "user_id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 11
+                    "type": "int"
                   }
                 },
                 {
                   "name": "permission_id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 11
+                    "type": "int"
                   }
                 }
               ],
               "is_unique": true
-            },
-            {
-              "name": "auth_user_user_permissions_id_pkey",
-              "fields": [
-                {
-                  "name": "id",
-                  "datatype": {
-                    "type": "bigint",
-                    "prec": 20
-                  },
-                  "is_primary": true,
-                  "is_sequence": true
-                }
-              ],
-              "is_unique": true,
-              "is_primary": true
             }
           ],
           "foreign_keys": [
@@ -683,8 +638,7 @@
                 {
                   "name": "permission_id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 11
+                    "type": "int"
                   }
                 }
               ],
@@ -693,8 +647,7 @@
                 {
                   "name": "id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 11
+                    "type": "int"
                   },
                   "is_primary": true,
                   "is_sequence": true
@@ -707,8 +660,7 @@
                 {
                   "name": "user_id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 11
+                    "type": "int"
                   }
                 }
               ],
@@ -717,8 +669,7 @@
                 {
                   "name": "id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 11
+                    "type": "int"
                   },
                   "is_primary": true,
                   "is_sequence": true
@@ -734,8 +685,7 @@
             {
               "name": "author_id",
               "datatype": {
-                "type": "bigint",
-                "prec": 20
+                "type": "bigint"
               },
               "is_primary": true,
               "is_sequence": true
@@ -751,8 +701,7 @@
             {
               "name": "author_id",
               "datatype": {
-                "type": "bigint",
-                "prec": 20
+                "type": "bigint"
               },
               "is_primary": true,
               "is_sequence": true
@@ -760,13 +709,12 @@
           ],
           "indexes": [
             {
-              "name": "authors_author_id_pkey",
+              "name": "PRIMARY",
               "fields": [
                 {
                   "name": "author_id",
                   "datatype": {
-                    "type": "bigint",
-                    "prec": 20
+                    "type": "bigint"
                   },
                   "is_primary": true,
                   "is_sequence": true
@@ -784,8 +732,7 @@
             {
               "name": "book_id",
               "datatype": {
-                "type": "bigint",
-                "prec": 20
+                "type": "bigint"
               },
               "is_primary": true,
               "is_sequence": true
@@ -800,8 +747,7 @@
             {
               "name": "book_type",
               "datatype": {
-                "type": "int",
-                "prec": 11
+                "type": "int"
               }
             },
             {
@@ -814,8 +760,7 @@
             {
               "name": "year",
               "datatype": {
-                "type": "int",
-                "prec": 11
+                "type": "int"
               }
             },
             {
@@ -828,8 +773,7 @@
             {
               "name": "books_author_id_fkey",
               "datatype": {
-                "type": "bigint",
-                "prec": 20
+                "type": "bigint"
               }
             }
           ],
@@ -837,8 +781,7 @@
             {
               "name": "book_id",
               "datatype": {
-                "type": "bigint",
-                "prec": 20
+                "type": "bigint"
               },
               "is_primary": true,
               "is_sequence": true
@@ -846,25 +789,12 @@
           ],
           "indexes": [
             {
-              "name": "books_books_author_id_fkey_73ac0c26_fk_authors_author_id",
-              "fields": [
-                {
-                  "name": "books_author_id_fkey",
-                  "datatype": {
-                    "type": "bigint",
-                    "prec": 20
-                  }
-                }
-              ]
-            },
-            {
-              "name": "books_book_id_pkey",
+              "name": "PRIMARY",
               "fields": [
                 {
                   "name": "book_id",
                   "datatype": {
-                    "type": "bigint",
-                    "prec": 20
+                    "type": "bigint"
                   },
                   "is_primary": true,
                   "is_sequence": true
@@ -872,6 +802,17 @@
               ],
               "is_unique": true,
               "is_primary": true
+            },
+            {
+              "name": "books_books_author_id_fkey_73ac0c26_fk_authors_author_id",
+              "fields": [
+                {
+                  "name": "books_author_id_fkey",
+                  "datatype": {
+                    "type": "bigint"
+                  }
+                }
+              ]
             }
           ],
           "foreign_keys": [
@@ -881,8 +822,7 @@
                 {
                   "name": "books_author_id_fkey",
                   "datatype": {
-                    "type": "bigint",
-                    "prec": 20
+                    "type": "bigint"
                   }
                 }
               ],
@@ -891,8 +831,7 @@
                 {
                   "name": "author_id",
                   "datatype": {
-                    "type": "bigint",
-                    "prec": 20
+                    "type": "bigint"
                   },
                   "is_primary": true,
                   "is_sequence": true
@@ -908,8 +847,7 @@
             {
               "name": "id",
               "datatype": {
-                "type": "bigint",
-                "prec": 20
+                "type": "bigint"
               },
               "is_primary": true,
               "is_sequence": true
@@ -917,15 +855,13 @@
             {
               "name": "book_id",
               "datatype": {
-                "type": "bigint",
-                "prec": 20
+                "type": "bigint"
               }
             },
             {
               "name": "tag_id",
               "datatype": {
-                "type": "bigint",
-                "prec": 20
+                "type": "bigint"
               }
             }
           ],
@@ -933,8 +869,7 @@
             {
               "name": "id",
               "datatype": {
-                "type": "bigint",
-                "prec": 20
+                "type": "bigint"
               },
               "is_primary": true,
               "is_sequence": true
@@ -942,20 +877,33 @@
           ],
           "indexes": [
             {
+              "name": "PRIMARY",
+              "fields": [
+                {
+                  "name": "id",
+                  "datatype": {
+                    "type": "bigint"
+                  },
+                  "is_primary": true,
+                  "is_sequence": true
+                }
+              ],
+              "is_unique": true,
+              "is_primary": true
+            },
+            {
               "name": "books_tags_book_id_tag_id_29db9e39_uniq",
               "fields": [
                 {
                   "name": "book_id",
                   "datatype": {
-                    "type": "bigint",
-                    "prec": 20
+                    "type": "bigint"
                   }
                 },
                 {
                   "name": "tag_id",
                   "datatype": {
-                    "type": "bigint",
-                    "prec": 20
+                    "type": "bigint"
                   }
                 }
               ],
@@ -967,27 +915,10 @@
                 {
                   "name": "tag_id",
                   "datatype": {
-                    "type": "bigint",
-                    "prec": 20
+                    "type": "bigint"
                   }
                 }
               ]
-            },
-            {
-              "name": "books_tags_id_pkey",
-              "fields": [
-                {
-                  "name": "id",
-                  "datatype": {
-                    "type": "bigint",
-                    "prec": 20
-                  },
-                  "is_primary": true,
-                  "is_sequence": true
-                }
-              ],
-              "is_unique": true,
-              "is_primary": true
             }
           ],
           "foreign_keys": [
@@ -997,8 +928,7 @@
                 {
                   "name": "book_id",
                   "datatype": {
-                    "type": "bigint",
-                    "prec": 20
+                    "type": "bigint"
                   }
                 }
               ],
@@ -1007,8 +937,7 @@
                 {
                   "name": "book_id",
                   "datatype": {
-                    "type": "bigint",
-                    "prec": 20
+                    "type": "bigint"
                   },
                   "is_primary": true,
                   "is_sequence": true
@@ -1021,8 +950,7 @@
                 {
                   "name": "tag_id",
                   "datatype": {
-                    "type": "bigint",
-                    "prec": 20
+                    "type": "bigint"
                   }
                 }
               ],
@@ -1031,8 +959,7 @@
                 {
                   "name": "tag_id",
                   "datatype": {
-                    "type": "bigint",
-                    "prec": 20
+                    "type": "bigint"
                   },
                   "is_primary": true,
                   "is_sequence": true
@@ -1048,8 +975,7 @@
             {
               "name": "id",
               "datatype": {
-                "type": "int",
-                "prec": 11
+                "type": "int"
               },
               "is_primary": true,
               "is_sequence": true
@@ -1079,7 +1005,6 @@
               "name": "action_flag",
               "datatype": {
                 "type": "smallint",
-                "prec": 5,
                 "unsigned": true
               }
             },
@@ -1093,15 +1018,13 @@
               "name": "content_type_id",
               "datatype": {
                 "type": "int",
-                "prec": 11,
                 "nullable": true
               }
             },
             {
               "name": "user_id",
               "datatype": {
-                "type": "int",
-                "prec": 11
+                "type": "int"
               }
             }
           ],
@@ -1109,8 +1032,7 @@
             {
               "name": "id",
               "datatype": {
-                "type": "int",
-                "prec": 11
+                "type": "int"
               },
               "is_primary": true,
               "is_sequence": true
@@ -1118,13 +1040,27 @@
           ],
           "indexes": [
             {
+              "name": "PRIMARY",
+              "fields": [
+                {
+                  "name": "id",
+                  "datatype": {
+                    "type": "int"
+                  },
+                  "is_primary": true,
+                  "is_sequence": true
+                }
+              ],
+              "is_unique": true,
+              "is_primary": true
+            },
+            {
               "name": "django_admin_log_content_type_id_c4bce8eb_fk_django_co",
               "fields": [
                 {
                   "name": "content_type_id",
                   "datatype": {
                     "type": "int",
-                    "prec": 11,
                     "nullable": true
                   }
                 }
@@ -1136,27 +1072,10 @@
                 {
                   "name": "user_id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 11
+                    "type": "int"
                   }
                 }
               ]
-            },
-            {
-              "name": "django_admin_log_id_pkey",
-              "fields": [
-                {
-                  "name": "id",
-                  "datatype": {
-                    "type": "int",
-                    "prec": 11
-                  },
-                  "is_primary": true,
-                  "is_sequence": true
-                }
-              ],
-              "is_unique": true,
-              "is_primary": true
             }
           ],
           "foreign_keys": [
@@ -1167,7 +1086,6 @@
                   "name": "content_type_id",
                   "datatype": {
                     "type": "int",
-                    "prec": 11,
                     "nullable": true
                   }
                 }
@@ -1177,8 +1095,7 @@
                 {
                   "name": "id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 11
+                    "type": "int"
                   },
                   "is_primary": true,
                   "is_sequence": true
@@ -1191,8 +1108,7 @@
                 {
                   "name": "user_id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 11
+                    "type": "int"
                   }
                 }
               ],
@@ -1201,8 +1117,7 @@
                 {
                   "name": "id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 11
+                    "type": "int"
                   },
                   "is_primary": true,
                   "is_sequence": true
@@ -1218,8 +1133,7 @@
             {
               "name": "id",
               "datatype": {
-                "type": "int",
-                "prec": 11
+                "type": "int"
               },
               "is_primary": true,
               "is_sequence": true
@@ -1243,14 +1157,28 @@
             {
               "name": "id",
               "datatype": {
-                "type": "int",
-                "prec": 11
+                "type": "int"
               },
               "is_primary": true,
               "is_sequence": true
             }
           ],
           "indexes": [
+            {
+              "name": "PRIMARY",
+              "fields": [
+                {
+                  "name": "id",
+                  "datatype": {
+                    "type": "int"
+                  },
+                  "is_primary": true,
+                  "is_sequence": true
+                }
+              ],
+              "is_unique": true,
+              "is_primary": true
+            },
             {
               "name": "django_content_type_app_label_model_76bd3d3b_uniq",
               "fields": [
@@ -1270,22 +1198,6 @@
                 }
               ],
               "is_unique": true
-            },
-            {
-              "name": "django_content_type_id_pkey",
-              "fields": [
-                {
-                  "name": "id",
-                  "datatype": {
-                    "type": "int",
-                    "prec": 11
-                  },
-                  "is_primary": true,
-                  "is_sequence": true
-                }
-              ],
-              "is_unique": true,
-              "is_primary": true
             }
           ]
         },
@@ -1296,8 +1208,7 @@
             {
               "name": "id",
               "datatype": {
-                "type": "bigint",
-                "prec": 20
+                "type": "bigint"
               },
               "is_primary": true,
               "is_sequence": true
@@ -1328,8 +1239,7 @@
             {
               "name": "id",
               "datatype": {
-                "type": "bigint",
-                "prec": 20
+                "type": "bigint"
               },
               "is_primary": true,
               "is_sequence": true
@@ -1337,13 +1247,12 @@
           ],
           "indexes": [
             {
-              "name": "django_migrations_id_pkey",
+              "name": "PRIMARY",
               "fields": [
                 {
                   "name": "id",
                   "datatype": {
-                    "type": "bigint",
-                    "prec": 20
+                    "type": "bigint"
                   },
                   "is_primary": true,
                   "is_sequence": true
@@ -1392,19 +1301,7 @@
           ],
           "indexes": [
             {
-              "name": "django_session_expire_date_a5c62663",
-              "fields": [
-                {
-                  "name": "expire_date",
-                  "datatype": {
-                    "type": "datetime",
-                    "prec": 6
-                  }
-                }
-              ]
-            },
-            {
-              "name": "django_session_session_key_pkey",
+              "name": "PRIMARY",
               "fields": [
                 {
                   "name": "session_key",
@@ -1417,6 +1314,18 @@
               ],
               "is_unique": true,
               "is_primary": true
+            },
+            {
+              "name": "django_session_expire_date_a5c62663",
+              "fields": [
+                {
+                  "name": "expire_date",
+                  "datatype": {
+                    "type": "datetime",
+                    "prec": 6
+                  }
+                }
+              ]
             }
           ],
           "manual": true
@@ -1428,8 +1337,7 @@
             {
               "name": "tag_id",
               "datatype": {
-                "type": "bigint",
-                "prec": 20
+                "type": "bigint"
               },
               "is_primary": true,
               "is_sequence": true
@@ -1446,8 +1354,7 @@
             {
               "name": "tag_id",
               "datatype": {
-                "type": "bigint",
-                "prec": 20
+                "type": "bigint"
               },
               "is_primary": true,
               "is_sequence": true
@@ -1455,13 +1362,12 @@
           ],
           "indexes": [
             {
-              "name": "tags_tag_id_pkey",
+              "name": "PRIMARY",
               "fields": [
                 {
                   "name": "tag_id",
                   "datatype": {
-                    "type": "bigint",
-                    "prec": 20
+                    "type": "bigint"
                   },
                   "is_primary": true,
                   "is_sequence": true

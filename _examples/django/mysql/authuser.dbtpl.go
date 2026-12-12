@@ -142,7 +142,7 @@ func (au *AuthUser) Delete(ctx context.Context, db DB) error {
 
 // AuthUserByID retrieves a row from 'django.auth_user' as a [AuthUser].
 //
-// Generated from index 'auth_user_id_pkey'.
+// Generated from index 'PRIMARY'.
 func AuthUserByID(ctx context.Context, db DB, id int) (*AuthUser, error) {
 	// query
 	const sqlstr = `SELECT ` +

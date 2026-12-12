@@ -4,6 +4,7 @@ package sqlserver
 
 import (
 	"context"
+	"database/sql"
 )
 
 // AuthUserGroup represents a row from 'django.auth_user_groups'.
@@ -47,16 +48,18 @@ func (aug *AuthUserGroup) Insert(ctx context.Context, db DB) error {
 		return logerror(err)
 	}
 	defer rows.Close()
-	// retrieve id
-	var id int64
+	// retrieve id, which is null when the insert failed; the error of the
+	// insert comes after it
+	var sid sql.NullInt64
 	for rows.Next() {
-		if err := rows.Scan(&id); err != nil {
+		if err := rows.Scan(&sid); err != nil {
 			return logerror(err)
 		}
 	}
 	if err := rows.Err(); err != nil {
 		return logerror(err)
-	} // set primary key
+	}
+	id := sid.Int64 // set primary key
 	aug.ID = int64(id)
 	// set exists
 	aug._exists = true
@@ -251,14 +254,14 @@ func AuthUserGroupByUserIDGroupID(ctx context.Context, db DB, userID, groupID in
 	return &aug, nil
 }
 
-// AuthGroup returns the AuthGroup associated with the [AuthUserGroup]'s (GroupID).
+// AuthGroup returns the [AuthGroup] associated with the [AuthUserGroup]'s (GroupID).
 //
 // Generated from foreign key 'auth_user_groups_group_id_97559544_fk_auth_group_id'.
 func (aug *AuthUserGroup) AuthGroup(ctx context.Context, db DB) (*AuthGroup, error) {
 	return AuthGroupByID(ctx, db, aug.GroupID)
 }
 
-// AuthUser returns the AuthUser associated with the [AuthUserGroup]'s (UserID).
+// AuthUser returns the [AuthUser] associated with the [AuthUserGroup]'s (UserID).
 //
 // Generated from foreign key 'auth_user_groups_user_id_6a12ed8b_fk_auth_user_id'.
 func (aug *AuthUserGroup) AuthUser(ctx context.Context, db DB) (*AuthUser, error) {

@@ -4,6 +4,7 @@ package sqlserver
 
 import (
 	"context"
+	"database/sql"
 )
 
 // AuthUserUserPermission represents a row from 'django.auth_user_user_permissions'.
@@ -47,16 +48,18 @@ func (auup *AuthUserUserPermission) Insert(ctx context.Context, db DB) error {
 		return logerror(err)
 	}
 	defer rows.Close()
-	// retrieve id
-	var id int64
+	// retrieve id, which is null when the insert failed; the error of the
+	// insert comes after it
+	var sid sql.NullInt64
 	for rows.Next() {
-		if err := rows.Scan(&id); err != nil {
+		if err := rows.Scan(&sid); err != nil {
 			return logerror(err)
 		}
 	}
 	if err := rows.Err(); err != nil {
 		return logerror(err)
-	} // set primary key
+	}
+	id := sid.Int64 // set primary key
 	auup.ID = int64(id)
 	// set exists
 	auup._exists = true
@@ -251,14 +254,14 @@ func AuthUserUserPermissionByUserIDPermissionID(ctx context.Context, db DB, user
 	return &auup, nil
 }
 
-// AuthPermission returns the AuthPermission associated with the [AuthUserUserPermission]'s (PermissionID).
+// AuthPermission returns the [AuthPermission] associated with the [AuthUserUserPermission]'s (PermissionID).
 //
 // Generated from foreign key 'auth_user_user_permissions_permission_id_1fbb5f2c_fk_auth_permission_id'.
 func (auup *AuthUserUserPermission) AuthPermission(ctx context.Context, db DB) (*AuthPermission, error) {
 	return AuthPermissionByID(ctx, db, auup.PermissionID)
 }
 
-// AuthUser returns the AuthUser associated with the [AuthUserUserPermission]'s (UserID).
+// AuthUser returns the [AuthUser] associated with the [AuthUserUserPermission]'s (UserID).
 //
 // Generated from foreign key 'auth_user_user_permissions_user_id_a95ead1b_fk_auth_user_id'.
 func (auup *AuthUserUserPermission) AuthUser(ctx context.Context, db DB) (*AuthUser, error) {

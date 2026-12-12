@@ -37,13 +37,13 @@ func (ap *AuthPermission) Insert(ctx context.Context, db DB) error {
 	}
 	// insert (primary key generated and returned by database)
 	const sqlstr = `INSERT INTO auth_permission (` +
-		`id, content_type_id, codename, name` +
+		`content_type_id, codename, name` +
 		`) VALUES (` +
-		`$1, $2, $3, $4` +
+		`$1, $2, $3` +
 		`)`
 	// run
 	logf(sqlstr, ap.ContentTypeID, ap.Codename, ap.Name)
-	res, err := db.ExecContext(ctx, sqlstr, ap.ID, ap.ContentTypeID, ap.Codename, ap.Name)
+	res, err := db.ExecContext(ctx, sqlstr, ap.ContentTypeID, ap.Codename, ap.Name)
 	if err != nil {
 		return logerror(err)
 	}
@@ -206,9 +206,9 @@ func AuthPermissionByID(ctx context.Context, db DB, id int) (*AuthPermission, er
 	return &ap, nil
 }
 
-// DjangoContentType returns the DjangoContentType associated with the [AuthPermission]'s (ContentTypeID).
+// DjangoContentType returns the [DjangoContentType] associated with the [AuthPermission]'s (ContentTypeID).
 //
-// Generated from foreign key 'auth_permission_content_type_id_fkey'.
+// Generated from foreign key 'fk_auth_permission_0'.
 func (ap *AuthPermission) DjangoContentType(ctx context.Context, db DB) (*DjangoContentType, error) {
 	return DjangoContentTypeByID(ctx, db, ap.ContentTypeID)
 }

@@ -4,6 +4,7 @@ package sqlserver
 
 import (
 	"context"
+	"database/sql"
 	"time"
 )
 
@@ -52,16 +53,18 @@ func (b *Book) Insert(ctx context.Context, db DB) error {
 		return logerror(err)
 	}
 	defer rows.Close()
-	// retrieve id
-	var id int64
+	// retrieve id, which is null when the insert failed; the error of the
+	// insert comes after it
+	var sid sql.NullInt64
 	for rows.Next() {
-		if err := rows.Scan(&id); err != nil {
+		if err := rows.Scan(&sid); err != nil {
 			return logerror(err)
 		}
 	}
 	if err := rows.Err(); err != nil {
 		return logerror(err)
-	} // set primary key
+	}
+	id := sid.Int64 // set primary key
 	b.BookID = int64(id)
 	// set exists
 	b._exists = true
@@ -202,7 +205,7 @@ func BooksByBooksAuthorIDFkey(ctx context.Context, db DB, booksAuthorIDFkey int6
 	return res, nil
 }
 
-// Author returns the Author associated with the [Book]'s (BooksAuthorIDFkey).
+// Author returns the [Author] associated with the [Book]'s (BooksAuthorIDFkey).
 //
 // Generated from foreign key 'books_books_author_id_fkey_73ac0c26_fk_authors_author_id'.
 func (b *Book) Author(ctx context.Context, db DB) (*Author, error) {

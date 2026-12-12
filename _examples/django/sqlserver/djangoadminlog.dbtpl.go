@@ -54,16 +54,18 @@ func (dal *DjangoAdminLog) Insert(ctx context.Context, db DB) error {
 		return logerror(err)
 	}
 	defer rows.Close()
-	// retrieve id
-	var id int64
+	// retrieve id, which is null when the insert failed; the error of the
+	// insert comes after it
+	var sid sql.NullInt64
 	for rows.Next() {
-		if err := rows.Scan(&id); err != nil {
+		if err := rows.Scan(&sid); err != nil {
 			return logerror(err)
 		}
 	}
 	if err := rows.Err(); err != nil {
 		return logerror(err)
-	} // set primary key
+	}
+	id := sid.Int64 // set primary key
 	dal.ID = int(id)
 	// set exists
 	dal._exists = true
@@ -238,14 +240,17 @@ func DjangoAdminLogByUserID(ctx context.Context, db DB, userID int) ([]*DjangoAd
 	return res, nil
 }
 
-// DjangoContentType returns the DjangoContentType associated with the [DjangoAdminLog]'s (ContentTypeID).
+// DjangoContentType returns the [DjangoContentType] associated with the [DjangoAdminLog]'s (ContentTypeID).
 //
 // Generated from foreign key 'django_admin_log_content_type_id_c4bce8eb_fk_django_content_type_id'.
 func (dal *DjangoAdminLog) DjangoContentType(ctx context.Context, db DB) (*DjangoContentType, error) {
+	if !dal.ContentTypeID.Valid {
+		return nil, sql.ErrNoRows
+	}
 	return DjangoContentTypeByID(ctx, db, int(dal.ContentTypeID.Int64))
 }
 
-// AuthUser returns the AuthUser associated with the [DjangoAdminLog]'s (UserID).
+// AuthUser returns the [AuthUser] associated with the [DjangoAdminLog]'s (UserID).
 //
 // Generated from foreign key 'django_admin_log_user_id_c564eba6_fk_auth_user_id'.
 func (dal *DjangoAdminLog) AuthUser(ctx context.Context, db DB) (*AuthUser, error) {

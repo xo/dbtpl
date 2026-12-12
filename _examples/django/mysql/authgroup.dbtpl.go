@@ -132,7 +132,7 @@ func (ag *AuthGroup) Delete(ctx context.Context, db DB) error {
 
 // AuthGroupByID retrieves a row from 'django.auth_group' as a [AuthGroup].
 //
-// Generated from index 'auth_group_id_pkey'.
+// Generated from index 'PRIMARY'.
 func AuthGroupByID(ctx context.Context, db DB, id int) (*AuthGroup, error) {
 	// query
 	const sqlstr = `SELECT ` +

@@ -6,40 +6,35 @@ databases that Django and `dbtpl` supports, with Django models similar to the
 
 ## Setup
 
-Install packages:
+The example needs Python 3 and `pipenv`, and the headers of MariaDB or MySQL
+to build `mysqlclient`. On Arch Linux, the package `mariadb-libs` has them. On
+Debian or Ubuntu, the package `libmariadb-dev` has them.
+
+The other drivers need nothing from the system:
+
+- `psycopg` reads PostgreSQL, from the wheel of `psycopg[binary]`.
+- `oracledb` reads Oracle without the Oracle Instant Client.
+- `mssql-django` reads SQL Server through `mssql-python`, which has its own
+  driver. ODBC is not needed.
+
+Install the packages of the Pipfile:
 
 ```sh
-# install mysql, postgres, sqlite3 dependencies
-$ sudo apt install libpq-dev libmysqlclient-dev libsqlite3-dev
-
-# install sqlserver dependenices
-# manually add the microsoft-prod ppa -- see: https://docs.microsoft.com/en-us/sql/connect/odbc/linux-mac/installing-the-microsoft-odbc-driver-for-sql-server?view=sql-server-ver15
-$ sudo apt install unixodbc unixodbc-dev odbcinst msodbcsql18
-
-# aur dependencies:
-$ yay -S python-pip python-pipenv unixodbc msodbcsql oracle-instantclient-sdk oracle-instantclient-sqlplus oracle-instantclient-tools
-
-# ensure odbcinst.ini has the relevant sqlserver entry
-$ cat /etc/odbcinst.ini
-[ODBC Driver 18 for SQL Server]
-Description=Microsoft ODBC Driver 18 for SQL Server
-Driver=/opt/microsoft/msodbcsql18/lib64/libmsodbcsql-18.0.so.1.1
-UsageCount=1
-
-# install oracle dependencies
-$ cd /path/to/usql/contrib/godror
-$ sudo ./grab-instantclient.sh
-
-# fix oob issue with oracle driver
-$ cd /path/to/usql/contrib/godror
-$ ./fix-oob-config.sh
-
-# install pipenv
-$ pip install --user pipenv
-
-# install packages
 $ pipenv install
+```
 
-# update packages
+Update them:
+
+```sh
 $ pipenv update
+```
+
+## Run
+
+`gen.sh -a` makes the user and database, makes the schema with Django, and
+generates and runs the example. dbrun must run each server, as
+[CONTRIBUTING.md](../../CONTRIBUTING.md) says:
+
+```sh
+$ ./gen.sh -a -d postgres
 ```

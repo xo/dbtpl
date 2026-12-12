@@ -21,29 +21,39 @@ if [ -z "$TYPE" ]; then
   exit 1
 fi
 
+source $SRC/../dbrun.sh
+
+# the user, password and database are the ones that createdb.sh makes, on the
+# server that dbrun gives
+URL=$(test_url $TYPE django)
+HOSTPORT=$(echo "$URL" | sed -E 's#^[^@]*@([^/?]*).*#\1#')
+
 declare -A CONFIG
 case $TYPE in
   mysql)
     CONFIG+=(
       [engine]=django.db.backends.mysql
-      [host]=127.0.0.1
+      [host]=${HOSTPORT%:*}
+      [port]=${HOSTPORT##*:}
       [user]=django
       [pass]=django
       [name]=django
     )
     ;;
   oracle)
+    # oracledb connects with the easy connect string host:port/service
     CONFIG+=(
       [engine]=django.db.backends.oracle
       [user]=django
       [pass]=django
-      [name]=127.0.0.1:1521/free
+      [name]=${URL#*@}
     )
     ;;
   postgres)
     CONFIG+=(
       [engine]=django.db.backends.postgresql
-      [host]=127.0.0.1
+      [host]=${HOSTPORT%:*}
+      [port]=${HOSTPORT##*:}
       [user]=django
       [pass]=django
       [name]=django
@@ -56,13 +66,15 @@ case $TYPE in
     )
     ;;
   sqlserver)
+    # mssql-python has its own driver, so no ODBC driver is needed
     CONFIG+=(
       [engine]=mssql
-      [host]=127.0.0.1
+      [host]=${HOSTPORT%:*}
+      [port]=${HOSTPORT##*:}
       [user]=django
       [pass]=django
       [name]=django
-      [options]="'OPTIONS': {'driver': 'ODBC Driver 18 for SQL Server', 'extra_params': 'Encrypt=no'},"
+      [options]="'OPTIONS': {'python_driver': 'mssql_python', 'extra_params': 'Encrypt=no'},"
     )
     ;;
 esac

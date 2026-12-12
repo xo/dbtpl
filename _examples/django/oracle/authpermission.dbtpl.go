@@ -89,11 +89,11 @@ func (ap *AuthPermission) Upsert(ctx context.Context, db DB) error {
 		return logerror(&ErrUpsertFailed{ErrMarkedForDeletion})
 	}
 	// upsert
-	const sqlstr = `MERGE django.auth_permissiont ` +
+	const sqlstr = `MERGE INTO django.auth_permission t ` +
 		`USING (` +
 		`SELECT :1 id, :2 name, :3 content_type_id, :4 codename ` +
 		`FROM DUAL ) s ` +
-		`ON s.id = t.id ` +
+		`ON (s.id = t.id) ` +
 		`WHEN MATCHED THEN ` +
 		`UPDATE SET ` +
 		`t.name = s.name, t.content_type_id = s.content_type_id, t.codename = s.codename ` +
@@ -102,7 +102,7 @@ func (ap *AuthPermission) Upsert(ctx context.Context, db DB) error {
 		`name, content_type_id, codename` +
 		`) VALUES (` +
 		`s.name, s.content_type_id, s.codename` +
-		`);`
+		`)`
 	// run
 	logf(sqlstr, ap.ID, ap.Name, ap.ContentTypeID, ap.Codename)
 	if _, err := db.ExecContext(ctx, sqlstr, ap.ID, ap.Name, ap.ContentTypeID, ap.Codename); err != nil {
@@ -208,7 +208,7 @@ func AuthPermissionByID(ctx context.Context, db DB, id int64) (*AuthPermission, 
 	return &ap, nil
 }
 
-// DjangoContentType returns the DjangoContentType associated with the [AuthPermission]'s (ContentTypeID).
+// DjangoContentType returns the [DjangoContentType] associated with the [AuthPermission]'s (ContentTypeID).
 //
 // Generated from foreign key 'auth_perm_content_t_2f476e4b_f'.
 func (ap *AuthPermission) DjangoContentType(ctx context.Context, db DB) (*DjangoContentType, error) {

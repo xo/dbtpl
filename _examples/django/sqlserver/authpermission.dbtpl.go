@@ -4,6 +4,7 @@ package sqlserver
 
 import (
 	"context"
+	"database/sql"
 )
 
 // AuthPermission represents a row from 'django.auth_permission'.
@@ -48,16 +49,18 @@ func (ap *AuthPermission) Insert(ctx context.Context, db DB) error {
 		return logerror(err)
 	}
 	defer rows.Close()
-	// retrieve id
-	var id int64
+	// retrieve id, which is null when the insert failed; the error of the
+	// insert comes after it
+	var sid sql.NullInt64
 	for rows.Next() {
-		if err := rows.Scan(&id); err != nil {
+		if err := rows.Scan(&sid); err != nil {
 			return logerror(err)
 		}
 	}
 	if err := rows.Err(); err != nil {
 		return logerror(err)
-	} // set primary key
+	}
+	id := sid.Int64 // set primary key
 	ap.ID = int(id)
 	// set exists
 	ap._exists = true
@@ -218,7 +221,7 @@ func AuthPermissionByID(ctx context.Context, db DB, id int) (*AuthPermission, er
 	return &ap, nil
 }
 
-// DjangoContentType returns the DjangoContentType associated with the [AuthPermission]'s (ContentTypeID).
+// DjangoContentType returns the [DjangoContentType] associated with the [AuthPermission]'s (ContentTypeID).
 //
 // Generated from foreign key 'auth_permission_content_type_id_2f476e4b_fk_django_content_type_id'.
 func (ap *AuthPermission) DjangoContentType(ctx context.Context, db DB) (*DjangoContentType, error) {

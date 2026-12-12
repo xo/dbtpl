@@ -36,13 +36,13 @@ func (aug *AuthUserGroup) Insert(ctx context.Context, db DB) error {
 	}
 	// insert (primary key generated and returned by database)
 	const sqlstr = `INSERT INTO auth_user_groups (` +
-		`id, user_id, group_id` +
+		`user_id, group_id` +
 		`) VALUES (` +
-		`$1, $2, $3` +
+		`$1, $2` +
 		`)`
 	// run
 	logf(sqlstr, aug.UserID, aug.GroupID)
-	res, err := db.ExecContext(ctx, sqlstr, aug.ID, aug.UserID, aug.GroupID)
+	res, err := db.ExecContext(ctx, sqlstr, aug.UserID, aug.GroupID)
 	if err != nil {
 		return logerror(err)
 	}
@@ -239,16 +239,16 @@ func AuthUserGroupByUserIDGroupID(ctx context.Context, db DB, userID, groupID in
 	return &aug, nil
 }
 
-// AuthGroup returns the AuthGroup associated with the [AuthUserGroup]'s (GroupID).
+// AuthGroup returns the [AuthGroup] associated with the [AuthUserGroup]'s (GroupID).
 //
-// Generated from foreign key 'auth_user_groups_group_id_fkey'.
+// Generated from foreign key 'fk_auth_user_groups_0'.
 func (aug *AuthUserGroup) AuthGroup(ctx context.Context, db DB) (*AuthGroup, error) {
 	return AuthGroupByID(ctx, db, aug.GroupID)
 }
 
-// AuthUser returns the AuthUser associated with the [AuthUserGroup]'s (UserID).
+// AuthUser returns the [AuthUser] associated with the [AuthUserGroup]'s (UserID).
 //
-// Generated from foreign key 'auth_user_groups_user_id_fkey'.
+// Generated from foreign key 'fk_auth_user_groups_1'.
 func (aug *AuthUserGroup) AuthUser(ctx context.Context, db DB) (*AuthUser, error) {
 	return AuthUserByID(ctx, db, aug.UserID)
 }

@@ -94,11 +94,11 @@ func (dal *DjangoAdminLog) Upsert(ctx context.Context, db DB) error {
 		return logerror(&ErrUpsertFailed{ErrMarkedForDeletion})
 	}
 	// upsert
-	const sqlstr = `MERGE django.django_admin_logt ` +
+	const sqlstr = `MERGE INTO django.django_admin_log t ` +
 		`USING (` +
 		`SELECT :1 id, :2 action_time, :3 object_id, :4 object_repr, :5 action_flag, :6 change_message, :7 content_type_id, :8 user_id ` +
 		`FROM DUAL ) s ` +
-		`ON s.id = t.id ` +
+		`ON (s.id = t.id) ` +
 		`WHEN MATCHED THEN ` +
 		`UPDATE SET ` +
 		`t.action_time = s.action_time, t.object_id = s.object_id, t.object_repr = s.object_repr, t.action_flag = s.action_flag, t.change_message = s.change_message, t.content_type_id = s.content_type_id, t.user_id = s.user_id ` +
@@ -107,7 +107,7 @@ func (dal *DjangoAdminLog) Upsert(ctx context.Context, db DB) error {
 		`action_time, object_id, object_repr, action_flag, change_message, content_type_id, user_id` +
 		`) VALUES (` +
 		`s.action_time, s.object_id, s.object_repr, s.action_flag, s.change_message, s.content_type_id, s.user_id` +
-		`);`
+		`)`
 	// run
 	logf(sqlstr, dal.ID, dal.ActionTime, dal.ObjectID, dal.ObjectRepr, dal.ActionFlag, dal.ChangeMessage, dal.ContentTypeID, dal.UserID)
 	if _, err := db.ExecContext(ctx, sqlstr, dal.ID, dal.ActionTime, dal.ObjectID, dal.ObjectRepr, dal.ActionFlag, dal.ChangeMessage, dal.ContentTypeID, dal.UserID); err != nil {
@@ -227,14 +227,17 @@ func DjangoAdminLogByID(ctx context.Context, db DB, id int64) (*DjangoAdminLog, 
 	return &dal, nil
 }
 
-// DjangoContentType returns the DjangoContentType associated with the [DjangoAdminLog]'s (ContentTypeID).
+// DjangoContentType returns the [DjangoContentType] associated with the [DjangoAdminLog]'s (ContentTypeID).
 //
 // Generated from foreign key 'django_ad_content_t_c4bce8eb_f'.
 func (dal *DjangoAdminLog) DjangoContentType(ctx context.Context, db DB) (*DjangoContentType, error) {
+	if !dal.ContentTypeID.Valid {
+		return nil, sql.ErrNoRows
+	}
 	return DjangoContentTypeByID(ctx, db, dal.ContentTypeID.Int64)
 }
 
-// AuthUser returns the AuthUser associated with the [DjangoAdminLog]'s (UserID).
+// AuthUser returns the [AuthUser] associated with the [DjangoAdminLog]'s (UserID).
 //
 // Generated from foreign key 'django_ad_user_id_c564eba6_f'.
 func (dal *DjangoAdminLog) AuthUser(ctx context.Context, db DB) (*AuthUser, error) {

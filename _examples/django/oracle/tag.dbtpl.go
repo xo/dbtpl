@@ -87,11 +87,11 @@ func (t *Tag) Upsert(ctx context.Context, db DB) error {
 		return logerror(&ErrUpsertFailed{ErrMarkedForDeletion})
 	}
 	// upsert
-	const sqlstr = `MERGE django.tagst ` +
+	const sqlstr = `MERGE INTO django.tags t ` +
 		`USING (` +
 		`SELECT :1 tag_id, :2 tag ` +
 		`FROM DUAL ) s ` +
-		`ON s.tag_id = t.tag_id ` +
+		`ON (s.tag_id = t.tag_id) ` +
 		`WHEN MATCHED THEN ` +
 		`UPDATE SET ` +
 		`t.tag = s.tag ` +
@@ -100,7 +100,7 @@ func (t *Tag) Upsert(ctx context.Context, db DB) error {
 		`tag` +
 		`) VALUES (` +
 		`s.tag` +
-		`);`
+		`)`
 	// run
 	logf(sqlstr, t.TagID, t.Tag)
 	if _, err := db.ExecContext(ctx, sqlstr, t.TagID, t.Tag); err != nil {

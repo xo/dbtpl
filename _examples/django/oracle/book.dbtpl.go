@@ -93,11 +93,11 @@ func (b *Book) Upsert(ctx context.Context, db DB) error {
 		return logerror(&ErrUpsertFailed{ErrMarkedForDeletion})
 	}
 	// upsert
-	const sqlstr = `MERGE django.bookst ` +
+	const sqlstr = `MERGE INTO django.books t ` +
 		`USING (` +
 		`SELECT :1 book_id, :2 isbn, :3 book_type, :4 title, :5 year, :6 available, :7 books_author_id_fkey ` +
 		`FROM DUAL ) s ` +
-		`ON s.book_id = t.book_id ` +
+		`ON (s.book_id = t.book_id) ` +
 		`WHEN MATCHED THEN ` +
 		`UPDATE SET ` +
 		`t.isbn = s.isbn, t.book_type = s.book_type, t.title = s.title, t.year = s.year, t.available = s.available, t.books_author_id_fkey = s.books_author_id_fkey ` +
@@ -106,7 +106,7 @@ func (b *Book) Upsert(ctx context.Context, db DB) error {
 		`isbn, book_type, title, year, available, books_author_id_fkey` +
 		`) VALUES (` +
 		`s.isbn, s.book_type, s.title, s.year, s.available, s.books_author_id_fkey` +
-		`);`
+		`)`
 	// run
 	logf(sqlstr, b.BookID, b.ISBN, b.BookType, b.Title, b.Year, b.Available, b.BooksAuthorIDFkey)
 	if _, err := db.ExecContext(ctx, sqlstr, b.BookID, b.ISBN, b.BookType, b.Title, b.Year, b.Available, b.BooksAuthorIDFkey); err != nil {
@@ -192,7 +192,7 @@ func BooksByBooksAuthorIDFkey(ctx context.Context, db DB, booksAuthorIDFkey int6
 	return res, nil
 }
 
-// Author returns the Author associated with the [Book]'s (BooksAuthorIDFkey).
+// Author returns the [Author] associated with the [Book]'s (BooksAuthorIDFkey).
 //
 // Generated from foreign key 'books_books_aut_73ac0c26_f'.
 func (b *Book) Author(ctx context.Context, db DB) (*Author, error) {

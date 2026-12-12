@@ -11,8 +11,7 @@
             {
               "name": "id",
               "datatype": {
-                "type": "int",
-                "prec": 10
+                "type": "int"
               },
               "is_primary": true,
               "is_sequence": true
@@ -29,8 +28,7 @@
             {
               "name": "id",
               "datatype": {
-                "type": "int",
-                "prec": 10
+                "type": "int"
               },
               "is_primary": true,
               "is_sequence": true
@@ -43,8 +41,7 @@
                 {
                   "name": "id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 10
+                    "type": "int"
                   },
                   "is_primary": true,
                   "is_sequence": true
@@ -75,8 +72,7 @@
             {
               "name": "id",
               "datatype": {
-                "type": "bigint",
-                "prec": 19
+                "type": "bigint"
               },
               "is_primary": true,
               "is_sequence": true
@@ -84,15 +80,13 @@
             {
               "name": "group_id",
               "datatype": {
-                "type": "int",
-                "prec": 10
+                "type": "int"
               }
             },
             {
               "name": "permission_id",
               "datatype": {
-                "type": "int",
-                "prec": 10
+                "type": "int"
               }
             }
           ],
@@ -100,8 +94,7 @@
             {
               "name": "id",
               "datatype": {
-                "type": "bigint",
-                "prec": 19
+                "type": "bigint"
               },
               "is_primary": true,
               "is_sequence": true
@@ -114,8 +107,7 @@
                 {
                   "name": "group_id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 10
+                    "type": "int"
                   }
                 }
               ]
@@ -126,15 +118,13 @@
                 {
                   "name": "group_id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 10
+                    "type": "int"
                   }
                 },
                 {
                   "name": "permission_id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 10
+                    "type": "int"
                   }
                 }
               ],
@@ -146,8 +136,7 @@
                 {
                   "name": "id",
                   "datatype": {
-                    "type": "bigint",
-                    "prec": 19
+                    "type": "bigint"
                   },
                   "is_primary": true,
                   "is_sequence": true
@@ -162,8 +151,7 @@
                 {
                   "name": "permission_id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 10
+                    "type": "int"
                   }
                 }
               ]
@@ -176,8 +164,7 @@
                 {
                   "name": "group_id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 10
+                    "type": "int"
                   }
                 }
               ],
@@ -186,8 +173,7 @@
                 {
                   "name": "id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 10
+                    "type": "int"
                   },
                   "is_primary": true,
                   "is_sequence": true
@@ -200,8 +186,7 @@
                 {
                   "name": "permission_id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 10
+                    "type": "int"
                   }
                 }
               ],
@@ -210,8 +195,7 @@
                 {
                   "name": "id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 10
+                    "type": "int"
                   },
                   "is_primary": true,
                   "is_sequence": true
@@ -227,8 +211,7 @@
             {
               "name": "id",
               "datatype": {
-                "type": "int",
-                "prec": 10
+                "type": "int"
               },
               "is_primary": true,
               "is_sequence": true
@@ -243,8 +226,7 @@
             {
               "name": "content_type_id",
               "datatype": {
-                "type": "int",
-                "prec": 10
+                "type": "int"
               }
             },
             {
@@ -259,8 +241,7 @@
             {
               "name": "id",
               "datatype": {
-                "type": "int",
-                "prec": 10
+                "type": "int"
               },
               "is_primary": true,
               "is_sequence": true
@@ -273,8 +254,7 @@
                 {
                   "name": "content_type_id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 10
+                    "type": "int"
                   }
                 }
               ]
@@ -285,8 +265,7 @@
                 {
                   "name": "content_type_id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 10
+                    "type": "int"
                   }
                 },
                 {
@@ -305,8 +284,7 @@
                 {
                   "name": "id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 10
+                    "type": "int"
                   },
                   "is_primary": true,
                   "is_sequence": true
@@ -323,8 +301,7 @@
                 {
                   "name": "content_type_id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 10
+                    "type": "int"
                   }
                 }
               ],
@@ -333,8 +310,7 @@
                 {
                   "name": "id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 10
+                    "type": "int"
                   },
                   "is_primary": true,
                   "is_sequence": true
@@ -350,8 +326,7 @@
             {
               "name": "id",
               "datatype": {
-                "type": "int",
-                "prec": 10
+                "type": "int"
               },
               "is_primary": true,
               "is_sequence": true
@@ -367,16 +342,14 @@
               "name": "last_login",
               "datatype": {
                 "type": "datetimeoffset",
-                "prec": 34,
-                "scale": 7,
+                "prec": 7,
                 "nullable": true
               }
             },
             {
               "name": "is_superuser",
               "datatype": {
-                "type": "bit",
-                "prec": 1
+                "type": "bit"
               }
             },
             {
@@ -410,23 +383,20 @@
             {
               "name": "is_staff",
               "datatype": {
-                "type": "bit",
-                "prec": 1
+                "type": "bit"
               }
             },
             {
               "name": "is_active",
               "datatype": {
-                "type": "bit",
-                "prec": 1
+                "type": "bit"
               }
             },
             {
               "name": "date_joined",
               "datatype": {
                 "type": "datetimeoffset",
-                "prec": 34,
-                "scale": 7
+                "prec": 7
               }
             }
           ],
@@ -434,8 +404,7 @@
             {
               "name": "id",
               "datatype": {
-                "type": "int",
-                "prec": 10
+                "type": "int"
               },
               "is_primary": true,
               "is_sequence": true
@@ -448,8 +417,7 @@
                 {
                   "name": "id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 10
+                    "type": "int"
                   },
                   "is_primary": true,
                   "is_sequence": true
@@ -480,8 +448,7 @@
             {
               "name": "id",
               "datatype": {
-                "type": "bigint",
-                "prec": 19
+                "type": "bigint"
               },
               "is_primary": true,
               "is_sequence": true
@@ -489,15 +456,13 @@
             {
               "name": "user_id",
               "datatype": {
-                "type": "int",
-                "prec": 10
+                "type": "int"
               }
             },
             {
               "name": "group_id",
               "datatype": {
-                "type": "int",
-                "prec": 10
+                "type": "int"
               }
             }
           ],
@@ -505,8 +470,7 @@
             {
               "name": "id",
               "datatype": {
-                "type": "bigint",
-                "prec": 19
+                "type": "bigint"
               },
               "is_primary": true,
               "is_sequence": true
@@ -519,8 +483,7 @@
                 {
                   "name": "group_id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 10
+                    "type": "int"
                   }
                 }
               ]
@@ -531,8 +494,7 @@
                 {
                   "name": "id",
                   "datatype": {
-                    "type": "bigint",
-                    "prec": 19
+                    "type": "bigint"
                   },
                   "is_primary": true,
                   "is_sequence": true
@@ -547,8 +509,7 @@
                 {
                   "name": "user_id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 10
+                    "type": "int"
                   }
                 }
               ]
@@ -559,15 +520,13 @@
                 {
                   "name": "user_id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 10
+                    "type": "int"
                   }
                 },
                 {
                   "name": "group_id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 10
+                    "type": "int"
                   }
                 }
               ],
@@ -581,8 +540,7 @@
                 {
                   "name": "group_id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 10
+                    "type": "int"
                   }
                 }
               ],
@@ -591,8 +549,7 @@
                 {
                   "name": "id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 10
+                    "type": "int"
                   },
                   "is_primary": true,
                   "is_sequence": true
@@ -605,8 +562,7 @@
                 {
                   "name": "user_id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 10
+                    "type": "int"
                   }
                 }
               ],
@@ -615,8 +571,7 @@
                 {
                   "name": "id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 10
+                    "type": "int"
                   },
                   "is_primary": true,
                   "is_sequence": true
@@ -632,8 +587,7 @@
             {
               "name": "id",
               "datatype": {
-                "type": "bigint",
-                "prec": 19
+                "type": "bigint"
               },
               "is_primary": true,
               "is_sequence": true
@@ -641,15 +595,13 @@
             {
               "name": "user_id",
               "datatype": {
-                "type": "int",
-                "prec": 10
+                "type": "int"
               }
             },
             {
               "name": "permission_id",
               "datatype": {
-                "type": "int",
-                "prec": 10
+                "type": "int"
               }
             }
           ],
@@ -657,8 +609,7 @@
             {
               "name": "id",
               "datatype": {
-                "type": "bigint",
-                "prec": 19
+                "type": "bigint"
               },
               "is_primary": true,
               "is_sequence": true
@@ -671,8 +622,7 @@
                 {
                   "name": "id",
                   "datatype": {
-                    "type": "bigint",
-                    "prec": 19
+                    "type": "bigint"
                   },
                   "is_primary": true,
                   "is_sequence": true
@@ -687,8 +637,7 @@
                 {
                   "name": "permission_id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 10
+                    "type": "int"
                   }
                 }
               ]
@@ -699,8 +648,7 @@
                 {
                   "name": "user_id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 10
+                    "type": "int"
                   }
                 }
               ]
@@ -711,15 +659,13 @@
                 {
                   "name": "user_id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 10
+                    "type": "int"
                   }
                 },
                 {
                   "name": "permission_id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 10
+                    "type": "int"
                   }
                 }
               ],
@@ -733,8 +679,7 @@
                 {
                   "name": "permission_id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 10
+                    "type": "int"
                   }
                 }
               ],
@@ -743,8 +688,7 @@
                 {
                   "name": "id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 10
+                    "type": "int"
                   },
                   "is_primary": true,
                   "is_sequence": true
@@ -757,8 +701,7 @@
                 {
                   "name": "user_id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 10
+                    "type": "int"
                   }
                 }
               ],
@@ -767,8 +710,7 @@
                 {
                   "name": "id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 10
+                    "type": "int"
                   },
                   "is_primary": true,
                   "is_sequence": true
@@ -784,8 +726,7 @@
             {
               "name": "author_id",
               "datatype": {
-                "type": "bigint",
-                "prec": 19
+                "type": "bigint"
               },
               "is_primary": true,
               "is_sequence": true
@@ -801,8 +742,7 @@
             {
               "name": "author_id",
               "datatype": {
-                "type": "bigint",
-                "prec": 19
+                "type": "bigint"
               },
               "is_primary": true,
               "is_sequence": true
@@ -815,8 +755,7 @@
                 {
                   "name": "author_id",
                   "datatype": {
-                    "type": "bigint",
-                    "prec": 19
+                    "type": "bigint"
                   },
                   "is_primary": true,
                   "is_sequence": true
@@ -834,8 +773,7 @@
             {
               "name": "book_id",
               "datatype": {
-                "type": "bigint",
-                "prec": 19
+                "type": "bigint"
               },
               "is_primary": true,
               "is_sequence": true
@@ -850,8 +788,7 @@
             {
               "name": "book_type",
               "datatype": {
-                "type": "int",
-                "prec": 10
+                "type": "int"
               }
             },
             {
@@ -864,23 +801,20 @@
             {
               "name": "year",
               "datatype": {
-                "type": "int",
-                "prec": 10
+                "type": "int"
               }
             },
             {
               "name": "available",
               "datatype": {
                 "type": "datetimeoffset",
-                "prec": 34,
-                "scale": 7
+                "prec": 7
               }
             },
             {
               "name": "books_author_id_fkey",
               "datatype": {
-                "type": "bigint",
-                "prec": 19
+                "type": "bigint"
               }
             }
           ],
@@ -888,8 +822,7 @@
             {
               "name": "book_id",
               "datatype": {
-                "type": "bigint",
-                "prec": 19
+                "type": "bigint"
               },
               "is_primary": true,
               "is_sequence": true
@@ -902,8 +835,7 @@
                 {
                   "name": "book_id",
                   "datatype": {
-                    "type": "bigint",
-                    "prec": 19
+                    "type": "bigint"
                   },
                   "is_primary": true,
                   "is_sequence": true
@@ -918,8 +850,7 @@
                 {
                   "name": "books_author_id_fkey",
                   "datatype": {
-                    "type": "bigint",
-                    "prec": 19
+                    "type": "bigint"
                   }
                 }
               ]
@@ -932,8 +863,7 @@
                 {
                   "name": "books_author_id_fkey",
                   "datatype": {
-                    "type": "bigint",
-                    "prec": 19
+                    "type": "bigint"
                   }
                 }
               ],
@@ -942,8 +872,7 @@
                 {
                   "name": "author_id",
                   "datatype": {
-                    "type": "bigint",
-                    "prec": 19
+                    "type": "bigint"
                   },
                   "is_primary": true,
                   "is_sequence": true
@@ -959,8 +888,7 @@
             {
               "name": "id",
               "datatype": {
-                "type": "bigint",
-                "prec": 19
+                "type": "bigint"
               },
               "is_primary": true,
               "is_sequence": true
@@ -968,15 +896,13 @@
             {
               "name": "book_id",
               "datatype": {
-                "type": "bigint",
-                "prec": 19
+                "type": "bigint"
               }
             },
             {
               "name": "tag_id",
               "datatype": {
-                "type": "bigint",
-                "prec": 19
+                "type": "bigint"
               }
             }
           ],
@@ -984,8 +910,7 @@
             {
               "name": "id",
               "datatype": {
-                "type": "bigint",
-                "prec": 19
+                "type": "bigint"
               },
               "is_primary": true,
               "is_sequence": true
@@ -998,8 +923,7 @@
                 {
                   "name": "book_id",
                   "datatype": {
-                    "type": "bigint",
-                    "prec": 19
+                    "type": "bigint"
                   }
                 }
               ]
@@ -1010,15 +934,13 @@
                 {
                   "name": "book_id",
                   "datatype": {
-                    "type": "bigint",
-                    "prec": 19
+                    "type": "bigint"
                   }
                 },
                 {
                   "name": "tag_id",
                   "datatype": {
-                    "type": "bigint",
-                    "prec": 19
+                    "type": "bigint"
                   }
                 }
               ],
@@ -1030,8 +952,7 @@
                 {
                   "name": "id",
                   "datatype": {
-                    "type": "bigint",
-                    "prec": 19
+                    "type": "bigint"
                   },
                   "is_primary": true,
                   "is_sequence": true
@@ -1046,8 +967,7 @@
                 {
                   "name": "tag_id",
                   "datatype": {
-                    "type": "bigint",
-                    "prec": 19
+                    "type": "bigint"
                   }
                 }
               ]
@@ -1060,8 +980,7 @@
                 {
                   "name": "book_id",
                   "datatype": {
-                    "type": "bigint",
-                    "prec": 19
+                    "type": "bigint"
                   }
                 }
               ],
@@ -1070,8 +989,7 @@
                 {
                   "name": "book_id",
                   "datatype": {
-                    "type": "bigint",
-                    "prec": 19
+                    "type": "bigint"
                   },
                   "is_primary": true,
                   "is_sequence": true
@@ -1084,8 +1002,7 @@
                 {
                   "name": "tag_id",
                   "datatype": {
-                    "type": "bigint",
-                    "prec": 19
+                    "type": "bigint"
                   }
                 }
               ],
@@ -1094,8 +1011,7 @@
                 {
                   "name": "tag_id",
                   "datatype": {
-                    "type": "bigint",
-                    "prec": 19
+                    "type": "bigint"
                   },
                   "is_primary": true,
                   "is_sequence": true
@@ -1111,8 +1027,7 @@
             {
               "name": "id",
               "datatype": {
-                "type": "int",
-                "prec": 10
+                "type": "int"
               },
               "is_primary": true,
               "is_sequence": true
@@ -1121,8 +1036,7 @@
               "name": "action_time",
               "datatype": {
                 "type": "datetimeoffset",
-                "prec": 34,
-                "scale": 7
+                "prec": 7
               }
             },
             {
@@ -1142,8 +1056,7 @@
             {
               "name": "action_flag",
               "datatype": {
-                "type": "smallint",
-                "prec": 5
+                "type": "smallint"
               }
             },
             {
@@ -1156,15 +1069,13 @@
               "name": "content_type_id",
               "datatype": {
                 "type": "int",
-                "prec": 10,
                 "nullable": true
               }
             },
             {
               "name": "user_id",
               "datatype": {
-                "type": "int",
-                "prec": 10
+                "type": "int"
               }
             }
           ],
@@ -1172,8 +1083,7 @@
             {
               "name": "id",
               "datatype": {
-                "type": "int",
-                "prec": 10
+                "type": "int"
               },
               "is_primary": true,
               "is_sequence": true
@@ -1187,7 +1097,6 @@
                   "name": "content_type_id",
                   "datatype": {
                     "type": "int",
-                    "prec": 10,
                     "nullable": true
                   }
                 }
@@ -1199,8 +1108,7 @@
                 {
                   "name": "id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 10
+                    "type": "int"
                   },
                   "is_primary": true,
                   "is_sequence": true
@@ -1215,8 +1123,7 @@
                 {
                   "name": "user_id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 10
+                    "type": "int"
                   }
                 }
               ]
@@ -1230,7 +1137,6 @@
                   "name": "content_type_id",
                   "datatype": {
                     "type": "int",
-                    "prec": 10,
                     "nullable": true
                   }
                 }
@@ -1240,8 +1146,7 @@
                 {
                   "name": "id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 10
+                    "type": "int"
                   },
                   "is_primary": true,
                   "is_sequence": true
@@ -1254,8 +1159,7 @@
                 {
                   "name": "user_id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 10
+                    "type": "int"
                   }
                 }
               ],
@@ -1264,8 +1168,7 @@
                 {
                   "name": "id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 10
+                    "type": "int"
                   },
                   "is_primary": true,
                   "is_sequence": true
@@ -1281,8 +1184,7 @@
             {
               "name": "id",
               "datatype": {
-                "type": "int",
-                "prec": 10
+                "type": "int"
               },
               "is_primary": true,
               "is_sequence": true
@@ -1306,8 +1208,7 @@
             {
               "name": "id",
               "datatype": {
-                "type": "int",
-                "prec": 10
+                "type": "int"
               },
               "is_primary": true,
               "is_sequence": true
@@ -1340,8 +1241,7 @@
                 {
                   "name": "id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 10
+                    "type": "int"
                   },
                   "is_primary": true,
                   "is_sequence": true
@@ -1359,8 +1259,7 @@
             {
               "name": "id",
               "datatype": {
-                "type": "bigint",
-                "prec": 19
+                "type": "bigint"
               },
               "is_primary": true,
               "is_sequence": true
@@ -1383,8 +1282,7 @@
               "name": "applied",
               "datatype": {
                 "type": "datetimeoffset",
-                "prec": 34,
-                "scale": 7
+                "prec": 7
               }
             }
           ],
@@ -1392,8 +1290,7 @@
             {
               "name": "id",
               "datatype": {
-                "type": "bigint",
-                "prec": 19
+                "type": "bigint"
               },
               "is_primary": true,
               "is_sequence": true
@@ -1406,8 +1303,7 @@
                 {
                   "name": "id",
                   "datatype": {
-                    "type": "bigint",
-                    "prec": 19
+                    "type": "bigint"
                   },
                   "is_primary": true,
                   "is_sequence": true
@@ -1440,8 +1336,7 @@
               "name": "expire_date",
               "datatype": {
                 "type": "datetimeoffset",
-                "prec": 34,
-                "scale": 7
+                "prec": 7
               }
             }
           ],
@@ -1463,8 +1358,7 @@
                   "name": "expire_date",
                   "datatype": {
                     "type": "datetimeoffset",
-                    "prec": 34,
-                    "scale": 7
+                    "prec": 7
                   }
                 }
               ]
@@ -1494,8 +1388,7 @@
             {
               "name": "tag_id",
               "datatype": {
-                "type": "bigint",
-                "prec": 19
+                "type": "bigint"
               },
               "is_primary": true,
               "is_sequence": true
@@ -1512,8 +1405,7 @@
             {
               "name": "tag_id",
               "datatype": {
-                "type": "bigint",
-                "prec": 19
+                "type": "bigint"
               },
               "is_primary": true,
               "is_sequence": true
@@ -1526,8 +1418,7 @@
                 {
                   "name": "tag_id",
                   "datatype": {
-                    "type": "bigint",
-                    "prec": 19
+                    "type": "bigint"
                   },
                   "is_primary": true,
                   "is_sequence": true

@@ -88,11 +88,11 @@ func (bt *BooksTag) Upsert(ctx context.Context, db DB) error {
 		return logerror(&ErrUpsertFailed{ErrMarkedForDeletion})
 	}
 	// upsert
-	const sqlstr = `MERGE django.books_tagst ` +
+	const sqlstr = `MERGE INTO django.books_tags t ` +
 		`USING (` +
 		`SELECT :1 id, :2 book_id, :3 tag_id ` +
 		`FROM DUAL ) s ` +
-		`ON s.id = t.id ` +
+		`ON (s.id = t.id) ` +
 		`WHEN MATCHED THEN ` +
 		`UPDATE SET ` +
 		`t.book_id = s.book_id, t.tag_id = s.tag_id ` +
@@ -101,7 +101,7 @@ func (bt *BooksTag) Upsert(ctx context.Context, db DB) error {
 		`book_id, tag_id` +
 		`) VALUES (` +
 		`s.book_id, s.tag_id` +
-		`);`
+		`)`
 	// run
 	logf(sqlstr, bt.ID, bt.BookID, bt.TagID)
 	if _, err := db.ExecContext(ctx, sqlstr, bt.ID, bt.BookID, bt.TagID); err != nil {
@@ -241,14 +241,14 @@ func BooksTagsByTagID(ctx context.Context, db DB, tagID int64) ([]*BooksTag, err
 	return res, nil
 }
 
-// Book returns the Book associated with the [BooksTag]'s (BookID).
+// Book returns the [Book] associated with the [BooksTag]'s (BookID).
 //
 // Generated from foreign key 'books_tag_book_id_73d7d8e8_f'.
 func (bt *BooksTag) Book(ctx context.Context, db DB) (*Book, error) {
 	return BookByBookID(ctx, db, bt.BookID)
 }
 
-// Tag returns the Tag associated with the [BooksTag]'s (TagID).
+// Tag returns the [Tag] associated with the [BooksTag]'s (TagID).
 //
 // Generated from foreign key 'books_tag_tag_id_8d70b40a_f'.
 func (bt *BooksTag) Tag(ctx context.Context, db DB) (*Tag, error) {

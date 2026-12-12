@@ -88,11 +88,11 @@ func (agp *AuthGroupPermission) Upsert(ctx context.Context, db DB) error {
 		return logerror(&ErrUpsertFailed{ErrMarkedForDeletion})
 	}
 	// upsert
-	const sqlstr = `MERGE django.auth_group_permissionst ` +
+	const sqlstr = `MERGE INTO django.auth_group_permissions t ` +
 		`USING (` +
 		`SELECT :1 id, :2 group_id, :3 permission_id ` +
 		`FROM DUAL ) s ` +
-		`ON s.id = t.id ` +
+		`ON (s.id = t.id) ` +
 		`WHEN MATCHED THEN ` +
 		`UPDATE SET ` +
 		`t.group_id = s.group_id, t.permission_id = s.permission_id ` +
@@ -101,7 +101,7 @@ func (agp *AuthGroupPermission) Upsert(ctx context.Context, db DB) error {
 		`group_id, permission_id` +
 		`) VALUES (` +
 		`s.group_id, s.permission_id` +
-		`);`
+		`)`
 	// run
 	logf(sqlstr, agp.ID, agp.GroupID, agp.PermissionID)
 	if _, err := db.ExecContext(ctx, sqlstr, agp.ID, agp.GroupID, agp.PermissionID); err != nil {
@@ -241,14 +241,14 @@ func AuthGroupPermissionByID(ctx context.Context, db DB, id int64) (*AuthGroupPe
 	return &agp, nil
 }
 
-// AuthGroup returns the AuthGroup associated with the [AuthGroupPermission]'s (GroupID).
+// AuthGroup returns the [AuthGroup] associated with the [AuthGroupPermission]'s (GroupID).
 //
 // Generated from foreign key 'auth_grou_group_id_b120cbf9_f'.
 func (agp *AuthGroupPermission) AuthGroup(ctx context.Context, db DB) (*AuthGroup, error) {
 	return AuthGroupByID(ctx, db, agp.GroupID)
 }
 
-// AuthPermission returns the AuthPermission associated with the [AuthGroupPermission]'s (PermissionID).
+// AuthPermission returns the [AuthPermission] associated with the [AuthGroupPermission]'s (PermissionID).
 //
 // Generated from foreign key 'auth_grou_permissio_84c5c92e_f'.
 func (agp *AuthGroupPermission) AuthPermission(ctx context.Context, db DB) (*AuthPermission, error) {

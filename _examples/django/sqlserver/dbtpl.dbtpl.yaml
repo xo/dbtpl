@@ -10,7 +10,6 @@ schemas:
     - name: id
       datatype:
         type: int
-        prec: 10
       is_primary: true
       is_sequence: true
     - name: name
@@ -21,7 +20,6 @@ schemas:
     - name: id
       datatype:
         type: int
-        prec: 10
       is_primary: true
       is_sequence: true
     indexes:
@@ -30,7 +28,6 @@ schemas:
       - name: id
         datatype:
           type: int
-          prec: 10
         is_primary: true
         is_sequence: true
       is_unique: true
@@ -48,22 +45,18 @@ schemas:
     - name: id
       datatype:
         type: bigint
-        prec: 19
       is_primary: true
       is_sequence: true
     - name: group_id
       datatype:
         type: int
-        prec: 10
     - name: permission_id
       datatype:
         type: int
-        prec: 10
     primary_keys:
     - name: id
       datatype:
         type: bigint
-        prec: 19
       is_primary: true
       is_sequence: true
     indexes:
@@ -72,24 +65,20 @@ schemas:
       - name: group_id
         datatype:
           type: int
-          prec: 10
     - name: auth_group_permissions_group_id_permission_id_0cd325b0_uniq
       fields:
       - name: group_id
         datatype:
           type: int
-          prec: 10
       - name: permission_id
         datatype:
           type: int
-          prec: 10
       is_unique: true
     - name: auth_group_permissions_id_pkey
       fields:
       - name: id
         datatype:
           type: bigint
-          prec: 19
         is_primary: true
         is_sequence: true
       is_unique: true
@@ -99,20 +88,17 @@ schemas:
       - name: permission_id
         datatype:
           type: int
-          prec: 10
     foreign_keys:
     - name: auth_group_permissions_group_id_b120cbf9_fk_auth_group_id
       column:
       - name: group_id
         datatype:
           type: int
-          prec: 10
       ref_table: auth_group
       ref_column:
       - name: id
         datatype:
           type: int
-          prec: 10
         is_primary: true
         is_sequence: true
     - name: auth_group_permissions_permission_id_84c5c92e_fk_auth_permission_id
@@ -120,13 +106,11 @@ schemas:
       - name: permission_id
         datatype:
           type: int
-          prec: 10
       ref_table: auth_permission
       ref_column:
       - name: id
         datatype:
           type: int
-          prec: 10
         is_primary: true
         is_sequence: true
   - type: table
@@ -135,7 +119,6 @@ schemas:
     - name: id
       datatype:
         type: int
-        prec: 10
       is_primary: true
       is_sequence: true
     - name: name
@@ -145,7 +128,6 @@ schemas:
     - name: content_type_id
       datatype:
         type: int
-        prec: 10
     - name: codename
       datatype:
         type: nvarchar
@@ -154,7 +136,6 @@ schemas:
     - name: id
       datatype:
         type: int
-        prec: 10
       is_primary: true
       is_sequence: true
     indexes:
@@ -163,13 +144,11 @@ schemas:
       - name: content_type_id
         datatype:
           type: int
-          prec: 10
     - name: auth_permission_content_type_id_codename_01ab375a_uniq
       fields:
       - name: content_type_id
         datatype:
           type: int
-          prec: 10
       - name: codename
         datatype:
           type: nvarchar
@@ -180,7 +159,6 @@ schemas:
       - name: id
         datatype:
           type: int
-          prec: 10
         is_primary: true
         is_sequence: true
       is_unique: true
@@ -191,13 +169,11 @@ schemas:
       - name: content_type_id
         datatype:
           type: int
-          prec: 10
       ref_table: django_content_type
       ref_column:
       - name: id
         datatype:
           type: int
-          prec: 10
         is_primary: true
         is_sequence: true
   - type: table
@@ -206,7 +182,6 @@ schemas:
     - name: id
       datatype:
         type: int
-        prec: 10
       is_primary: true
       is_sequence: true
     - name: password
@@ -216,13 +191,11 @@ schemas:
     - name: last_login
       datatype:
         type: datetimeoffset
-        prec: 34
-        scale: 7
+        prec: 7
         nullable: true
     - name: is_superuser
       datatype:
         type: bit
-        prec: 1
     - name: username
       datatype:
         type: nvarchar
@@ -242,21 +215,17 @@ schemas:
     - name: is_staff
       datatype:
         type: bit
-        prec: 1
     - name: is_active
       datatype:
         type: bit
-        prec: 1
     - name: date_joined
       datatype:
         type: datetimeoffset
-        prec: 34
-        scale: 7
+        prec: 7
     primary_keys:
     - name: id
       datatype:
         type: int
-        prec: 10
       is_primary: true
       is_sequence: true
     indexes:
@@ -265,7 +234,6 @@ schemas:
       - name: id
         datatype:
           type: int
-          prec: 10
         is_primary: true
         is_sequence: true
       is_unique: true
@@ -283,22 +251,18 @@ schemas:
     - name: id
       datatype:
         type: bigint
-        prec: 19
       is_primary: true
       is_sequence: true
     - name: user_id
       datatype:
         type: int
-        prec: 10
     - name: group_id
       datatype:
         type: int
-        prec: 10
     primary_keys:
     - name: id
       datatype:
         type: bigint
-        prec: 19
       is_primary: true
       is_sequence: true
     indexes:
@@ -307,13 +271,11 @@ schemas:
       - name: group_id
         datatype:
           type: int
-          prec: 10
     - name: auth_user_groups_id_pkey
       fields:
       - name: id
         datatype:
           type: bigint
-          prec: 19
         is_primary: true
         is_sequence: true
       is_unique: true
@@ -323,17 +285,14 @@ schemas:
       - name: user_id
         datatype:
           type: int
-          prec: 10
     - name: auth_user_groups_user_id_group_id_94350c0c_uniq
       fields:
       - name: user_id
         datatype:
           type: int
-          prec: 10
       - name: group_id
         datatype:
           type: int
-          prec: 10
       is_unique: true
     foreign_keys:
     - name: auth_user_groups_group_id_97559544_fk_auth_group_id
@@ -341,13 +300,11 @@ schemas:
       - name: group_id
         datatype:
           type: int
-          prec: 10
       ref_table: auth_group
       ref_column:
       - name: id
         datatype:
           type: int
-          prec: 10
         is_primary: true
         is_sequence: true
     - name: auth_user_groups_user_id_6a12ed8b_fk_auth_user_id
@@ -355,13 +312,11 @@ schemas:
       - name: user_id
         datatype:
           type: int
-          prec: 10
       ref_table: auth_user
       ref_column:
       - name: id
         datatype:
           type: int
-          prec: 10
         is_primary: true
         is_sequence: true
   - type: table
@@ -370,22 +325,18 @@ schemas:
     - name: id
       datatype:
         type: bigint
-        prec: 19
       is_primary: true
       is_sequence: true
     - name: user_id
       datatype:
         type: int
-        prec: 10
     - name: permission_id
       datatype:
         type: int
-        prec: 10
     primary_keys:
     - name: id
       datatype:
         type: bigint
-        prec: 19
       is_primary: true
       is_sequence: true
     indexes:
@@ -394,7 +345,6 @@ schemas:
       - name: id
         datatype:
           type: bigint
-          prec: 19
         is_primary: true
         is_sequence: true
       is_unique: true
@@ -404,23 +354,19 @@ schemas:
       - name: permission_id
         datatype:
           type: int
-          prec: 10
     - name: auth_user_user_permissions_user_id_a95ead1b
       fields:
       - name: user_id
         datatype:
           type: int
-          prec: 10
     - name: auth_user_user_permissions_user_id_permission_id_14a6b632_uniq
       fields:
       - name: user_id
         datatype:
           type: int
-          prec: 10
       - name: permission_id
         datatype:
           type: int
-          prec: 10
       is_unique: true
     foreign_keys:
     - name: auth_user_user_permissions_permission_id_1fbb5f2c_fk_auth_permission_id
@@ -428,13 +374,11 @@ schemas:
       - name: permission_id
         datatype:
           type: int
-          prec: 10
       ref_table: auth_permission
       ref_column:
       - name: id
         datatype:
           type: int
-          prec: 10
         is_primary: true
         is_sequence: true
     - name: auth_user_user_permissions_user_id_a95ead1b_fk_auth_user_id
@@ -442,13 +386,11 @@ schemas:
       - name: user_id
         datatype:
           type: int
-          prec: 10
       ref_table: auth_user
       ref_column:
       - name: id
         datatype:
           type: int
-          prec: 10
         is_primary: true
         is_sequence: true
   - type: table
@@ -457,7 +399,6 @@ schemas:
     - name: author_id
       datatype:
         type: bigint
-        prec: 19
       is_primary: true
       is_sequence: true
     - name: name
@@ -467,7 +408,6 @@ schemas:
     - name: author_id
       datatype:
         type: bigint
-        prec: 19
       is_primary: true
       is_sequence: true
     indexes:
@@ -476,7 +416,6 @@ schemas:
       - name: author_id
         datatype:
           type: bigint
-          prec: 19
         is_primary: true
         is_sequence: true
       is_unique: true
@@ -487,7 +426,6 @@ schemas:
     - name: book_id
       datatype:
         type: bigint
-        prec: 19
       is_primary: true
       is_sequence: true
     - name: isbn
@@ -497,7 +435,6 @@ schemas:
     - name: book_type
       datatype:
         type: int
-        prec: 10
     - name: title
       datatype:
         type: nvarchar
@@ -505,21 +442,17 @@ schemas:
     - name: year
       datatype:
         type: int
-        prec: 10
     - name: available
       datatype:
         type: datetimeoffset
-        prec: 34
-        scale: 7
+        prec: 7
     - name: books_author_id_fkey
       datatype:
         type: bigint
-        prec: 19
     primary_keys:
     - name: book_id
       datatype:
         type: bigint
-        prec: 19
       is_primary: true
       is_sequence: true
     indexes:
@@ -528,7 +461,6 @@ schemas:
       - name: book_id
         datatype:
           type: bigint
-          prec: 19
         is_primary: true
         is_sequence: true
       is_unique: true
@@ -538,20 +470,17 @@ schemas:
       - name: books_author_id_fkey
         datatype:
           type: bigint
-          prec: 19
     foreign_keys:
     - name: books_books_author_id_fkey_73ac0c26_fk_authors_author_id
       column:
       - name: books_author_id_fkey
         datatype:
           type: bigint
-          prec: 19
       ref_table: authors
       ref_column:
       - name: author_id
         datatype:
           type: bigint
-          prec: 19
         is_primary: true
         is_sequence: true
   - type: table
@@ -560,22 +489,18 @@ schemas:
     - name: id
       datatype:
         type: bigint
-        prec: 19
       is_primary: true
       is_sequence: true
     - name: book_id
       datatype:
         type: bigint
-        prec: 19
     - name: tag_id
       datatype:
         type: bigint
-        prec: 19
     primary_keys:
     - name: id
       datatype:
         type: bigint
-        prec: 19
       is_primary: true
       is_sequence: true
     indexes:
@@ -584,24 +509,20 @@ schemas:
       - name: book_id
         datatype:
           type: bigint
-          prec: 19
     - name: books_tags_book_id_tag_id_29db9e39_uniq
       fields:
       - name: book_id
         datatype:
           type: bigint
-          prec: 19
       - name: tag_id
         datatype:
           type: bigint
-          prec: 19
       is_unique: true
     - name: books_tags_id_pkey
       fields:
       - name: id
         datatype:
           type: bigint
-          prec: 19
         is_primary: true
         is_sequence: true
       is_unique: true
@@ -611,20 +532,17 @@ schemas:
       - name: tag_id
         datatype:
           type: bigint
-          prec: 19
     foreign_keys:
     - name: books_tags_book_id_73d7d8e8_fk_books_book_id
       column:
       - name: book_id
         datatype:
           type: bigint
-          prec: 19
       ref_table: books
       ref_column:
       - name: book_id
         datatype:
           type: bigint
-          prec: 19
         is_primary: true
         is_sequence: true
     - name: books_tags_tag_id_8d70b40a_fk_tags_tag_id
@@ -632,13 +550,11 @@ schemas:
       - name: tag_id
         datatype:
           type: bigint
-          prec: 19
       ref_table: tags
       ref_column:
       - name: tag_id
         datatype:
           type: bigint
-          prec: 19
         is_primary: true
         is_sequence: true
   - type: table
@@ -647,14 +563,12 @@ schemas:
     - name: id
       datatype:
         type: int
-        prec: 10
       is_primary: true
       is_sequence: true
     - name: action_time
       datatype:
         type: datetimeoffset
-        prec: 34
-        scale: 7
+        prec: 7
     - name: object_id
       datatype:
         type: nvarchar
@@ -666,24 +580,20 @@ schemas:
     - name: action_flag
       datatype:
         type: smallint
-        prec: 5
     - name: change_message
       datatype:
         type: nvarchar
     - name: content_type_id
       datatype:
         type: int
-        prec: 10
         nullable: true
     - name: user_id
       datatype:
         type: int
-        prec: 10
     primary_keys:
     - name: id
       datatype:
         type: int
-        prec: 10
       is_primary: true
       is_sequence: true
     indexes:
@@ -692,14 +602,12 @@ schemas:
       - name: content_type_id
         datatype:
           type: int
-          prec: 10
           nullable: true
     - name: django_admin_log_id_pkey
       fields:
       - name: id
         datatype:
           type: int
-          prec: 10
         is_primary: true
         is_sequence: true
       is_unique: true
@@ -709,21 +617,18 @@ schemas:
       - name: user_id
         datatype:
           type: int
-          prec: 10
     foreign_keys:
     - name: django_admin_log_content_type_id_c4bce8eb_fk_django_content_type_id
       column:
       - name: content_type_id
         datatype:
           type: int
-          prec: 10
           nullable: true
       ref_table: django_content_type
       ref_column:
       - name: id
         datatype:
           type: int
-          prec: 10
         is_primary: true
         is_sequence: true
     - name: django_admin_log_user_id_c564eba6_fk_auth_user_id
@@ -731,13 +636,11 @@ schemas:
       - name: user_id
         datatype:
           type: int
-          prec: 10
       ref_table: auth_user
       ref_column:
       - name: id
         datatype:
           type: int
-          prec: 10
         is_primary: true
         is_sequence: true
   - type: table
@@ -746,7 +649,6 @@ schemas:
     - name: id
       datatype:
         type: int
-        prec: 10
       is_primary: true
       is_sequence: true
     - name: app_label
@@ -761,7 +663,6 @@ schemas:
     - name: id
       datatype:
         type: int
-        prec: 10
       is_primary: true
       is_sequence: true
     indexes:
@@ -781,7 +682,6 @@ schemas:
       - name: id
         datatype:
           type: int
-          prec: 10
         is_primary: true
         is_sequence: true
       is_unique: true
@@ -792,7 +692,6 @@ schemas:
     - name: id
       datatype:
         type: bigint
-        prec: 19
       is_primary: true
       is_sequence: true
     - name: app
@@ -806,13 +705,11 @@ schemas:
     - name: applied
       datatype:
         type: datetimeoffset
-        prec: 34
-        scale: 7
+        prec: 7
     primary_keys:
     - name: id
       datatype:
         type: bigint
-        prec: 19
       is_primary: true
       is_sequence: true
     indexes:
@@ -821,7 +718,6 @@ schemas:
       - name: id
         datatype:
           type: bigint
-          prec: 19
         is_primary: true
         is_sequence: true
       is_unique: true
@@ -840,8 +736,7 @@ schemas:
     - name: expire_date
       datatype:
         type: datetimeoffset
-        prec: 34
-        scale: 7
+        prec: 7
     primary_keys:
     - name: session_key
       datatype:
@@ -854,8 +749,7 @@ schemas:
       - name: expire_date
         datatype:
           type: datetimeoffset
-          prec: 34
-          scale: 7
+          prec: 7
     - name: django_session_session_key_pkey
       fields:
       - name: session_key
@@ -872,7 +766,6 @@ schemas:
     - name: tag_id
       datatype:
         type: bigint
-        prec: 19
       is_primary: true
       is_sequence: true
     - name: tag
@@ -883,7 +776,6 @@ schemas:
     - name: tag_id
       datatype:
         type: bigint
-        prec: 19
       is_primary: true
       is_sequence: true
     indexes:
@@ -892,7 +784,6 @@ schemas:
       - name: tag_id
         datatype:
           type: bigint
-          prec: 19
         is_primary: true
         is_sequence: true
       is_unique: true

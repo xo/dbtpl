@@ -35,13 +35,13 @@ func (t *Tag) Insert(ctx context.Context, db DB) error {
 	}
 	// insert (primary key generated and returned by database)
 	const sqlstr = `INSERT INTO tags (` +
-		`tag_id, tag` +
+		`tag` +
 		`) VALUES (` +
-		`$1, $2` +
+		`$1` +
 		`)`
 	// run
 	logf(sqlstr, t.Tag)
-	res, err := db.ExecContext(ctx, sqlstr, t.TagID, t.Tag)
+	res, err := db.ExecContext(ctx, sqlstr, t.Tag)
 	if err != nil {
 		return logerror(err)
 	}

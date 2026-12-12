@@ -232,14 +232,14 @@ func BooksTagsByTagID(ctx context.Context, db DB, tagID int64) ([]*BooksTag, err
 	return res, nil
 }
 
-// Book returns the Book associated with the [BooksTag]'s (BookID).
+// Book returns the [Book] associated with the [BooksTag]'s (BookID).
 //
 // Generated from foreign key 'books_tags_book_id_73d7d8e8_fk_books_book_id'.
 func (bt *BooksTag) Book(ctx context.Context, db DB) (*Book, error) {
 	return BookByBookID(ctx, db, bt.BookID)
 }
 
-// Tag returns the Tag associated with the [BooksTag]'s (TagID).
+// Tag returns the [Tag] associated with the [BooksTag]'s (TagID).
 //
 // Generated from foreign key 'books_tags_tag_id_8d70b40a_fk_tags_tag_id'.
 func (bt *BooksTag) Tag(ctx context.Context, db DB) (*Tag, error) {

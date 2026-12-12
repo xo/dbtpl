@@ -97,11 +97,11 @@ func (au *AuthUser) Upsert(ctx context.Context, db DB) error {
 		return logerror(&ErrUpsertFailed{ErrMarkedForDeletion})
 	}
 	// upsert
-	const sqlstr = `MERGE django.auth_usert ` +
+	const sqlstr = `MERGE INTO django.auth_user t ` +
 		`USING (` +
 		`SELECT :1 id, :2 password, :3 last_login, :4 is_superuser, :5 username, :6 first_name, :7 last_name, :8 email, :9 is_staff, :10 is_active, :11 date_joined ` +
 		`FROM DUAL ) s ` +
-		`ON s.id = t.id ` +
+		`ON (s.id = t.id) ` +
 		`WHEN MATCHED THEN ` +
 		`UPDATE SET ` +
 		`t.password = s.password, t.last_login = s.last_login, t.is_superuser = s.is_superuser, t.username = s.username, t.first_name = s.first_name, t.last_name = s.last_name, t.email = s.email, t.is_staff = s.is_staff, t.is_active = s.is_active, t.date_joined = s.date_joined ` +
@@ -110,7 +110,7 @@ func (au *AuthUser) Upsert(ctx context.Context, db DB) error {
 		`password, last_login, is_superuser, username, first_name, last_name, email, is_staff, is_active, date_joined` +
 		`) VALUES (` +
 		`s.password, s.last_login, s.is_superuser, s.username, s.first_name, s.last_name, s.email, s.is_staff, s.is_active, s.date_joined` +
-		`);`
+		`)`
 	// run
 	logf(sqlstr, au.ID, au.Password, au.LastLogin, au.IsSuperuser, au.Username, au.FirstName, au.LastName, au.Email, au.IsStaff, au.IsActive, au.DateJoined)
 	if _, err := db.ExecContext(ctx, sqlstr, au.ID, au.Password, au.LastLogin, au.IsSuperuser, au.Username, au.FirstName, au.LastName, au.Email, au.IsStaff, au.IsActive, au.DateJoined); err != nil {

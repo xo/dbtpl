@@ -42,13 +42,13 @@ func (dal *DjangoAdminLog) Insert(ctx context.Context, db DB) error {
 	}
 	// insert (primary key generated and returned by database)
 	const sqlstr = `INSERT INTO django_admin_log (` +
-		`id, object_id, object_repr, action_flag, change_message, content_type_id, user_id, action_time` +
+		`object_id, object_repr, action_flag, change_message, content_type_id, user_id, action_time` +
 		`) VALUES (` +
-		`$1, $2, $3, $4, $5, $6, $7, $8` +
+		`$1, $2, $3, $4, $5, $6, $7` +
 		`)`
 	// run
 	logf(sqlstr, dal.ObjectID, dal.ObjectRepr, dal.ActionFlag, dal.ChangeMessage, dal.ContentTypeID, dal.UserID, dal.ActionTime)
-	res, err := db.ExecContext(ctx, sqlstr, dal.ID, dal.ObjectID, dal.ObjectRepr, dal.ActionFlag, dal.ChangeMessage, dal.ContentTypeID, dal.UserID, dal.ActionTime)
+	res, err := db.ExecContext(ctx, sqlstr, dal.ObjectID, dal.ObjectRepr, dal.ActionFlag, dal.ChangeMessage, dal.ContentTypeID, dal.UserID, dal.ActionTime)
 	if err != nil {
 		return logerror(err)
 	}
@@ -225,16 +225,19 @@ func DjangoAdminLogByUserID(ctx context.Context, db DB, userID int) ([]*DjangoAd
 	return res, nil
 }
 
-// DjangoContentType returns the DjangoContentType associated with the [DjangoAdminLog]'s (ContentTypeID).
+// AuthUser returns the [AuthUser] associated with the [DjangoAdminLog]'s (UserID).
 //
-// Generated from foreign key 'django_admin_log_content_type_id_fkey'.
-func (dal *DjangoAdminLog) DjangoContentType(ctx context.Context, db DB) (*DjangoContentType, error) {
-	return DjangoContentTypeByID(ctx, db, int(dal.ContentTypeID.Int64))
-}
-
-// AuthUser returns the AuthUser associated with the [DjangoAdminLog]'s (UserID).
-//
-// Generated from foreign key 'django_admin_log_user_id_fkey'.
+// Generated from foreign key 'fk_django_admin_log_0'.
 func (dal *DjangoAdminLog) AuthUser(ctx context.Context, db DB) (*AuthUser, error) {
 	return AuthUserByID(ctx, db, dal.UserID)
+}
+
+// DjangoContentType returns the [DjangoContentType] associated with the [DjangoAdminLog]'s (ContentTypeID).
+//
+// Generated from foreign key 'fk_django_admin_log_1'.
+func (dal *DjangoAdminLog) DjangoContentType(ctx context.Context, db DB) (*DjangoContentType, error) {
+	if !dal.ContentTypeID.Valid {
+		return nil, sql.ErrNoRows
+	}
+	return DjangoContentTypeByID(ctx, db, int(dal.ContentTypeID.Int64))
 }

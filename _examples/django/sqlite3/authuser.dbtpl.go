@@ -44,13 +44,13 @@ func (au *AuthUser) Insert(ctx context.Context, db DB) error {
 	}
 	// insert (primary key generated and returned by database)
 	const sqlstr = `INSERT INTO auth_user (` +
-		`id, password, last_login, is_superuser, username, last_name, email, is_staff, is_active, date_joined, first_name` +
+		`password, last_login, is_superuser, username, last_name, email, is_staff, is_active, date_joined, first_name` +
 		`) VALUES (` +
-		`$1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11` +
+		`$1, $2, $3, $4, $5, $6, $7, $8, $9, $10` +
 		`)`
 	// run
 	logf(sqlstr, au.Password, au.LastLogin, au.IsSuperuser, au.Username, au.LastName, au.Email, au.IsStaff, au.IsActive, au.DateJoined, au.FirstName)
-	res, err := db.ExecContext(ctx, sqlstr, au.ID, au.Password, au.LastLogin, au.IsSuperuser, au.Username, au.LastName, au.Email, au.IsStaff, au.IsActive, au.DateJoined, au.FirstName)
+	res, err := db.ExecContext(ctx, sqlstr, au.Password, au.LastLogin, au.IsSuperuser, au.Username, au.LastName, au.Email, au.IsStaff, au.IsActive, au.DateJoined, au.FirstName)
 	if err != nil {
 		return logerror(err)
 	}

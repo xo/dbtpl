@@ -130,6 +130,26 @@ func (bt *BooksTag) Delete(ctx context.Context, db DB) error {
 	return nil
 }
 
+// BooksTagByID retrieves a row from 'django.books_tags' as a [BooksTag].
+//
+// Generated from index 'PRIMARY'.
+func BooksTagByID(ctx context.Context, db DB, id int64) (*BooksTag, error) {
+	// query
+	const sqlstr = `SELECT ` +
+		`id, book_id, tag_id ` +
+		`FROM django.books_tags ` +
+		`WHERE id = ?`
+	// run
+	logf(sqlstr, id)
+	bt := BooksTag{
+		_exists: true,
+	}
+	if err := db.QueryRowContext(ctx, sqlstr, id).Scan(&bt.ID, &bt.BookID, &bt.TagID); err != nil {
+		return nil, logerror(err)
+	}
+	return &bt, nil
+}
+
 // BooksTagByBookIDTagID retrieves a row from 'django.books_tags' as a [BooksTag].
 //
 // Generated from index 'books_tags_book_id_tag_id_29db9e39_uniq'.
@@ -145,26 +165,6 @@ func BooksTagByBookIDTagID(ctx context.Context, db DB, bookID, tagID int64) (*Bo
 		_exists: true,
 	}
 	if err := db.QueryRowContext(ctx, sqlstr, bookID, tagID).Scan(&bt.ID, &bt.BookID, &bt.TagID); err != nil {
-		return nil, logerror(err)
-	}
-	return &bt, nil
-}
-
-// BooksTagByID retrieves a row from 'django.books_tags' as a [BooksTag].
-//
-// Generated from index 'books_tags_id_pkey'.
-func BooksTagByID(ctx context.Context, db DB, id int64) (*BooksTag, error) {
-	// query
-	const sqlstr = `SELECT ` +
-		`id, book_id, tag_id ` +
-		`FROM django.books_tags ` +
-		`WHERE id = ?`
-	// run
-	logf(sqlstr, id)
-	bt := BooksTag{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, id).Scan(&bt.ID, &bt.BookID, &bt.TagID); err != nil {
 		return nil, logerror(err)
 	}
 	return &bt, nil
@@ -204,14 +204,14 @@ func BooksTagsByTagID(ctx context.Context, db DB, tagID int64) ([]*BooksTag, err
 	return res, nil
 }
 
-// Book returns the Book associated with the [BooksTag]'s (BookID).
+// Book returns the [Book] associated with the [BooksTag]'s (BookID).
 //
 // Generated from foreign key 'books_tags_book_id_73d7d8e8_fk_books_book_id'.
 func (bt *BooksTag) Book(ctx context.Context, db DB) (*Book, error) {
 	return BookByBookID(ctx, db, bt.BookID)
 }
 
-// Tag returns the Tag associated with the [BooksTag]'s (TagID).
+// Tag returns the [Tag] associated with the [BooksTag]'s (TagID).
 //
 // Generated from foreign key 'books_tags_tag_id_8d70b40a_fk_tags_tag_id'.
 func (bt *BooksTag) Tag(ctx context.Context, db DB) (*Tag, error) {

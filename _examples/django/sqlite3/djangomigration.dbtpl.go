@@ -37,13 +37,13 @@ func (dm *DjangoMigration) Insert(ctx context.Context, db DB) error {
 	}
 	// insert (primary key generated and returned by database)
 	const sqlstr = `INSERT INTO django_migrations (` +
-		`id, app, name, applied` +
+		`app, name, applied` +
 		`) VALUES (` +
-		`$1, $2, $3, $4` +
+		`$1, $2, $3` +
 		`)`
 	// run
 	logf(sqlstr, dm.App, dm.Name, dm.Applied)
-	res, err := db.ExecContext(ctx, sqlstr, dm.ID, dm.App, dm.Name, dm.Applied)
+	res, err := db.ExecContext(ctx, sqlstr, dm.App, dm.Name, dm.Applied)
 	if err != nil {
 		return logerror(err)
 	}

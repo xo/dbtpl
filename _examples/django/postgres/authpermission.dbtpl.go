@@ -199,7 +199,7 @@ func AuthPermissionByID(ctx context.Context, db DB, id int) (*AuthPermission, er
 	return &ap, nil
 }
 
-// DjangoContentType returns the DjangoContentType associated with the [AuthPermission]'s (ContentTypeID).
+// DjangoContentType returns the [DjangoContentType] associated with the [AuthPermission]'s (ContentTypeID).
 //
 // Generated from foreign key 'auth_permission_content_type_id_2f476e4b_fk_django_co'.
 func (ap *AuthPermission) DjangoContentType(ctx context.Context, db DB) (*DjangoContentType, error) {

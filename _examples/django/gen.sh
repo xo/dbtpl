@@ -1,17 +1,18 @@
 #!/bin/bash
 
+# gen.sh generates the example on each database that dbrun runs, and builds
+# and runs it. With -a, Django makes the schema from models.py, so -a needs
+# the packages of the Pipfile. _examples/dbrun.sh gives the URL of each
+# database.
+#
+#   -a  make the user and database again, and apply the schema with Django
+#   -b  build dbtpl first
+#   -d  the databases, in quotes (default: mysql oracle postgres sqlite3 sqlserver)
+#   -v  verbose output from dbtpl and from the example
+
 SRC=$(realpath $(cd -P "$(dirname "${BASH_SOURCE[0]}")" && pwd))
 
 TEST=$(basename $SRC)
-
-declare -A DSNS
-DSNS+=(
-  [mysql]=my://$TEST:$TEST@localhost/$TEST
-  [oracle]=or://$TEST:$TEST@localhost/free
-  [postgres]=pg://$TEST:$TEST@localhost/$TEST
-  [sqlite3]=sq:$TEST.db
-  [sqlserver]=ms://$TEST:$TEST@localhost/$TEST
-)
 
 APPLY=0
 BUILD=0
@@ -42,14 +43,12 @@ if [ -e $SRC/../../dbtpl ]; then
 fi
 DBTPLBIN=$(realpath $DBTPLBIN)
 
+source $SRC/../dbrun.sh
+
 pushd $SRC &> /dev/null
 
 for TYPE in $DATABASES; do
-  DB=${DSNS[$TYPE]}
-  if [ -z "$DB" ]; then
-    echo "$TYPE has no defined DSN"
-    exit 1
-  fi
+  DB=$(test_url $TYPE $TEST) || exit 1
   mkdir -p $TYPE
   rm -f $TYPE/*.dbtpl.*
   echo "------------------------------------------------------"

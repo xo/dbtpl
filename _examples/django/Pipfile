@@ -5,12 +5,10 @@ name = "pypi"
 
 [packages]
 django = ">=5"
-cx-oracle = "*"
-psycopg2 = "*"
+oracledb = "*"
+psycopg = {extras = ["binary"], version = "*"}
 mysqlclient = "*"
 mssql-django = "*"
-lock = "*"
-pyodbc = "*"
 
 [dev-packages]
 

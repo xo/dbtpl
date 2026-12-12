@@ -4,6 +4,7 @@ package sqlserver
 
 import (
 	"context"
+	"database/sql"
 )
 
 // BooksTag represents a row from 'django.books_tags'.
@@ -47,16 +48,18 @@ func (bt *BooksTag) Insert(ctx context.Context, db DB) error {
 		return logerror(err)
 	}
 	defer rows.Close()
-	// retrieve id
-	var id int64
+	// retrieve id, which is null when the insert failed; the error of the
+	// insert comes after it
+	var sid sql.NullInt64
 	for rows.Next() {
-		if err := rows.Scan(&id); err != nil {
+		if err := rows.Scan(&sid); err != nil {
 			return logerror(err)
 		}
 	}
 	if err := rows.Err(); err != nil {
 		return logerror(err)
-	} // set primary key
+	}
+	id := sid.Int64 // set primary key
 	bt.ID = int64(id)
 	// set exists
 	bt._exists = true
@@ -251,14 +254,14 @@ func BooksTagsByTagID(ctx context.Context, db DB, tagID int64) ([]*BooksTag, err
 	return res, nil
 }
 
-// Book returns the Book associated with the [BooksTag]'s (BookID).
+// Book returns the [Book] associated with the [BooksTag]'s (BookID).
 //
 // Generated from foreign key 'books_tags_book_id_73d7d8e8_fk_books_book_id'.
 func (bt *BooksTag) Book(ctx context.Context, db DB) (*Book, error) {
 	return BookByBookID(ctx, db, bt.BookID)
 }
 
-// Tag returns the Tag associated with the [BooksTag]'s (TagID).
+// Tag returns the [Tag] associated with the [BooksTag]'s (TagID).
 //
 // Generated from foreign key 'books_tags_tag_id_8d70b40a_fk_tags_tag_id'.
 func (bt *BooksTag) Tag(ctx context.Context, db DB) (*Tag, error) {

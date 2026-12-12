@@ -232,14 +232,14 @@ func AuthUserGroupByUserIDGroupID(ctx context.Context, db DB, userID, groupID in
 	return &aug, nil
 }
 
-// AuthGroup returns the AuthGroup associated with the [AuthUserGroup]'s (GroupID).
+// AuthGroup returns the [AuthGroup] associated with the [AuthUserGroup]'s (GroupID).
 //
 // Generated from foreign key 'auth_user_groups_group_id_97559544_fk_auth_group_id'.
 func (aug *AuthUserGroup) AuthGroup(ctx context.Context, db DB) (*AuthGroup, error) {
 	return AuthGroupByID(ctx, db, aug.GroupID)
 }
 
-// AuthUser returns the AuthUser associated with the [AuthUserGroup]'s (UserID).
+// AuthUser returns the [AuthUser] associated with the [AuthUserGroup]'s (UserID).
 //
 // Generated from foreign key 'auth_user_groups_user_id_6a12ed8b_fk_auth_user_id'.
 func (aug *AuthUserGroup) AuthUser(ctx context.Context, db DB) (*AuthUser, error) {

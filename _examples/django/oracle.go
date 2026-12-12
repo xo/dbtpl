@@ -13,21 +13,21 @@ import (
 func runOracle(ctx context.Context, db *sql.DB) error {
 	now := time.Now()
 	a := &models.Author{
-		Name: sql.NullString{"author 1", true},
+		Name: sql.NullString{String: "author 1", Valid: true},
 	}
 	if err := a.Insert(ctx, db); err != nil {
 		return err
 	}
 	t := &models.Tag{
-		Tag: sql.NullString{"tag 1", true},
+		Tag: sql.NullString{String: "tag 1", Valid: true},
 	}
 	if err := t.Insert(ctx, db); err != nil {
 		return err
 	}
 	b := &models.Book{
-		ISBN:              sql.NullString{"1", true},
+		ISBN:              sql.NullString{String: "1", Valid: true},
 		BookType:          1,
-		Title:             sql.NullString{"book 1", true},
+		Title:             sql.NullString{String: "book 1", Valid: true},
 		Year:              int64(now.Year()),
 		Available:         now,
 		BooksAuthorIDFkey: a.AuthorID,

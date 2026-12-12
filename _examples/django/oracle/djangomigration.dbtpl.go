@@ -90,11 +90,11 @@ func (dm *DjangoMigration) Upsert(ctx context.Context, db DB) error {
 		return logerror(&ErrUpsertFailed{ErrMarkedForDeletion})
 	}
 	// upsert
-	const sqlstr = `MERGE django.django_migrationst ` +
+	const sqlstr = `MERGE INTO django.django_migrations t ` +
 		`USING (` +
 		`SELECT :1 id, :2 app, :3 name, :4 applied ` +
 		`FROM DUAL ) s ` +
-		`ON s.id = t.id ` +
+		`ON (s.id = t.id) ` +
 		`WHEN MATCHED THEN ` +
 		`UPDATE SET ` +
 		`t.app = s.app, t.name = s.name, t.applied = s.applied ` +
@@ -103,7 +103,7 @@ func (dm *DjangoMigration) Upsert(ctx context.Context, db DB) error {
 		`app, name, applied` +
 		`) VALUES (` +
 		`s.app, s.name, s.applied` +
-		`);`
+		`)`
 	// run
 	logf(sqlstr, dm.ID, dm.App, dm.Name, dm.Applied)
 	if _, err := db.ExecContext(ctx, sqlstr, dm.ID, dm.App, dm.Name, dm.Applied); err != nil {

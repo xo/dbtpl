@@ -131,6 +131,26 @@ func (ap *AuthPermission) Delete(ctx context.Context, db DB) error {
 	return nil
 }
 
+// AuthPermissionByID retrieves a row from 'django.auth_permission' as a [AuthPermission].
+//
+// Generated from index 'PRIMARY'.
+func AuthPermissionByID(ctx context.Context, db DB, id int) (*AuthPermission, error) {
+	// query
+	const sqlstr = `SELECT ` +
+		`id, name, content_type_id, codename ` +
+		`FROM django.auth_permission ` +
+		`WHERE id = ?`
+	// run
+	logf(sqlstr, id)
+	ap := AuthPermission{
+		_exists: true,
+	}
+	if err := db.QueryRowContext(ctx, sqlstr, id).Scan(&ap.ID, &ap.Name, &ap.ContentTypeID, &ap.Codename); err != nil {
+		return nil, logerror(err)
+	}
+	return &ap, nil
+}
+
 // AuthPermissionByContentTypeIDCodename retrieves a row from 'django.auth_permission' as a [AuthPermission].
 //
 // Generated from index 'auth_permission_content_type_id_codename_01ab375a_uniq'.
@@ -151,27 +171,7 @@ func AuthPermissionByContentTypeIDCodename(ctx context.Context, db DB, contentTy
 	return &ap, nil
 }
 
-// AuthPermissionByID retrieves a row from 'django.auth_permission' as a [AuthPermission].
-//
-// Generated from index 'auth_permission_id_pkey'.
-func AuthPermissionByID(ctx context.Context, db DB, id int) (*AuthPermission, error) {
-	// query
-	const sqlstr = `SELECT ` +
-		`id, name, content_type_id, codename ` +
-		`FROM django.auth_permission ` +
-		`WHERE id = ?`
-	// run
-	logf(sqlstr, id)
-	ap := AuthPermission{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, id).Scan(&ap.ID, &ap.Name, &ap.ContentTypeID, &ap.Codename); err != nil {
-		return nil, logerror(err)
-	}
-	return &ap, nil
-}
-
-// DjangoContentType returns the DjangoContentType associated with the [AuthPermission]'s (ContentTypeID).
+// DjangoContentType returns the [DjangoContentType] associated with the [AuthPermission]'s (ContentTypeID).
 //
 // Generated from foreign key 'auth_permission_content_type_id_2f476e4b_fk_django_co'.
 func (ap *AuthPermission) DjangoContentType(ctx context.Context, db DB) (*DjangoContentType, error) {

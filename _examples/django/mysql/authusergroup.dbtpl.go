@@ -130,6 +130,26 @@ func (aug *AuthUserGroup) Delete(ctx context.Context, db DB) error {
 	return nil
 }
 
+// AuthUserGroupByID retrieves a row from 'django.auth_user_groups' as a [AuthUserGroup].
+//
+// Generated from index 'PRIMARY'.
+func AuthUserGroupByID(ctx context.Context, db DB, id int64) (*AuthUserGroup, error) {
+	// query
+	const sqlstr = `SELECT ` +
+		`id, user_id, group_id ` +
+		`FROM django.auth_user_groups ` +
+		`WHERE id = ?`
+	// run
+	logf(sqlstr, id)
+	aug := AuthUserGroup{
+		_exists: true,
+	}
+	if err := db.QueryRowContext(ctx, sqlstr, id).Scan(&aug.ID, &aug.UserID, &aug.GroupID); err != nil {
+		return nil, logerror(err)
+	}
+	return &aug, nil
+}
+
 // AuthUserGroupsByGroupID retrieves a row from 'django.auth_user_groups' as a [AuthUserGroup].
 //
 // Generated from index 'auth_user_groups_group_id_97559544_fk_auth_group_id'.
@@ -164,26 +184,6 @@ func AuthUserGroupsByGroupID(ctx context.Context, db DB, groupID int) ([]*AuthUs
 	return res, nil
 }
 
-// AuthUserGroupByID retrieves a row from 'django.auth_user_groups' as a [AuthUserGroup].
-//
-// Generated from index 'auth_user_groups_id_pkey'.
-func AuthUserGroupByID(ctx context.Context, db DB, id int64) (*AuthUserGroup, error) {
-	// query
-	const sqlstr = `SELECT ` +
-		`id, user_id, group_id ` +
-		`FROM django.auth_user_groups ` +
-		`WHERE id = ?`
-	// run
-	logf(sqlstr, id)
-	aug := AuthUserGroup{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, id).Scan(&aug.ID, &aug.UserID, &aug.GroupID); err != nil {
-		return nil, logerror(err)
-	}
-	return &aug, nil
-}
-
 // AuthUserGroupByUserIDGroupID retrieves a row from 'django.auth_user_groups' as a [AuthUserGroup].
 //
 // Generated from index 'auth_user_groups_user_id_group_id_94350c0c_uniq'.
@@ -204,14 +204,14 @@ func AuthUserGroupByUserIDGroupID(ctx context.Context, db DB, userID, groupID in
 	return &aug, nil
 }
 
-// AuthGroup returns the AuthGroup associated with the [AuthUserGroup]'s (GroupID).
+// AuthGroup returns the [AuthGroup] associated with the [AuthUserGroup]'s (GroupID).
 //
 // Generated from foreign key 'auth_user_groups_group_id_97559544_fk_auth_group_id'.
 func (aug *AuthUserGroup) AuthGroup(ctx context.Context, db DB) (*AuthGroup, error) {
 	return AuthGroupByID(ctx, db, aug.GroupID)
 }
 
-// AuthUser returns the AuthUser associated with the [AuthUserGroup]'s (UserID).
+// AuthUser returns the [AuthUser] associated with the [AuthUserGroup]'s (UserID).
 //
 // Generated from foreign key 'auth_user_groups_user_id_6a12ed8b_fk_auth_user_id'.
 func (aug *AuthUserGroup) AuthUser(ctx context.Context, db DB) (*AuthUser, error) {

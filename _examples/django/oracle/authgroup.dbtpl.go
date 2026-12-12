@@ -88,11 +88,11 @@ func (ag *AuthGroup) Upsert(ctx context.Context, db DB) error {
 		return logerror(&ErrUpsertFailed{ErrMarkedForDeletion})
 	}
 	// upsert
-	const sqlstr = `MERGE django.auth_groupt ` +
+	const sqlstr = `MERGE INTO django.auth_group t ` +
 		`USING (` +
 		`SELECT :1 id, :2 name ` +
 		`FROM DUAL ) s ` +
-		`ON s.id = t.id ` +
+		`ON (s.id = t.id) ` +
 		`WHEN MATCHED THEN ` +
 		`UPDATE SET ` +
 		`t.name = s.name ` +
@@ -101,7 +101,7 @@ func (ag *AuthGroup) Upsert(ctx context.Context, db DB) error {
 		`name` +
 		`) VALUES (` +
 		`s.name` +
-		`);`
+		`)`
 	// run
 	logf(sqlstr, ag.ID, ag.Name)
 	if _, err := db.ExecContext(ctx, sqlstr, ag.ID, ag.Name); err != nil {
