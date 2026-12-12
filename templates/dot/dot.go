@@ -210,10 +210,19 @@ var (
 	EdgeLabelKey xo.ContextKey = "edge-label"
 )
 
-// Defaults returns defaults from the context.
+// Defaults returns the default statements from the context. The flag is a
+// string, so that the comma in "node [shape=none, margin=0]" does not split
+// it. Separate more than one statement with a semicolon.
 func Defaults(ctx context.Context) []string {
-	s, _ := ctx.Value(DefaultsKey).([]string)
-	return s
+	switch v := ctx.Value(DefaultsKey).(type) {
+	case string:
+		if v != "" {
+			return []string{v}
+		}
+	case []string:
+		return v
+	}
+	return nil
 }
 
 // Bold returns bold from the context.

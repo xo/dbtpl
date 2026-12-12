@@ -82,8 +82,11 @@ for TYPE in $DATABASES; do
   SCHEMA=()
   case $TYPE in
     oracle|hana) SCHEMA=(-s $TEST) ;;
-    # Firebird has no schemas, and the booktest fixture shares the database
-    firebird) SCHEMA=(-e authors -e books -e say_hello -e books_by_author) ;;
+    # Firebird has no schemas, and the booktest and chinook fixtures share
+    # the database
+    firebird) SCHEMA=(-e authors -e books -e say_hello -e books_by_author
+      -e album -e artist -e customer -e employee -e genre -e invoice
+      -e invoice_line -e media_type -e playlist -e playlist_track -e track) ;;
   esac
   mkdir -p $TYPE
   rm -f $TYPE/*.dbtpl.*
@@ -100,6 +103,7 @@ for TYPE in $DATABASES; do
     $DBTPLBIN schema $DB -o $TYPE ${SCHEMA[@]} -t json     ${ARGS[@]}
     $DBTPLBIN schema $DB -o $TYPE ${SCHEMA[@]} -t yaml     ${ARGS[@]}
     $DBTPLBIN schema $DB -o $TYPE ${SCHEMA[@]} -t dot      ${ARGS[@]}
+    $DBTPLBIN schema $DB -o $TYPE ${SCHEMA[@]} -t mermaid  ${ARGS[@]}
     go build -tags hdb ./$TYPE
     go build -tags hdb
     ./$TEST -type $TYPE -dsn $DB ${ARGS[@]}

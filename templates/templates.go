@@ -581,5 +581,6 @@ func (src sourceFS) Open(name string) (fs.File, error) {
 //go:embed dot
 //go:embed go
 //go:embed json
+//go:embed mermaid
 //go:embed yaml
 var files embed.FS

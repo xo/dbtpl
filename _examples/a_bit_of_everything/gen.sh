@@ -76,6 +76,7 @@ for TYPE in $DATABASES; do
     $DBTPLBIN schema $DB -o $TYPE -t json     ${ARGS[@]}
     $DBTPLBIN schema $DB -o $TYPE -t yaml     ${ARGS[@]}
     $DBTPLBIN schema $DB -o $TYPE -t dot      ${ARGS[@]}
+    $DBTPLBIN schema $DB -o $TYPE -t mermaid  ${ARGS[@]}
     go build ./$TYPE
     go build
     ./$TEST -dsn $DB ${ARGS[@]}

@@ -1,0 +1,1255 @@
+{
+  "schemas": [
+    {
+      "type": "sqlite3",
+      "name": "main",
+      "tables": [
+        {
+          "type": "table",
+          "name": "Album",
+          "columns": [
+            {
+              "name": "AlbumId",
+              "datatype": {
+                "type": "integer"
+              },
+              "is_primary": true,
+              "is_sequence": true
+            },
+            {
+              "name": "Title",
+              "datatype": {
+                "type": "nvarchar",
+                "prec": 160
+              }
+            },
+            {
+              "name": "ArtistId",
+              "datatype": {
+                "type": "integer"
+              }
+            }
+          ],
+          "primary_keys": [
+            {
+              "name": "AlbumId",
+              "datatype": {
+                "type": "integer"
+              },
+              "is_primary": true,
+              "is_sequence": true
+            }
+          ],
+          "indexes": [
+            {
+              "name": "IFK_AlbumArtistId",
+              "fields": [
+                {
+                  "name": "ArtistId",
+                  "datatype": {
+                    "type": "integer"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Album_AlbumId_pkey",
+              "fields": [
+                {
+                  "name": "AlbumId",
+                  "datatype": {
+                    "type": "integer"
+                  },
+                  "is_primary": true,
+                  "is_sequence": true
+                }
+              ],
+              "is_unique": true,
+              "is_primary": true
+            }
+          ],
+          "foreign_keys": [
+            {
+              "name": "fk_Album_0",
+              "column": [
+                {
+                  "name": "ArtistId",
+                  "datatype": {
+                    "type": "integer"
+                  }
+                }
+              ],
+              "ref_table": "Artist",
+              "ref_column": [
+                {
+                  "name": "ArtistId",
+                  "datatype": {
+                    "type": "integer"
+                  },
+                  "is_primary": true,
+                  "is_sequence": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "name": "Artist",
+          "columns": [
+            {
+              "name": "ArtistId",
+              "datatype": {
+                "type": "integer"
+              },
+              "is_primary": true,
+              "is_sequence": true
+            },
+            {
+              "name": "Name",
+              "datatype": {
+                "type": "nvarchar",
+                "prec": 120,
+                "nullable": true
+              }
+            }
+          ],
+          "primary_keys": [
+            {
+              "name": "ArtistId",
+              "datatype": {
+                "type": "integer"
+              },
+              "is_primary": true,
+              "is_sequence": true
+            }
+          ],
+          "indexes": [
+            {
+              "name": "Artist_ArtistId_pkey",
+              "fields": [
+                {
+                  "name": "ArtistId",
+                  "datatype": {
+                    "type": "integer"
+                  },
+                  "is_primary": true,
+                  "is_sequence": true
+                }
+              ],
+              "is_unique": true,
+              "is_primary": true
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "name": "Customer",
+          "columns": [
+            {
+              "name": "CustomerId",
+              "datatype": {
+                "type": "integer"
+              },
+              "is_primary": true,
+              "is_sequence": true
+            },
+            {
+              "name": "FirstName",
+              "datatype": {
+                "type": "nvarchar",
+                "prec": 40
+              }
+            },
+            {
+              "name": "LastName",
+              "datatype": {
+                "type": "nvarchar",
+                "prec": 20
+              }
+            },
+            {
+              "name": "Company",
+              "datatype": {
+                "type": "nvarchar",
+                "prec": 80,
+                "nullable": true
+              }
+            },
+            {
+              "name": "Address",
+              "datatype": {
+                "type": "nvarchar",
+                "prec": 70,
+                "nullable": true
+              }
+            },
+            {
+              "name": "City",
+              "datatype": {
+                "type": "nvarchar",
+                "prec": 40,
+                "nullable": true
+              }
+            },
+            {
+              "name": "State",
+              "datatype": {
+                "type": "nvarchar",
+                "prec": 40,
+                "nullable": true
+              }
+            },
+            {
+              "name": "Country",
+              "datatype": {
+                "type": "nvarchar",
+                "prec": 40,
+                "nullable": true
+              }
+            },
+            {
+              "name": "PostalCode",
+              "datatype": {
+                "type": "nvarchar",
+                "prec": 10,
+                "nullable": true
+              }
+            },
+            {
+              "name": "Phone",
+              "datatype": {
+                "type": "nvarchar",
+                "prec": 24,
+                "nullable": true
+              }
+            },
+            {
+              "name": "Fax",
+              "datatype": {
+                "type": "nvarchar",
+                "prec": 24,
+                "nullable": true
+              }
+            },
+            {
+              "name": "Email",
+              "datatype": {
+                "type": "nvarchar",
+                "prec": 60
+              }
+            },
+            {
+              "name": "SupportRepId",
+              "datatype": {
+                "type": "integer",
+                "nullable": true
+              }
+            }
+          ],
+          "primary_keys": [
+            {
+              "name": "CustomerId",
+              "datatype": {
+                "type": "integer"
+              },
+              "is_primary": true,
+              "is_sequence": true
+            }
+          ],
+          "indexes": [
+            {
+              "name": "IFK_CustomerSupportRepId",
+              "fields": [
+                {
+                  "name": "SupportRepId",
+                  "datatype": {
+                    "type": "integer",
+                    "nullable": true
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Customer_CustomerId_pkey",
+              "fields": [
+                {
+                  "name": "CustomerId",
+                  "datatype": {
+                    "type": "integer"
+                  },
+                  "is_primary": true,
+                  "is_sequence": true
+                }
+              ],
+              "is_unique": true,
+              "is_primary": true
+            }
+          ],
+          "foreign_keys": [
+            {
+              "name": "fk_Customer_0",
+              "column": [
+                {
+                  "name": "SupportRepId",
+                  "datatype": {
+                    "type": "integer",
+                    "nullable": true
+                  }
+                }
+              ],
+              "ref_table": "Employee",
+              "ref_column": [
+                {
+                  "name": "EmployeeId",
+                  "datatype": {
+                    "type": "integer"
+                  },
+                  "is_primary": true,
+                  "is_sequence": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "name": "Employee",
+          "columns": [
+            {
+              "name": "EmployeeId",
+              "datatype": {
+                "type": "integer"
+              },
+              "is_primary": true,
+              "is_sequence": true
+            },
+            {
+              "name": "LastName",
+              "datatype": {
+                "type": "nvarchar",
+                "prec": 20
+              }
+            },
+            {
+              "name": "FirstName",
+              "datatype": {
+                "type": "nvarchar",
+                "prec": 20
+              }
+            },
+            {
+              "name": "Title",
+              "datatype": {
+                "type": "nvarchar",
+                "prec": 30,
+                "nullable": true
+              }
+            },
+            {
+              "name": "ReportsTo",
+              "datatype": {
+                "type": "integer",
+                "nullable": true
+              }
+            },
+            {
+              "name": "BirthDate",
+              "datatype": {
+                "type": "datetime",
+                "nullable": true
+              }
+            },
+            {
+              "name": "HireDate",
+              "datatype": {
+                "type": "datetime",
+                "nullable": true
+              }
+            },
+            {
+              "name": "Address",
+              "datatype": {
+                "type": "nvarchar",
+                "prec": 70,
+                "nullable": true
+              }
+            },
+            {
+              "name": "City",
+              "datatype": {
+                "type": "nvarchar",
+                "prec": 40,
+                "nullable": true
+              }
+            },
+            {
+              "name": "State",
+              "datatype": {
+                "type": "nvarchar",
+                "prec": 40,
+                "nullable": true
+              }
+            },
+            {
+              "name": "Country",
+              "datatype": {
+                "type": "nvarchar",
+                "prec": 40,
+                "nullable": true
+              }
+            },
+            {
+              "name": "PostalCode",
+              "datatype": {
+                "type": "nvarchar",
+                "prec": 10,
+                "nullable": true
+              }
+            },
+            {
+              "name": "Phone",
+              "datatype": {
+                "type": "nvarchar",
+                "prec": 24,
+                "nullable": true
+              }
+            },
+            {
+              "name": "Fax",
+              "datatype": {
+                "type": "nvarchar",
+                "prec": 24,
+                "nullable": true
+              }
+            },
+            {
+              "name": "Email",
+              "datatype": {
+                "type": "nvarchar",
+                "prec": 60,
+                "nullable": true
+              }
+            }
+          ],
+          "primary_keys": [
+            {
+              "name": "EmployeeId",
+              "datatype": {
+                "type": "integer"
+              },
+              "is_primary": true,
+              "is_sequence": true
+            }
+          ],
+          "indexes": [
+            {
+              "name": "IFK_EmployeeReportsTo",
+              "fields": [
+                {
+                  "name": "ReportsTo",
+                  "datatype": {
+                    "type": "integer",
+                    "nullable": true
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Employee_EmployeeId_pkey",
+              "fields": [
+                {
+                  "name": "EmployeeId",
+                  "datatype": {
+                    "type": "integer"
+                  },
+                  "is_primary": true,
+                  "is_sequence": true
+                }
+              ],
+              "is_unique": true,
+              "is_primary": true
+            }
+          ],
+          "foreign_keys": [
+            {
+              "name": "fk_Employee_0",
+              "column": [
+                {
+                  "name": "ReportsTo",
+                  "datatype": {
+                    "type": "integer",
+                    "nullable": true
+                  }
+                }
+              ],
+              "ref_table": "Employee",
+              "ref_column": [
+                {
+                  "name": "EmployeeId",
+                  "datatype": {
+                    "type": "integer"
+                  },
+                  "is_primary": true,
+                  "is_sequence": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "name": "Genre",
+          "columns": [
+            {
+              "name": "GenreId",
+              "datatype": {
+                "type": "integer"
+              },
+              "is_primary": true,
+              "is_sequence": true
+            },
+            {
+              "name": "Name",
+              "datatype": {
+                "type": "nvarchar",
+                "prec": 120,
+                "nullable": true
+              }
+            }
+          ],
+          "primary_keys": [
+            {
+              "name": "GenreId",
+              "datatype": {
+                "type": "integer"
+              },
+              "is_primary": true,
+              "is_sequence": true
+            }
+          ],
+          "indexes": [
+            {
+              "name": "Genre_GenreId_pkey",
+              "fields": [
+                {
+                  "name": "GenreId",
+                  "datatype": {
+                    "type": "integer"
+                  },
+                  "is_primary": true,
+                  "is_sequence": true
+                }
+              ],
+              "is_unique": true,
+              "is_primary": true
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "name": "Invoice",
+          "columns": [
+            {
+              "name": "InvoiceId",
+              "datatype": {
+                "type": "integer"
+              },
+              "is_primary": true,
+              "is_sequence": true
+            },
+            {
+              "name": "CustomerId",
+              "datatype": {
+                "type": "integer"
+              }
+            },
+            {
+              "name": "InvoiceDate",
+              "datatype": {
+                "type": "datetime"
+              }
+            },
+            {
+              "name": "BillingAddress",
+              "datatype": {
+                "type": "nvarchar",
+                "prec": 70,
+                "nullable": true
+              }
+            },
+            {
+              "name": "BillingCity",
+              "datatype": {
+                "type": "nvarchar",
+                "prec": 40,
+                "nullable": true
+              }
+            },
+            {
+              "name": "BillingState",
+              "datatype": {
+                "type": "nvarchar",
+                "prec": 40,
+                "nullable": true
+              }
+            },
+            {
+              "name": "BillingCountry",
+              "datatype": {
+                "type": "nvarchar",
+                "prec": 40,
+                "nullable": true
+              }
+            },
+            {
+              "name": "BillingPostalCode",
+              "datatype": {
+                "type": "nvarchar",
+                "prec": 10,
+                "nullable": true
+              }
+            },
+            {
+              "name": "Total",
+              "datatype": {
+                "type": "numeric",
+                "prec": 10,
+                "scale": 2
+              }
+            }
+          ],
+          "primary_keys": [
+            {
+              "name": "InvoiceId",
+              "datatype": {
+                "type": "integer"
+              },
+              "is_primary": true,
+              "is_sequence": true
+            }
+          ],
+          "indexes": [
+            {
+              "name": "IFK_InvoiceCustomerId",
+              "fields": [
+                {
+                  "name": "CustomerId",
+                  "datatype": {
+                    "type": "integer"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Invoice_InvoiceId_pkey",
+              "fields": [
+                {
+                  "name": "InvoiceId",
+                  "datatype": {
+                    "type": "integer"
+                  },
+                  "is_primary": true,
+                  "is_sequence": true
+                }
+              ],
+              "is_unique": true,
+              "is_primary": true
+            }
+          ],
+          "foreign_keys": [
+            {
+              "name": "fk_Invoice_0",
+              "column": [
+                {
+                  "name": "CustomerId",
+                  "datatype": {
+                    "type": "integer"
+                  }
+                }
+              ],
+              "ref_table": "Customer",
+              "ref_column": [
+                {
+                  "name": "CustomerId",
+                  "datatype": {
+                    "type": "integer"
+                  },
+                  "is_primary": true,
+                  "is_sequence": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "name": "InvoiceLine",
+          "columns": [
+            {
+              "name": "InvoiceLineId",
+              "datatype": {
+                "type": "integer"
+              },
+              "is_primary": true,
+              "is_sequence": true
+            },
+            {
+              "name": "InvoiceId",
+              "datatype": {
+                "type": "integer"
+              }
+            },
+            {
+              "name": "TrackId",
+              "datatype": {
+                "type": "integer"
+              }
+            },
+            {
+              "name": "UnitPrice",
+              "datatype": {
+                "type": "numeric",
+                "prec": 10,
+                "scale": 2
+              }
+            },
+            {
+              "name": "Quantity",
+              "datatype": {
+                "type": "integer"
+              }
+            }
+          ],
+          "primary_keys": [
+            {
+              "name": "InvoiceLineId",
+              "datatype": {
+                "type": "integer"
+              },
+              "is_primary": true,
+              "is_sequence": true
+            }
+          ],
+          "indexes": [
+            {
+              "name": "IFK_InvoiceLineInvoiceId",
+              "fields": [
+                {
+                  "name": "InvoiceId",
+                  "datatype": {
+                    "type": "integer"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "IFK_InvoiceLineTrackId",
+              "fields": [
+                {
+                  "name": "TrackId",
+                  "datatype": {
+                    "type": "integer"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "InvoiceLine_InvoiceLineId_pkey",
+              "fields": [
+                {
+                  "name": "InvoiceLineId",
+                  "datatype": {
+                    "type": "integer"
+                  },
+                  "is_primary": true,
+                  "is_sequence": true
+                }
+              ],
+              "is_unique": true,
+              "is_primary": true
+            }
+          ],
+          "foreign_keys": [
+            {
+              "name": "fk_InvoiceLine_0",
+              "column": [
+                {
+                  "name": "TrackId",
+                  "datatype": {
+                    "type": "integer"
+                  }
+                }
+              ],
+              "ref_table": "Track",
+              "ref_column": [
+                {
+                  "name": "TrackId",
+                  "datatype": {
+                    "type": "integer"
+                  },
+                  "is_primary": true,
+                  "is_sequence": true
+                }
+              ]
+            },
+            {
+              "name": "fk_InvoiceLine_1",
+              "column": [
+                {
+                  "name": "InvoiceId",
+                  "datatype": {
+                    "type": "integer"
+                  }
+                }
+              ],
+              "ref_table": "Invoice",
+              "ref_column": [
+                {
+                  "name": "InvoiceId",
+                  "datatype": {
+                    "type": "integer"
+                  },
+                  "is_primary": true,
+                  "is_sequence": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "name": "MediaType",
+          "columns": [
+            {
+              "name": "MediaTypeId",
+              "datatype": {
+                "type": "integer"
+              },
+              "is_primary": true,
+              "is_sequence": true
+            },
+            {
+              "name": "Name",
+              "datatype": {
+                "type": "nvarchar",
+                "prec": 120,
+                "nullable": true
+              }
+            }
+          ],
+          "primary_keys": [
+            {
+              "name": "MediaTypeId",
+              "datatype": {
+                "type": "integer"
+              },
+              "is_primary": true,
+              "is_sequence": true
+            }
+          ],
+          "indexes": [
+            {
+              "name": "MediaType_MediaTypeId_pkey",
+              "fields": [
+                {
+                  "name": "MediaTypeId",
+                  "datatype": {
+                    "type": "integer"
+                  },
+                  "is_primary": true,
+                  "is_sequence": true
+                }
+              ],
+              "is_unique": true,
+              "is_primary": true
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "name": "Playlist",
+          "columns": [
+            {
+              "name": "PlaylistId",
+              "datatype": {
+                "type": "integer"
+              },
+              "is_primary": true,
+              "is_sequence": true
+            },
+            {
+              "name": "Name",
+              "datatype": {
+                "type": "nvarchar",
+                "prec": 120,
+                "nullable": true
+              }
+            }
+          ],
+          "primary_keys": [
+            {
+              "name": "PlaylistId",
+              "datatype": {
+                "type": "integer"
+              },
+              "is_primary": true,
+              "is_sequence": true
+            }
+          ],
+          "indexes": [
+            {
+              "name": "Playlist_PlaylistId_pkey",
+              "fields": [
+                {
+                  "name": "PlaylistId",
+                  "datatype": {
+                    "type": "integer"
+                  },
+                  "is_primary": true,
+                  "is_sequence": true
+                }
+              ],
+              "is_unique": true,
+              "is_primary": true
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "name": "PlaylistTrack",
+          "columns": [
+            {
+              "name": "PlaylistId",
+              "datatype": {
+                "type": "integer"
+              },
+              "is_primary": true
+            },
+            {
+              "name": "TrackId",
+              "datatype": {
+                "type": "integer"
+              },
+              "is_primary": true
+            }
+          ],
+          "primary_keys": [
+            {
+              "name": "PlaylistId",
+              "datatype": {
+                "type": "integer"
+              },
+              "is_primary": true
+            },
+            {
+              "name": "TrackId",
+              "datatype": {
+                "type": "integer"
+              },
+              "is_primary": true
+            }
+          ],
+          "indexes": [
+            {
+              "name": "IFK_PlaylistTrackPlaylistId",
+              "fields": [
+                {
+                  "name": "PlaylistId",
+                  "datatype": {
+                    "type": "integer"
+                  },
+                  "is_primary": true
+                }
+              ]
+            },
+            {
+              "name": "IFK_PlaylistTrackTrackId",
+              "fields": [
+                {
+                  "name": "TrackId",
+                  "datatype": {
+                    "type": "integer"
+                  },
+                  "is_primary": true
+                }
+              ]
+            },
+            {
+              "name": "sqlite_autoindex_PlaylistTrack_1",
+              "fields": [
+                {
+                  "name": "PlaylistId",
+                  "datatype": {
+                    "type": "integer"
+                  },
+                  "is_primary": true
+                },
+                {
+                  "name": "TrackId",
+                  "datatype": {
+                    "type": "integer"
+                  },
+                  "is_primary": true
+                }
+              ],
+              "is_unique": true,
+              "is_primary": true
+            }
+          ],
+          "foreign_keys": [
+            {
+              "name": "fk_PlaylistTrack_0",
+              "column": [
+                {
+                  "name": "TrackId",
+                  "datatype": {
+                    "type": "integer"
+                  },
+                  "is_primary": true
+                }
+              ],
+              "ref_table": "Track",
+              "ref_column": [
+                {
+                  "name": "TrackId",
+                  "datatype": {
+                    "type": "integer"
+                  },
+                  "is_primary": true,
+                  "is_sequence": true
+                }
+              ]
+            },
+            {
+              "name": "fk_PlaylistTrack_1",
+              "column": [
+                {
+                  "name": "PlaylistId",
+                  "datatype": {
+                    "type": "integer"
+                  },
+                  "is_primary": true
+                }
+              ],
+              "ref_table": "Playlist",
+              "ref_column": [
+                {
+                  "name": "PlaylistId",
+                  "datatype": {
+                    "type": "integer"
+                  },
+                  "is_primary": true,
+                  "is_sequence": true
+                }
+              ]
+            }
+          ],
+          "manual": true
+        },
+        {
+          "type": "table",
+          "name": "Track",
+          "columns": [
+            {
+              "name": "TrackId",
+              "datatype": {
+                "type": "integer"
+              },
+              "is_primary": true,
+              "is_sequence": true
+            },
+            {
+              "name": "Name",
+              "datatype": {
+                "type": "nvarchar",
+                "prec": 200
+              }
+            },
+            {
+              "name": "AlbumId",
+              "datatype": {
+                "type": "integer",
+                "nullable": true
+              }
+            },
+            {
+              "name": "MediaTypeId",
+              "datatype": {
+                "type": "integer"
+              }
+            },
+            {
+              "name": "GenreId",
+              "datatype": {
+                "type": "integer",
+                "nullable": true
+              }
+            },
+            {
+              "name": "Composer",
+              "datatype": {
+                "type": "nvarchar",
+                "prec": 220,
+                "nullable": true
+              }
+            },
+            {
+              "name": "Milliseconds",
+              "datatype": {
+                "type": "integer"
+              }
+            },
+            {
+              "name": "Bytes",
+              "datatype": {
+                "type": "integer",
+                "nullable": true
+              }
+            },
+            {
+              "name": "UnitPrice",
+              "datatype": {
+                "type": "numeric",
+                "prec": 10,
+                "scale": 2
+              }
+            }
+          ],
+          "primary_keys": [
+            {
+              "name": "TrackId",
+              "datatype": {
+                "type": "integer"
+              },
+              "is_primary": true,
+              "is_sequence": true
+            }
+          ],
+          "indexes": [
+            {
+              "name": "IFK_TrackAlbumId",
+              "fields": [
+                {
+                  "name": "AlbumId",
+                  "datatype": {
+                    "type": "integer",
+                    "nullable": true
+                  }
+                }
+              ]
+            },
+            {
+              "name": "IFK_TrackGenreId",
+              "fields": [
+                {
+                  "name": "GenreId",
+                  "datatype": {
+                    "type": "integer",
+                    "nullable": true
+                  }
+                }
+              ]
+            },
+            {
+              "name": "IFK_TrackMediaTypeId",
+              "fields": [
+                {
+                  "name": "MediaTypeId",
+                  "datatype": {
+                    "type": "integer"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Track_TrackId_pkey",
+              "fields": [
+                {
+                  "name": "TrackId",
+                  "datatype": {
+                    "type": "integer"
+                  },
+                  "is_primary": true,
+                  "is_sequence": true
+                }
+              ],
+              "is_unique": true,
+              "is_primary": true
+            }
+          ],
+          "foreign_keys": [
+            {
+              "name": "fk_Track_0",
+              "column": [
+                {
+                  "name": "MediaTypeId",
+                  "datatype": {
+                    "type": "integer"
+                  }
+                }
+              ],
+              "ref_table": "MediaType",
+              "ref_column": [
+                {
+                  "name": "MediaTypeId",
+                  "datatype": {
+                    "type": "integer"
+                  },
+                  "is_primary": true,
+                  "is_sequence": true
+                }
+              ]
+            },
+            {
+              "name": "fk_Track_1",
+              "column": [
+                {
+                  "name": "GenreId",
+                  "datatype": {
+                    "type": "integer",
+                    "nullable": true
+                  }
+                }
+              ],
+              "ref_table": "Genre",
+              "ref_column": [
+                {
+                  "name": "GenreId",
+                  "datatype": {
+                    "type": "integer"
+                  },
+                  "is_primary": true,
+                  "is_sequence": true
+                }
+              ]
+            },
+            {
+              "name": "fk_Track_2",
+              "column": [
+                {
+                  "name": "AlbumId",
+                  "datatype": {
+                    "type": "integer",
+                    "nullable": true
+                  }
+                }
+              ],
+              "ref_table": "Album",
+              "ref_column": [
+                {
+                  "name": "AlbumId",
+                  "datatype": {
+                    "type": "integer"
+                  },
+                  "is_primary": true,
+                  "is_sequence": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

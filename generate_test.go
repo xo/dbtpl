@@ -205,6 +205,45 @@ func TestGenerateSQLite(t *testing.T) {
 	if got := read(t, filepath.Join(aliased, "author.dbtpl.go")); !strings.Contains(got, `strs "strings"`) {
 		t.Errorf("author.dbtpl.go does not import strings as strs:\n%s", got)
 	}
+	// the dot template writes its default statements, so that a node is the
+	// table it holds and not an ellipse around it
+	dot := filepath.Join(dir, "dot")
+	if err := os.Mkdir(dot, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	run(t, dir, nil, bin, "schema", url, "-o", dot, "-t", "dot")
+	if got := read(t, filepath.Join(dot, "dbtpl.dbtpl.dot")); !strings.Contains(got, "node [shape=none, margin=0]") {
+		t.Errorf("dbtpl.dbtpl.dot has no default node shape:\n%s", got)
+	}
+	// the mermaid template writes an ER diagram that zuzu reads: an alias
+	// for each table, each type and name as one word, and the cardinality
+	// of each foreign key from its columns
+	mermaid := filepath.Join(dir, "mermaid")
+	if err := os.Mkdir(mermaid, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	run(t, dir, nil, bin, "schema", url, "-o", mermaid, "-t", "mermaid")
+	got := read(t, filepath.Join(mermaid, "dbtpl.dbtpl.mmd"))
+	for _, want := range []string{
+		"---\ntitle: \"main\"\nconfig:\n  zuzu.pack: true\n---\nerDiagram\n",
+		"  direction LR\n",
+		"  books[\"books\"] {\n",
+		"    integer book_id PK\n",
+		"    text isbn UK\n",
+		"    integer _1x \"1x\"\n",
+		// not null, and not part of the primary key
+		"  authors ||..o{ books : \"author_id\"\n",
+		// part of the primary key
+		"  books ||--o{ editions : \"book_id\"\n",
+		// nullable
+		"  authors |o..o{ editions : \"editor_id\"\n",
+		// more than one column, in the order of the key of editions
+		"  editions ||..o{ printings : \"(book_id, number)\"\n",
+	} {
+		if !strings.Contains(got, want) {
+			t.Errorf("dbtpl.dbtpl.mmd has no %q:\n%s", want, got)
+		}
+	}
 }
 
 // fail runs a command in a folder that must fail, and returns its output.

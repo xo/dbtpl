@@ -4,8 +4,8 @@
 
 dbtpl reads the schema of a database, or the result of a query, and writes Go
 code and other files from templates. It ships templates for Go, for a JSON
-and a YAML dump of the schema, for a Graphviz diagram and for a CREATE
-script. A user can write templates of their own.
+and a YAML dump of the schema, for a Graphviz and a Mermaid diagram, and
+for a CREATE script. A user can write templates of their own.
 
 ## Architecture
 

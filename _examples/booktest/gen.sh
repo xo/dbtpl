@@ -109,6 +109,7 @@ for TYPE in $DATABASES; do
     $DBTPLBIN schema $DB -o $TYPE ${SCHEMA[@]} -t json     ${ARGS[@]}
     $DBTPLBIN schema $DB -o $TYPE ${SCHEMA[@]} -t yaml     ${ARGS[@]}
     $DBTPLBIN schema $DB -o $TYPE ${SCHEMA[@]} -t dot      ${ARGS[@]}
+    $DBTPLBIN schema $DB -o $TYPE ${SCHEMA[@]} -t mermaid  ${ARGS[@]}
     $DBTPLBIN query $DB ${QUERY[@]} ${ARGS[@]} < sql/${TYPE}_query.sql \
       --go-initialism ISBN \
       -o $TYPE \

@@ -35,3 +35,5 @@ prints the row to add.
 | [D024](D024-firebird-and-hana-upsert-with-their-own-statements.md) | Firebird and SAP HANA upsert with their own statements | Decided |
 | [D025](D025-a-duckdb-macro-takes-and-returns-any.md) | A DuckDB macro takes and returns any value | Decided |
 | [D026](D026-booktest-is-generated-on-sap-hana-and-firebird.md) | Booktest is generated on SAP HANA and Firebird | Decided |
+| [D027](D027-a-mermaid-template-draws-the-schema-for-zuzu.md) | A Mermaid template draws the schema for zuzu | Decided |
+| [D028](D028-the-chinook-example-runs-on-nine-databases.md) | The chinook example runs on nine databases | Decided |
