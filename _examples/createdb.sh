@@ -1,32 +1,27 @@
 #!/bin/bash
 
+# createdb.sh makes the user and database of an example on each server, as
+# the administrator that dbrun gives. It drops them first when they exist.
+
 SRC=$(realpath $(cd -P "$(dirname "${BASH_SOURCE[0]}")" && pwd))
+
+source $SRC/dbrun.sh
 
 DATABASES="mysql oracle postgres sqlite3 sqlserver"
 NAME=
 PASS=
-DATAFILE=
-
-declare -A INIT
-INIT+=(
-  [mysql]=my://localhost/
-  [oracle]=or://localhost/free
-  [postgres]=pg://localhost/
-  [sqlserver]=ms://localhost/
-)
 
 OPTIND=1
-while getopts "d:f:n:" opt; do
+while getopts "d:n:p:" opt; do
 case "$opt" in
   d) DATABASES=$OPTARG ;;
-  f) DATAFILE=$OPTARG ;;
   n) NAME=$OPTARG ;;
   p) PASS=$OPTARG ;;
 esac
 done
 
 if [ -z "$NAME" ]; then
-  echo "usage: $0 [-d DATABASES] [-f DATAFILE] [-p PASS] -n <NAME>"
+  echo "usage: $0 [-d DATABASES] [-p PASS] -n <NAME>"
   exit 1
 fi
 
@@ -44,22 +39,15 @@ for TYPE in $DATABASES; do
     fi
     continue
   fi
-  DB=${INIT[$TYPE]}
-  if [[ -z "$DATAFILE" && "$TYPE" = "oracle" ]]; then
-    DATAFILE=$(printf '/opt/oracle/oradata/FREE/%s.dbf' "$NAME")
-  elif [[ "$TYPE" != "oracle" ]]; then
-    DATAFILE=""
-  fi
+  DB=$(admin_url $TYPE)
   (set -x;
     usql $DB \
       --set=DB="$DB" \
       --set=NAME="$NAME" \
       --set=PASS="$PASS" \
-      --set=DATAFILE="$DATAFILE" \
       -c "\\echo 'DB:       ':'DB'" \
       -c "\\echo 'NAME:     ':'NAME'" \
       -c "\\echo 'PASS:     ':'PASS'" \
-      -c "\\echo 'DATAFILE: ':'DATAFILE'" \
       -f $SRC/init/$TYPE.sql
   )
 done

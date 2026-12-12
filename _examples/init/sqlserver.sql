@@ -1,43 +1,24 @@
-EXEC sp_configure
-  'contained database authentication', 1;
-
-RECONFIGURE;
+DROP DATABASE IF EXISTS :NAME;
 
 DROP LOGIN :NAME;
 
-DROP DATABASE :NAME;
+CREATE DATABASE :NAME;
 
-CREATE DATABASE :NAME
-  CONTAINMENT=PARTIAL;
+CREATE LOGIN :NAME
+  WITH
+    PASSWORD = :'PASS',
+    CHECK_POLICY = OFF,
+    DEFAULT_DATABASE = :NAME;
 
-\set QNAME "''":NAME"''"
-
-\set SQL 'CREATE LOGIN ':NAME' WITH PASSWORD=':QNAME', CHECK_POLICY=OFF, DEFAULT_DATABASE=':NAME';'
-EXEC [:NAME].[dbo].[sp_executesql] N:'SQL'
+-- the user, its schema and its role are made in the new database, which
+-- sp_executesql of that database runs in. usql quotes :'SQL' as N'...' for
+-- SQL Server, the nvarchar that sp_executesql needs
 
 \set SQL 'CREATE USER ':NAME' FOR LOGIN ':NAME' WITH DEFAULT_SCHEMA=':NAME';'
-EXEC [:NAME].[dbo].[sp_executesql] N:'SQL';
+EXEC :NAME.dbo.sp_executesql :'SQL';
 
 \set SQL 'CREATE SCHEMA ':NAME' AUTHORIZATION ':NAME';'
-EXEC [:NAME].[dbo].[sp_executesql] N:'SQL';
+EXEC :NAME.dbo.sp_executesql :'SQL';
 
-\set SQL 'EXEC sp_addrolemember db_owner, ':QNAME';'
-EXEC [:NAME].[dbo].[sp_executesql] N:'SQL';
-
--- original reconnect version:
---
---\connect 'ms://localhost/':NAME
---
---CREATE LOGIN :NAME
---  WITH
---    PASSWORD=:'PASS',
---    CHECK_POLICY=OFF,
---    DEFAULT_DATABASE=:NAME;
---
---CREATE USER :NAME
---  FOR LOGIN :NAME
---  WITH DEFAULT_SCHEMA=:NAME;
---
---CREATE SCHEMA :NAME AUTHORIZATION :NAME;
---
---EXEC sp_addrolemember 'db_owner', :'NAME';
+\set SQL 'ALTER ROLE db_owner ADD MEMBER ':NAME';'
+EXEC :NAME.dbo.sp_executesql :'SQL';
