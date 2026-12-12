@@ -133,6 +133,142 @@ func (c *Customer) Delete(ctx context.Context, db DB) error {
 	return nil
 }
 
+// CustomersByCity retrieves a row from 'customers' as a [Customer].
+//
+// Generated from index 'customers_city_idx'.
+func CustomersByCity(ctx context.Context, db DB, city sql.NullString) ([]*Customer, error) {
+	// query
+	const sqlstr = `SELECT ` +
+		`customer_id, company_name, contact_name, contact_title, address, city, region, postal_code, country, phone, fax ` +
+		`FROM customers ` +
+		`WHERE city = $1`
+	// run
+	logf(sqlstr, city)
+	rows, err := db.QueryContext(ctx, sqlstr, city)
+	if err != nil {
+		return nil, logerror(err)
+	}
+	defer rows.Close()
+	// process
+	var res []*Customer
+	for rows.Next() {
+		c := Customer{
+			_exists: true,
+		}
+		// scan
+		if err := rows.Scan(&c.CustomerID, &c.CompanyName, &c.ContactName, &c.ContactTitle, &c.Address, &c.City, &c.Region, &c.PostalCode, &c.Country, &c.Phone, &c.Fax); err != nil {
+			return nil, logerror(err)
+		}
+		res = append(res, &c)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, logerror(err)
+	}
+	return res, nil
+}
+
+// CustomersByCompanyName retrieves a row from 'customers' as a [Customer].
+//
+// Generated from index 'customers_company_name_idx'.
+func CustomersByCompanyName(ctx context.Context, db DB, companyName string) ([]*Customer, error) {
+	// query
+	const sqlstr = `SELECT ` +
+		`customer_id, company_name, contact_name, contact_title, address, city, region, postal_code, country, phone, fax ` +
+		`FROM customers ` +
+		`WHERE company_name = $1`
+	// run
+	logf(sqlstr, companyName)
+	rows, err := db.QueryContext(ctx, sqlstr, companyName)
+	if err != nil {
+		return nil, logerror(err)
+	}
+	defer rows.Close()
+	// process
+	var res []*Customer
+	for rows.Next() {
+		c := Customer{
+			_exists: true,
+		}
+		// scan
+		if err := rows.Scan(&c.CustomerID, &c.CompanyName, &c.ContactName, &c.ContactTitle, &c.Address, &c.City, &c.Region, &c.PostalCode, &c.Country, &c.Phone, &c.Fax); err != nil {
+			return nil, logerror(err)
+		}
+		res = append(res, &c)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, logerror(err)
+	}
+	return res, nil
+}
+
+// CustomersByPostalCode retrieves a row from 'customers' as a [Customer].
+//
+// Generated from index 'customers_postal_code_idx'.
+func CustomersByPostalCode(ctx context.Context, db DB, postalCode sql.NullString) ([]*Customer, error) {
+	// query
+	const sqlstr = `SELECT ` +
+		`customer_id, company_name, contact_name, contact_title, address, city, region, postal_code, country, phone, fax ` +
+		`FROM customers ` +
+		`WHERE postal_code = $1`
+	// run
+	logf(sqlstr, postalCode)
+	rows, err := db.QueryContext(ctx, sqlstr, postalCode)
+	if err != nil {
+		return nil, logerror(err)
+	}
+	defer rows.Close()
+	// process
+	var res []*Customer
+	for rows.Next() {
+		c := Customer{
+			_exists: true,
+		}
+		// scan
+		if err := rows.Scan(&c.CustomerID, &c.CompanyName, &c.ContactName, &c.ContactTitle, &c.Address, &c.City, &c.Region, &c.PostalCode, &c.Country, &c.Phone, &c.Fax); err != nil {
+			return nil, logerror(err)
+		}
+		res = append(res, &c)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, logerror(err)
+	}
+	return res, nil
+}
+
+// CustomersByRegion retrieves a row from 'customers' as a [Customer].
+//
+// Generated from index 'customers_region_idx'.
+func CustomersByRegion(ctx context.Context, db DB, region sql.NullString) ([]*Customer, error) {
+	// query
+	const sqlstr = `SELECT ` +
+		`customer_id, company_name, contact_name, contact_title, address, city, region, postal_code, country, phone, fax ` +
+		`FROM customers ` +
+		`WHERE region = $1`
+	// run
+	logf(sqlstr, region)
+	rows, err := db.QueryContext(ctx, sqlstr, region)
+	if err != nil {
+		return nil, logerror(err)
+	}
+	defer rows.Close()
+	// process
+	var res []*Customer
+	for rows.Next() {
+		c := Customer{
+			_exists: true,
+		}
+		// scan
+		if err := rows.Scan(&c.CustomerID, &c.CompanyName, &c.ContactName, &c.ContactTitle, &c.Address, &c.City, &c.Region, &c.PostalCode, &c.Country, &c.Phone, &c.Fax); err != nil {
+			return nil, logerror(err)
+		}
+		res = append(res, &c)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, logerror(err)
+	}
+	return res, nil
+}
+
 // CustomerByCustomerID retrieves a row from 'customers' as a [Customer].
 //
 // Generated from index 'sqlite_autoindex_customers_1'.

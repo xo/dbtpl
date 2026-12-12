@@ -84,11 +84,11 @@ func (r *Region) Upsert(ctx context.Context, db DB) error {
 		return logerror(&ErrUpsertFailed{ErrMarkedForDeletion})
 	}
 	// upsert
-	const sqlstr = `MERGE northwind.regiont ` +
+	const sqlstr = `MERGE INTO northwind.region t ` +
 		`USING (` +
 		`SELECT :1 region_id, :2 region_description ` +
 		`FROM DUAL ) s ` +
-		`ON s.region_id = t.region_id ` +
+		`ON (s.region_id = t.region_id) ` +
 		`WHEN MATCHED THEN ` +
 		`UPDATE SET ` +
 		`t.region_description = s.region_description ` +
@@ -97,7 +97,7 @@ func (r *Region) Upsert(ctx context.Context, db DB) error {
 		`region_id, region_description` +
 		`) VALUES (` +
 		`s.region_id, s.region_description` +
-		`);`
+		`)`
 	// run
 	logf(sqlstr, r.RegionID, r.RegionDescription)
 	if _, err := db.ExecContext(ctx, sqlstr, r.RegionID, r.RegionDescription); err != nil {
@@ -131,7 +131,7 @@ func (r *Region) Delete(ctx context.Context, db DB) error {
 
 // RegionByRegionID retrieves a row from 'northwind.region' as a [Region].
 //
-// Generated from index 'regions_pkey'.
+// Generated from index 'pk_region'.
 func RegionByRegionID(ctx context.Context, db DB, regionID int) (*Region, error) {
 	// query
 	const sqlstr = `SELECT ` +

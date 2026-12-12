@@ -7,26 +7,26 @@ import (
 	"database/sql"
 )
 
-// Employee represents a row from 'northwind.employees'.
+// Employee represents a row from 'dbo.Employees'.
 type Employee struct {
-	EmployeeID      int16          `json:"employee_id"`       // employee_id
-	LastName        string         `json:"last_name"`         // last_name
-	FirstName       string         `json:"first_name"`        // first_name
-	Title           sql.NullString `json:"title"`             // title
-	TitleOfCourtesy sql.NullString `json:"title_of_courtesy"` // title_of_courtesy
-	BirthDate       sql.NullTime   `json:"birth_date"`        // birth_date
-	HireDate        sql.NullTime   `json:"hire_date"`         // hire_date
-	Address         sql.NullString `json:"address"`           // address
-	City            sql.NullString `json:"city"`              // city
-	Region          sql.NullString `json:"region"`            // region
-	PostalCode      sql.NullString `json:"postal_code"`       // postal_code
-	Country         sql.NullString `json:"country"`           // country
-	HomePhone       sql.NullString `json:"home_phone"`        // home_phone
-	Extension       sql.NullString `json:"extension"`         // extension
-	Photo           []byte         `json:"photo"`             // photo
-	Notes           sql.NullString `json:"notes"`             // notes
-	ReportsTo       sql.NullInt64  `json:"reports_to"`        // reports_to
-	PhotoPath       sql.NullString `json:"photo_path"`        // photo_path
+	EmployeeID      int            `json:"EmployeeID"`      // EmployeeID
+	LastName        string         `json:"LastName"`        // LastName
+	FirstName       string         `json:"FirstName"`       // FirstName
+	Title           sql.NullString `json:"Title"`           // Title
+	TitleOfCourtesy sql.NullString `json:"TitleOfCourtesy"` // TitleOfCourtesy
+	BirthDate       sql.NullTime   `json:"BirthDate"`       // BirthDate
+	HireDate        sql.NullTime   `json:"HireDate"`        // HireDate
+	Address         sql.NullString `json:"Address"`         // Address
+	City            sql.NullString `json:"City"`            // City
+	Region          sql.NullString `json:"Region"`          // Region
+	PostalCode      sql.NullString `json:"PostalCode"`      // PostalCode
+	Country         sql.NullString `json:"Country"`         // Country
+	HomePhone       sql.NullString `json:"HomePhone"`       // HomePhone
+	Extension       sql.NullString `json:"Extension"`       // Extension
+	Photo           []byte         `json:"Photo"`           // Photo
+	Notes           sql.NullString `json:"Notes"`           // Notes
+	ReportsTo       sql.NullInt64  `json:"ReportsTo"`       // ReportsTo
+	PhotoPath       sql.NullString `json:"PhotoPath"`       // PhotoPath
 	// xo fields
 	_exists, _deleted bool
 }
@@ -50,17 +50,32 @@ func (e *Employee) Insert(ctx context.Context, db DB) error {
 	case e._deleted: // deleted
 		return logerror(&ErrInsertFailed{ErrMarkedForDeletion})
 	}
-	// insert (manual)
-	const sqlstr = `INSERT INTO northwind.employees (` +
-		`employee_id, last_name, first_name, title, title_of_courtesy, birth_date, hire_date, address, city, region, postal_code, country, home_phone, extension, photo, notes, reports_to, photo_path` +
+	// insert (primary key generated and returned by database)
+	const sqlstr = `INSERT INTO dbo.Employees (` +
+		`LastName, FirstName, Title, TitleOfCourtesy, BirthDate, HireDate, Address, City, Region, PostalCode, Country, HomePhone, Extension, Photo, Notes, ReportsTo, PhotoPath` +
 		`) VALUES (` +
-		`@p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10, @p11, @p12, @p13, @p14, @p15, @p16, @p17, @p18` +
-		`)`
+		`@p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10, @p11, @p12, @p13, @p14, @p15, @p16, @p17` +
+		`); SELECT ID = CONVERT(BIGINT, SCOPE_IDENTITY())`
 	// run
-	logf(sqlstr, e.EmployeeID, e.LastName, e.FirstName, e.Title, e.TitleOfCourtesy, e.BirthDate, e.HireDate, e.Address, e.City, e.Region, e.PostalCode, e.Country, e.HomePhone, e.Extension, e.Photo, e.Notes, e.ReportsTo, e.PhotoPath)
-	if _, err := db.ExecContext(ctx, sqlstr, e.EmployeeID, e.LastName, e.FirstName, e.Title, e.TitleOfCourtesy, e.BirthDate, e.HireDate, e.Address, e.City, e.Region, e.PostalCode, e.Country, e.HomePhone, e.Extension, e.Photo, e.Notes, e.ReportsTo, e.PhotoPath); err != nil {
+	logf(sqlstr, e.LastName, e.FirstName, e.Title, e.TitleOfCourtesy, e.BirthDate, e.HireDate, e.Address, e.City, e.Region, e.PostalCode, e.Country, e.HomePhone, e.Extension, e.Photo, e.Notes, e.ReportsTo, e.PhotoPath)
+	rows, err := db.QueryContext(ctx, sqlstr, e.LastName, e.FirstName, e.Title, e.TitleOfCourtesy, e.BirthDate, e.HireDate, e.Address, e.City, e.Region, e.PostalCode, e.Country, e.HomePhone, e.Extension, e.Photo, e.Notes, e.ReportsTo, e.PhotoPath)
+	if err != nil {
 		return logerror(err)
 	}
+	defer rows.Close()
+	// retrieve id, which is null when the insert failed; the error of the
+	// insert comes after it
+	var sid sql.NullInt64
+	for rows.Next() {
+		if err := rows.Scan(&sid); err != nil {
+			return logerror(err)
+		}
+	}
+	if err := rows.Err(); err != nil {
+		return logerror(err)
+	}
+	id := sid.Int64 // set primary key
+	e.EmployeeID = int(id)
 	// set exists
 	e._exists = true
 	return nil
@@ -75,9 +90,9 @@ func (e *Employee) Update(ctx context.Context, db DB) error {
 		return logerror(&ErrUpdateFailed{ErrMarkedForDeletion})
 	}
 	// update with primary key
-	const sqlstr = `UPDATE northwind.employees SET ` +
-		`last_name = @p1, first_name = @p2, title = @p3, title_of_courtesy = @p4, birth_date = @p5, hire_date = @p6, address = @p7, city = @p8, region = @p9, postal_code = @p10, country = @p11, home_phone = @p12, extension = @p13, photo = @p14, notes = @p15, reports_to = @p16, photo_path = @p17 ` +
-		`WHERE employee_id = @p18`
+	const sqlstr = `UPDATE dbo.Employees SET ` +
+		`LastName = @p1, FirstName = @p2, Title = @p3, TitleOfCourtesy = @p4, BirthDate = @p5, HireDate = @p6, Address = @p7, City = @p8, Region = @p9, PostalCode = @p10, Country = @p11, HomePhone = @p12, Extension = @p13, Photo = @p14, Notes = @p15, ReportsTo = @p16, PhotoPath = @p17 ` +
+		`WHERE EmployeeID = @p18`
 	// run
 	logf(sqlstr, e.LastName, e.FirstName, e.Title, e.TitleOfCourtesy, e.BirthDate, e.HireDate, e.Address, e.City, e.Region, e.PostalCode, e.Country, e.HomePhone, e.Extension, e.Photo, e.Notes, e.ReportsTo, e.PhotoPath, e.EmployeeID)
 	if _, err := db.ExecContext(ctx, sqlstr, e.LastName, e.FirstName, e.Title, e.TitleOfCourtesy, e.BirthDate, e.HireDate, e.Address, e.City, e.Region, e.PostalCode, e.Country, e.HomePhone, e.Extension, e.Photo, e.Notes, e.ReportsTo, e.PhotoPath, e.EmployeeID); err != nil {
@@ -101,19 +116,19 @@ func (e *Employee) Upsert(ctx context.Context, db DB) error {
 		return logerror(&ErrUpsertFailed{ErrMarkedForDeletion})
 	}
 	// upsert
-	const sqlstr = `MERGE northwind.employees AS t ` +
+	const sqlstr = `MERGE dbo.Employees AS t ` +
 		`USING (` +
-		`SELECT @p1 employee_id, @p2 last_name, @p3 first_name, @p4 title, @p5 title_of_courtesy, @p6 birth_date, @p7 hire_date, @p8 address, @p9 city, @p10 region, @p11 postal_code, @p12 country, @p13 home_phone, @p14 extension, @p15 photo, @p16 notes, @p17 reports_to, @p18 photo_path ` +
+		`SELECT @p1 EmployeeID, @p2 LastName, @p3 FirstName, @p4 Title, @p5 TitleOfCourtesy, @p6 BirthDate, @p7 HireDate, @p8 Address, @p9 City, @p10 Region, @p11 PostalCode, @p12 Country, @p13 HomePhone, @p14 Extension, @p15 Photo, @p16 Notes, @p17 ReportsTo, @p18 PhotoPath ` +
 		`) AS s ` +
-		`ON s.employee_id = t.employee_id ` +
+		`ON s.EmployeeID = t.EmployeeID ` +
 		`WHEN MATCHED THEN ` +
 		`UPDATE SET ` +
-		`t.last_name = s.last_name, t.first_name = s.first_name, t.title = s.title, t.title_of_courtesy = s.title_of_courtesy, t.birth_date = s.birth_date, t.hire_date = s.hire_date, t.address = s.address, t.city = s.city, t.region = s.region, t.postal_code = s.postal_code, t.country = s.country, t.home_phone = s.home_phone, t.extension = s.extension, t.photo = s.photo, t.notes = s.notes, t.reports_to = s.reports_to, t.photo_path = s.photo_path ` +
+		`t.LastName = s.LastName, t.FirstName = s.FirstName, t.Title = s.Title, t.TitleOfCourtesy = s.TitleOfCourtesy, t.BirthDate = s.BirthDate, t.HireDate = s.HireDate, t.Address = s.Address, t.City = s.City, t.Region = s.Region, t.PostalCode = s.PostalCode, t.Country = s.Country, t.HomePhone = s.HomePhone, t.Extension = s.Extension, t.Photo = s.Photo, t.Notes = s.Notes, t.ReportsTo = s.ReportsTo, t.PhotoPath = s.PhotoPath ` +
 		`WHEN NOT MATCHED THEN ` +
 		`INSERT (` +
-		`employee_id, last_name, first_name, title, title_of_courtesy, birth_date, hire_date, address, city, region, postal_code, country, home_phone, extension, photo, notes, reports_to, photo_path` +
+		`LastName, FirstName, Title, TitleOfCourtesy, BirthDate, HireDate, Address, City, Region, PostalCode, Country, HomePhone, Extension, Photo, Notes, ReportsTo, PhotoPath` +
 		`) VALUES (` +
-		`s.employee_id, s.last_name, s.first_name, s.title, s.title_of_courtesy, s.birth_date, s.hire_date, s.address, s.city, s.region, s.postal_code, s.country, s.home_phone, s.extension, s.photo, s.notes, s.reports_to, s.photo_path` +
+		`s.LastName, s.FirstName, s.Title, s.TitleOfCourtesy, s.BirthDate, s.HireDate, s.Address, s.City, s.Region, s.PostalCode, s.Country, s.HomePhone, s.Extension, s.Photo, s.Notes, s.ReportsTo, s.PhotoPath` +
 		`);`
 	// run
 	logf(sqlstr, e.EmployeeID, e.LastName, e.FirstName, e.Title, e.TitleOfCourtesy, e.BirthDate, e.HireDate, e.Address, e.City, e.Region, e.PostalCode, e.Country, e.HomePhone, e.Extension, e.Photo, e.Notes, e.ReportsTo, e.PhotoPath)
@@ -134,8 +149,8 @@ func (e *Employee) Delete(ctx context.Context, db DB) error {
 		return nil
 	}
 	// delete with single primary key
-	const sqlstr = `DELETE FROM northwind.employees ` +
-		`WHERE employee_id = @p1`
+	const sqlstr = `DELETE FROM dbo.Employees ` +
+		`WHERE EmployeeID = @p1`
 	// run
 	logf(sqlstr, e.EmployeeID)
 	if _, err := db.ExecContext(ctx, sqlstr, e.EmployeeID); err != nil {
@@ -146,15 +161,49 @@ func (e *Employee) Delete(ctx context.Context, db DB) error {
 	return nil
 }
 
-// EmployeeByEmployeeID retrieves a row from 'northwind.employees' as a [Employee].
+// EmployeesByLastName retrieves a row from 'dbo.Employees' as a [Employee].
 //
-// Generated from index 'employees_pkey'.
-func EmployeeByEmployeeID(ctx context.Context, db DB, employeeID int16) (*Employee, error) {
+// Generated from index 'LastName'.
+func EmployeesByLastName(ctx context.Context, db DB, lastName string) ([]*Employee, error) {
 	// query
 	const sqlstr = `SELECT ` +
-		`employee_id, last_name, first_name, title, title_of_courtesy, birth_date, hire_date, address, city, region, postal_code, country, home_phone, extension, photo, notes, reports_to, photo_path ` +
-		`FROM northwind.employees ` +
-		`WHERE employee_id = @p1`
+		`EmployeeID, LastName, FirstName, Title, TitleOfCourtesy, BirthDate, HireDate, Address, City, Region, PostalCode, Country, HomePhone, Extension, Photo, Notes, ReportsTo, PhotoPath ` +
+		`FROM dbo.Employees ` +
+		`WHERE LastName = @p1`
+	// run
+	logf(sqlstr, lastName)
+	rows, err := db.QueryContext(ctx, sqlstr, lastName)
+	if err != nil {
+		return nil, logerror(err)
+	}
+	defer rows.Close()
+	// process
+	var res []*Employee
+	for rows.Next() {
+		e := Employee{
+			_exists: true,
+		}
+		// scan
+		if err := rows.Scan(&e.EmployeeID, &e.LastName, &e.FirstName, &e.Title, &e.TitleOfCourtesy, &e.BirthDate, &e.HireDate, &e.Address, &e.City, &e.Region, &e.PostalCode, &e.Country, &e.HomePhone, &e.Extension, &e.Photo, &e.Notes, &e.ReportsTo, &e.PhotoPath); err != nil {
+			return nil, logerror(err)
+		}
+		res = append(res, &e)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, logerror(err)
+	}
+	return res, nil
+}
+
+// EmployeeByEmployeeID retrieves a row from 'dbo.Employees' as a [Employee].
+//
+// Generated from index 'PK_Employees'.
+func EmployeeByEmployeeID(ctx context.Context, db DB, employeeID int) (*Employee, error) {
+	// query
+	const sqlstr = `SELECT ` +
+		`EmployeeID, LastName, FirstName, Title, TitleOfCourtesy, BirthDate, HireDate, Address, City, Region, PostalCode, Country, HomePhone, Extension, Photo, Notes, ReportsTo, PhotoPath ` +
+		`FROM dbo.Employees ` +
+		`WHERE EmployeeID = @p1`
 	// run
 	logf(sqlstr, employeeID)
 	e := Employee{
@@ -166,9 +215,46 @@ func EmployeeByEmployeeID(ctx context.Context, db DB, employeeID int16) (*Employ
 	return &e, nil
 }
 
-// Employee returns the Employee associated with the [Employee]'s (ReportsTo).
+// EmployeesByPostalCode retrieves a row from 'dbo.Employees' as a [Employee].
 //
-// Generated from foreign key 'employees_reports_to_fkey'.
+// Generated from index 'PostalCode'.
+func EmployeesByPostalCode(ctx context.Context, db DB, postalCode sql.NullString) ([]*Employee, error) {
+	// query
+	const sqlstr = `SELECT ` +
+		`EmployeeID, LastName, FirstName, Title, TitleOfCourtesy, BirthDate, HireDate, Address, City, Region, PostalCode, Country, HomePhone, Extension, Photo, Notes, ReportsTo, PhotoPath ` +
+		`FROM dbo.Employees ` +
+		`WHERE PostalCode = @p1`
+	// run
+	logf(sqlstr, postalCode)
+	rows, err := db.QueryContext(ctx, sqlstr, postalCode)
+	if err != nil {
+		return nil, logerror(err)
+	}
+	defer rows.Close()
+	// process
+	var res []*Employee
+	for rows.Next() {
+		e := Employee{
+			_exists: true,
+		}
+		// scan
+		if err := rows.Scan(&e.EmployeeID, &e.LastName, &e.FirstName, &e.Title, &e.TitleOfCourtesy, &e.BirthDate, &e.HireDate, &e.Address, &e.City, &e.Region, &e.PostalCode, &e.Country, &e.HomePhone, &e.Extension, &e.Photo, &e.Notes, &e.ReportsTo, &e.PhotoPath); err != nil {
+			return nil, logerror(err)
+		}
+		res = append(res, &e)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, logerror(err)
+	}
+	return res, nil
+}
+
+// Employee returns the [Employee] associated with the [Employee]'s (ReportsTo).
+//
+// Generated from foreign key 'FK_Employees_Employees'.
 func (e *Employee) Employee(ctx context.Context, db DB) (*Employee, error) {
-	return EmployeeByEmployeeID(ctx, db, int16(e.ReportsTo.Int64))
+	if !e.ReportsTo.Valid {
+		return nil, sql.ErrNoRows
+	}
+	return EmployeeByEmployeeID(ctx, db, int(e.ReportsTo.Int64))
 }

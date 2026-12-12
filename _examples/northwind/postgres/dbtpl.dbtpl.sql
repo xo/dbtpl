@@ -2,16 +2,26 @@
 
 -- table categories
 CREATE TABLE categories (
-  category_id INTEGER NOT NULL,
+  category_id SERIAL,
   category_name VARCHAR(15) NOT NULL,
   description TEXT,
   picture BYTEA,
   PRIMARY KEY (category_id)
 );
 
+-- index categories_category_name_idx
+CREATE INDEX categories_category_name_idx ON categories (category_name);
+
+-- table customer_demographics
+CREATE TABLE customer_demographics (
+  customer_type_id CHAR(10) NOT NULL,
+  customer_desc TEXT,
+  PRIMARY KEY (customer_type_id)
+);
+
 -- table customers
 CREATE TABLE customers (
-  customer_id BPCHAR NOT NULL,
+  customer_id CHAR(5) NOT NULL,
   company_name VARCHAR(40) NOT NULL,
   contact_name VARCHAR(30),
   contact_title VARCHAR(30),
@@ -25,29 +35,34 @@ CREATE TABLE customers (
   PRIMARY KEY (customer_id)
 );
 
--- table customer_demographics
-CREATE TABLE customer_demographics (
-  customer_type_id BPCHAR NOT NULL,
-  customer_desc TEXT,
-  PRIMARY KEY (customer_type_id)
-);
+-- index customers_city_idx
+CREATE INDEX customers_city_idx ON customers (city);
+
+-- index customers_company_name_idx
+CREATE INDEX customers_company_name_idx ON customers (company_name);
+
+-- index customers_postal_code_idx
+CREATE INDEX customers_postal_code_idx ON customers (postal_code);
+
+-- index customers_region_idx
+CREATE INDEX customers_region_idx ON customers (region);
 
 -- table customer_customer_demo
 CREATE TABLE customer_customer_demo (
-  customer_id BPCHAR NOT NULL REFERENCES customers (customer_id),
-  customer_type_id BPCHAR NOT NULL REFERENCES customer_demographics (customer_type_id),
+  customer_id CHAR(5) NOT NULL REFERENCES customers (customer_id),
+  customer_type_id CHAR(10) NOT NULL REFERENCES customer_demographics (customer_type_id),
   PRIMARY KEY (customer_id, customer_type_id)
 );
 
 -- table employees
 CREATE TABLE employees (
-  employee_id INTEGER NOT NULL,
+  employee_id SERIAL,
   last_name VARCHAR(20) NOT NULL,
   first_name VARCHAR(10) NOT NULL,
   title VARCHAR(30),
   title_of_courtesy VARCHAR(25),
-  birth_date DATE,
-  hire_date DATE,
+  birth_date TIMESTAMP,
+  hire_date TIMESTAMP,
   address VARCHAR(60),
   city VARCHAR(15),
   region VARCHAR(15),
@@ -62,17 +77,23 @@ CREATE TABLE employees (
   PRIMARY KEY (employee_id)
 );
 
+-- index employees_last_name_idx
+CREATE INDEX employees_last_name_idx ON employees (last_name);
+
+-- index employees_postal_code_idx
+CREATE INDEX employees_postal_code_idx ON employees (postal_code);
+
 -- table region
 CREATE TABLE region (
   region_id INTEGER NOT NULL,
-  region_description BPCHAR NOT NULL,
+  region_description CHAR(50) NOT NULL,
   PRIMARY KEY (region_id)
 );
 
 -- table territories
 CREATE TABLE territories (
   territory_id VARCHAR(20) NOT NULL,
-  territory_description BPCHAR NOT NULL,
+  territory_description CHAR(50) NOT NULL,
   region_id INTEGER NOT NULL REFERENCES region (region_id),
   PRIMARY KEY (territory_id)
 );
@@ -86,7 +107,7 @@ CREATE TABLE employee_territories (
 
 -- table shippers
 CREATE TABLE shippers (
-  shipper_id INTEGER NOT NULL,
+  shipper_id SERIAL,
   company_name VARCHAR(40) NOT NULL,
   phone VARCHAR(24),
   PRIMARY KEY (shipper_id)
@@ -94,14 +115,14 @@ CREATE TABLE shippers (
 
 -- table orders
 CREATE TABLE orders (
-  order_id INTEGER NOT NULL,
-  customer_id BPCHAR REFERENCES customers (customer_id),
+  order_id SERIAL,
+  customer_id CHAR(5) REFERENCES customers (customer_id),
   employee_id INTEGER REFERENCES employees (employee_id),
-  order_date DATE,
-  required_date DATE,
-  shipped_date DATE,
+  order_date TIMESTAMP,
+  required_date TIMESTAMP,
+  shipped_date TIMESTAMP,
   ship_via INTEGER REFERENCES shippers (shipper_id),
-  freight REAL,
+  freight MONEY DEFAULT 0,
   ship_name VARCHAR(40),
   ship_address VARCHAR(60),
   ship_city VARCHAR(15),
@@ -111,9 +132,33 @@ CREATE TABLE orders (
   PRIMARY KEY (order_id)
 );
 
+-- index orders_customer_id_idx
+CREATE INDEX orders_customer_id_idx ON orders (customer_id);
+
+-- index orders_customers_orders_idx
+CREATE INDEX orders_customers_orders_idx ON orders (customer_id);
+
+-- index orders_employee_id_idx
+CREATE INDEX orders_employee_id_idx ON orders (employee_id);
+
+-- index orders_employees_orders_idx
+CREATE INDEX orders_employees_orders_idx ON orders (employee_id);
+
+-- index orders_order_date_idx
+CREATE INDEX orders_order_date_idx ON orders (order_date);
+
+-- index orders_ship_postal_code_idx
+CREATE INDEX orders_ship_postal_code_idx ON orders (ship_postal_code);
+
+-- index orders_shipped_date_idx
+CREATE INDEX orders_shipped_date_idx ON orders (shipped_date);
+
+-- index orders_shippers_orders_idx
+CREATE INDEX orders_shippers_orders_idx ON orders (ship_via);
+
 -- table suppliers
 CREATE TABLE suppliers (
-  supplier_id INTEGER NOT NULL,
+  supplier_id SERIAL,
   company_name VARCHAR(40) NOT NULL,
   contact_name VARCHAR(30),
   contact_title VARCHAR(30),
@@ -124,40 +169,198 @@ CREATE TABLE suppliers (
   country VARCHAR(15),
   phone VARCHAR(24),
   fax VARCHAR(24),
-  homepage TEXT,
+  home_page TEXT,
   PRIMARY KEY (supplier_id)
 );
 
+-- index suppliers_company_name_idx
+CREATE INDEX suppliers_company_name_idx ON suppliers (company_name);
+
+-- index suppliers_postal_code_idx
+CREATE INDEX suppliers_postal_code_idx ON suppliers (postal_code);
+
 -- table products
 CREATE TABLE products (
-  product_id INTEGER NOT NULL,
+  product_id SERIAL,
   product_name VARCHAR(40) NOT NULL,
   supplier_id INTEGER REFERENCES suppliers (supplier_id),
   category_id INTEGER REFERENCES categories (category_id),
   quantity_per_unit VARCHAR(20),
-  unit_price REAL,
-  units_in_stock INTEGER,
-  units_on_order INTEGER,
-  reorder_level INTEGER,
-  discontinued INTEGER NOT NULL,
+  unit_price MONEY DEFAULT 0,
+  units_in_stock SMALLINT DEFAULT 0,
+  units_on_order SMALLINT DEFAULT 0,
+  reorder_level SMALLINT DEFAULT 0,
+  discontinued SMALLINT DEFAULT 0 NOT NULL,
   PRIMARY KEY (product_id)
 );
+
+-- index products_categories_products_idx
+CREATE INDEX products_categories_products_idx ON products (category_id);
+
+-- index products_category_id_idx
+CREATE INDEX products_category_id_idx ON products (category_id);
+
+-- index products_name_trgm_idx
+CREATE INDEX products_name_trgm_idx ON products (product_name);
+
+-- index products_product_name_idx
+CREATE INDEX products_product_name_idx ON products (product_name);
+
+-- index products_supplier_id_idx
+CREATE INDEX products_supplier_id_idx ON products (supplier_id);
+
+-- index products_suppliers_products_idx
+CREATE INDEX products_suppliers_products_idx ON products (supplier_id);
 
 -- table order_details
 CREATE TABLE order_details (
   order_id INTEGER NOT NULL REFERENCES orders (order_id),
   product_id INTEGER NOT NULL REFERENCES products (product_id),
-  unit_price REAL NOT NULL,
-  quantity INTEGER NOT NULL,
-  discount REAL NOT NULL,
+  unit_price MONEY DEFAULT 0 NOT NULL,
+  quantity SMALLINT DEFAULT 1 NOT NULL,
+  discount REAL DEFAULT 0 NOT NULL,
   PRIMARY KEY (order_id, product_id)
 );
 
--- table us_states
-CREATE TABLE us_states (
-  state_id INTEGER NOT NULL,
-  state_name VARCHAR(100),
-  state_abbr VARCHAR(2),
-  state_region VARCHAR(50),
-  PRIMARY KEY (state_id)
-);
+-- index order_details_order_id_idx
+CREATE INDEX order_details_order_id_idx ON order_details (order_id);
+
+-- index order_details_orders_order_details_idx
+CREATE INDEX order_details_orders_order_details_idx ON order_details (order_id);
+
+-- index order_details_product_id_idx
+CREATE INDEX order_details_product_id_idx ON order_details (product_id);
+
+-- index order_details_products_order_details_idx
+CREATE INDEX order_details_products_order_details_idx ON order_details (product_id);
+
+-- view alphabetical_list_of_products
+CREATE VIEW alphabetical_list_of_products AS
+SELECT products.product_id,     products.product_name,     products.supplier_id,     products.category_id,     products.quantity_per_unit,     products.unit_price,     products.units_in_stock,     products.units_on_order,     products.reorder_level,     products.discontinued,     categories.category_name    FROM categories      JOIN products ON categories.category_id = products.category_id   WHERE products.discontinued = 0;
+
+-- view category_sales_for_1997
+CREATE VIEW category_sales_for_1997 AS
+SELECT category_name,     sum(product_sales) AS category_sales    FROM product_sales_for_1997   GROUP BY category_name;
+
+-- view current_product_list
+CREATE VIEW current_product_list AS
+SELECT product_id,     product_name    FROM products product_list   WHERE discontinued = 0;
+
+-- view customer_and_suppliers_by_city
+CREATE VIEW customer_and_suppliers_by_city AS
+SELECT customers.city,     customers.company_name,     customers.contact_name,     'Customers'::text AS relationship    FROM customers UNION  SELECT suppliers.city,     suppliers.company_name,     suppliers.contact_name,     'Suppliers'::text AS relationship    FROM suppliers;
+
+-- view invoices
+CREATE VIEW invoices AS
+SELECT orders.ship_name,     orders.ship_address,     orders.ship_city,     orders.ship_region,     orders.ship_postal_code,     orders.ship_country,     orders.customer_id,     customers.company_name AS customer_name,     customers.address,     customers.city,     customers.region,     customers.postal_code,     customers.country,     (employees.first_name::text || ' '::text) || employees.last_name::text AS salesperson,     orders.order_id,     orders.order_date,     orders.required_date,     orders.shipped_date,     shippers.company_name AS shipper_name,     order_details.product_id,     products.product_name,     order_details.unit_price,     order_details.quantity,     order_details.discount,     order_details.unit_price * order_details.quantity * (1::double precision - order_details.discount)::real AS extended_price,     orders.freight    FROM shippers      JOIN (products      JOIN (employees      JOIN (customers      JOIN orders ON customers.customer_id = orders.customer_id) ON employees.employee_id = orders.employee_id      JOIN order_details ON orders.order_id = order_details.order_id) ON products.product_id = order_details.product_id) ON shippers.shipper_id = orders.ship_via;
+
+-- view order_details_extended
+CREATE VIEW order_details_extended AS
+SELECT order_details.order_id,     order_details.product_id,     products.product_name,     order_details.unit_price,     order_details.quantity,     order_details.discount,     order_details.unit_price * order_details.quantity * (1::double precision - order_details.discount)::real AS extended_price    FROM products      JOIN order_details ON products.product_id = order_details.product_id;
+
+-- view order_subtotals
+CREATE VIEW order_subtotals AS
+SELECT order_id,     sum(unit_price * quantity * (1::double precision - discount)::real) AS subtotal    FROM order_details   GROUP BY order_id;
+
+-- view orders_qry
+CREATE VIEW orders_qry AS
+SELECT orders.order_id,     orders.customer_id,     orders.employee_id,     orders.order_date,     orders.required_date,     orders.shipped_date,     orders.ship_via,     orders.freight,     orders.ship_name,     orders.ship_address,     orders.ship_city,     orders.ship_region,     orders.ship_postal_code,     orders.ship_country,     customers.company_name,     customers.address,     customers.city,     customers.region,     customers.postal_code,     customers.country    FROM customers      JOIN orders ON customers.customer_id = orders.customer_id;
+
+-- view product_sales_for_1997
+CREATE VIEW product_sales_for_1997 AS
+SELECT categories.category_name,     products.product_name,     sum(order_details.unit_price * order_details.quantity * (1::double precision - order_details.discount)::real) AS product_sales    FROM categories      JOIN products ON categories.category_id = products.category_id      JOIN (orders      JOIN order_details ON orders.order_id = order_details.order_id) ON products.product_id = order_details.product_id   WHERE orders.shipped_date >= '1997-01-01 00:00:00'::timestamp without time zone AND orders.shipped_date <= '1997-12-31 00:00:00'::timestamp without time zone   GROUP BY categories.category_name, products.product_name;
+
+-- view products_above_average_price
+CREATE VIEW products_above_average_price AS
+SELECT product_name,     unit_price    FROM products   WHERE unit_price > (( SELECT avg(products_1.unit_price::numeric)::money AS avg            FROM products products_1));
+
+-- view products_by_category
+CREATE VIEW products_by_category AS
+SELECT categories.category_name,     products.product_name,     products.quantity_per_unit,     products.units_in_stock,     products.discontinued    FROM categories      JOIN products ON categories.category_id = products.category_id   WHERE products.discontinued <> 1;
+
+-- view quarterly_orders
+CREATE VIEW quarterly_orders AS
+SELECT DISTINCT customers.customer_id,     customers.company_name,     customers.city,     customers.country    FROM customers      RIGHT JOIN orders ON customers.customer_id = orders.customer_id   WHERE orders.order_date >= '1997-01-01 00:00:00'::timestamp without time zone AND orders.order_date <= '1997-12-31 00:00:00'::timestamp without time zone;
+
+-- view sales_by_category
+CREATE VIEW sales_by_category AS
+SELECT categories.category_id,     categories.category_name,     products.product_name,     sum(order_details_extended.extended_price) AS product_sales    FROM categories      JOIN (products      JOIN (orders      JOIN order_details_extended ON orders.order_id = order_details_extended.order_id) ON products.product_id = order_details_extended.product_id) ON categories.category_id = products.category_id   WHERE orders.order_date >= '1997-01-01 00:00:00'::timestamp without time zone AND orders.order_date <= '1997-12-31 00:00:00'::timestamp without time zone   GROUP BY categories.category_id, categories.category_name, products.product_name;
+
+-- view sales_totals_by_amount
+CREATE VIEW sales_totals_by_amount AS
+SELECT order_subtotals.subtotal AS sale_amount,     orders.order_id,     customers.company_name,     orders.shipped_date    FROM customers      JOIN (orders      JOIN order_subtotals ON orders.order_id = order_subtotals.order_id) ON customers.customer_id = orders.customer_id   WHERE order_subtotals.subtotal > 2500::money AND orders.shipped_date >= '1997-01-01 00:00:00'::timestamp without time zone AND orders.shipped_date <= '1997-12-31 00:00:00'::timestamp without time zone;
+
+-- view summary_of_sales_by_quarter
+CREATE VIEW summary_of_sales_by_quarter AS
+SELECT orders.shipped_date,     orders.order_id,     order_subtotals.subtotal    FROM orders      JOIN order_subtotals ON orders.order_id = order_subtotals.order_id   WHERE orders.shipped_date IS NOT NULL;
+
+-- view summary_of_sales_by_year
+CREATE VIEW summary_of_sales_by_year AS
+SELECT orders.shipped_date,     orders.order_id,     order_subtotals.subtotal    FROM orders      JOIN order_subtotals ON orders.order_id = order_subtotals.order_id   WHERE orders.shipped_date IS NOT NULL;
+
+-- function cust_order_hist
+CREATE FUNCTION cust_order_hist(customer_id CHAR, OUT product_name VARCHAR, OUT total BIGINT) AS $$
+select p.product_name, sum(od.quantity)
+  from products p, order_details od, orders o, customers c
+  where c.customer_id = cust_order_hist.customer_id
+    and c.customer_id = o.customer_id and o.order_id = od.order_id and od.product_id = p.product_id
+  group by p.product_name
+$$ LANGUAGE plpgsql;
+
+-- function cust_orders_detail
+CREATE FUNCTION cust_orders_detail(order_id INTEGER, OUT product_name VARCHAR, OUT unit_price NUMERIC, OUT quantity SMALLINT, OUT discount INTEGER, OUT extended_price NUMERIC) AS $$
+select p.product_name, round(od.unit_price::numeric, 2), od.quantity,
+    (od.discount * 100)::integer,
+    round((od.quantity * (1 - od.discount) * od.unit_price::numeric)::numeric, 2)
+  from products p join order_details od on od.product_id = p.product_id
+  where od.order_id = cust_orders_detail.order_id
+$$ LANGUAGE plpgsql;
+
+-- function cust_orders_orders
+CREATE FUNCTION cust_orders_orders(customer_id CHAR, OUT order_id INTEGER, OUT order_date TIMESTAMP, OUT required_date TIMESTAMP, OUT shipped_date TIMESTAMP) AS $$
+select o.order_id, o.order_date, o.required_date, o.shipped_date
+  from orders o
+  where o.customer_id = cust_orders_orders.customer_id
+  order by o.order_id
+$$ LANGUAGE plpgsql;
+
+-- function employee_sales_by_country
+CREATE FUNCTION employee_sales_by_country(beginning_date TIMESTAMP, ending_date TIMESTAMP, OUT country VARCHAR, OUT last_name VARCHAR, OUT first_name VARCHAR, OUT shipped_date TIMESTAMP, OUT order_id INTEGER, OUT sale_amount MONEY) AS $$
+select e.country, e.last_name, e.first_name, o.shipped_date, o.order_id, s.subtotal
+  from employees e
+    join orders o on e.employee_id = o.employee_id
+    join order_subtotals s on o.order_id = s.order_id
+  where o.shipped_date between beginning_date and ending_date
+$$ LANGUAGE plpgsql;
+
+-- function sales_by_category
+CREATE FUNCTION sales_by_category(category_name VARCHAR, ord_year VARCHAR, OUT product_name VARCHAR, OUT total_purchase NUMERIC) AS $$
+begin
+  if ord_year not in ('1996', '1997', '1998') then
+    ord_year := '1998';
+  end if;
+  return query
+    select p.product_name,
+      round(sum((od.quantity * (1 - od.discount) * od.unit_price::numeric)::numeric(14, 2)), 0)
+    from order_details od, orders o, products p, categories c
+    where od.order_id = o.order_id
+      and od.product_id = p.product_id
+      and p.category_id = c.category_id
+      and c.category_name = sales_by_category.category_name
+      and to_char(o.order_date, 'YYYY') = ord_year
+    group by p.product_name
+    order by p.product_name;
+end
+$$ LANGUAGE plpgsql;
+
+-- function sales_by_year
+CREATE FUNCTION sales_by_year(beginning_date TIMESTAMP, ending_date TIMESTAMP, OUT shipped_date TIMESTAMP, OUT order_id INTEGER, OUT subtotal MONEY, OUT year TEXT) AS $$
+select o.shipped_date, o.order_id, s.subtotal, to_char(o.shipped_date, 'YYYY')
+  from orders o join order_subtotals s on o.order_id = s.order_id
+  where o.shipped_date between beginning_date and ending_date
+$$ LANGUAGE plpgsql;
+
+-- function ten_most_expensive_products
+CREATE FUNCTION ten_most_expensive_products(OUT ten_most_expensive_products VARCHAR, OUT unit_price MONEY) AS $$
+select product_name, unit_price from products order by unit_price desc limit 10
+$$ LANGUAGE plpgsql;

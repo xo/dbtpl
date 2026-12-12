@@ -85,11 +85,11 @@ func (t *Territory) Upsert(ctx context.Context, db DB) error {
 		return logerror(&ErrUpsertFailed{ErrMarkedForDeletion})
 	}
 	// upsert
-	const sqlstr = `MERGE northwind.territoriest ` +
+	const sqlstr = `MERGE INTO northwind.territories t ` +
 		`USING (` +
 		`SELECT :1 territory_id, :2 territory_description, :3 region_id ` +
 		`FROM DUAL ) s ` +
-		`ON s.territory_id = t.territory_id ` +
+		`ON (s.territory_id = t.territory_id) ` +
 		`WHEN MATCHED THEN ` +
 		`UPDATE SET ` +
 		`t.territory_description = s.territory_description, t.region_id = s.region_id ` +
@@ -98,7 +98,7 @@ func (t *Territory) Upsert(ctx context.Context, db DB) error {
 		`territory_id, territory_description, region_id` +
 		`) VALUES (` +
 		`s.territory_id, s.territory_description, s.region_id` +
-		`);`
+		`)`
 	// run
 	logf(sqlstr, t.TerritoryID, t.TerritoryDescription, t.RegionID)
 	if _, err := db.ExecContext(ctx, sqlstr, t.TerritoryID, t.TerritoryDescription, t.RegionID); err != nil {
@@ -132,7 +132,7 @@ func (t *Territory) Delete(ctx context.Context, db DB) error {
 
 // TerritoryByTerritoryID retrieves a row from 'northwind.territories' as a [Territory].
 //
-// Generated from index 'territories_pkey'.
+// Generated from index 'pk_territories'.
 func TerritoryByTerritoryID(ctx context.Context, db DB, territoryID string) (*Territory, error) {
 	// query
 	const sqlstr = `SELECT ` +
@@ -150,9 +150,9 @@ func TerritoryByTerritoryID(ctx context.Context, db DB, territoryID string) (*Te
 	return &t, nil
 }
 
-// Region returns the Region associated with the [Territory]'s (RegionID).
+// Region returns the [Region] associated with the [Territory]'s (RegionID).
 //
-// Generated from foreign key 'territories_region_id_fkey'.
+// Generated from foreign key 'fk_territories_region'.
 func (t *Territory) Region(ctx context.Context, db DB) (*Region, error) {
 	return RegionByRegionID(ctx, db, t.RegionID)
 }

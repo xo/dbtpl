@@ -33,17 +33,24 @@ func (r *Region) Insert(ctx context.Context, db DB) error {
 	case r._deleted: // deleted
 		return logerror(&ErrInsertFailed{ErrMarkedForDeletion})
 	}
-	// insert (manual)
+	// insert (primary key generated and returned by database)
 	const sqlstr = `INSERT INTO region (` +
-		`region_id, region_description` +
+		`region_description` +
 		`) VALUES (` +
-		`$1, $2` +
+		`$1` +
 		`)`
 	// run
-	logf(sqlstr, r.RegionID, r.RegionDescription)
-	if _, err := db.ExecContext(ctx, sqlstr, r.RegionID, r.RegionDescription); err != nil {
+	logf(sqlstr, r.RegionDescription)
+	res, err := db.ExecContext(ctx, sqlstr, r.RegionDescription)
+	if err != nil {
 		return logerror(err)
 	}
+	// retrieve id
+	id, err := res.LastInsertId()
+	if err != nil {
+		return logerror(err)
+	} // set primary key
+	r.RegionID = int(id)
 	// set exists
 	r._exists = true
 	return nil
@@ -125,7 +132,7 @@ func (r *Region) Delete(ctx context.Context, db DB) error {
 
 // RegionByRegionID retrieves a row from 'region' as a [Region].
 //
-// Generated from index 'sqlite_autoindex_region_1'.
+// Generated from index 'region_region_id_pkey'.
 func RegionByRegionID(ctx context.Context, db DB, regionID int) (*Region, error) {
 	// query
 	const sqlstr = `SELECT ` +

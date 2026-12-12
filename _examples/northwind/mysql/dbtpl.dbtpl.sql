@@ -2,16 +2,26 @@
 
 -- table categories
 CREATE TABLE categories (
-  category_id SMALLINT(6) NOT NULL,
+  category_id INT AUTO_INCREMENT,
   category_name VARCHAR(15) NOT NULL,
   description TEXT,
-  picture BLOB,
+  picture LONGBLOB,
   PRIMARY KEY (category_id)
+) ENGINE=InnoDB;
+
+-- index categories_category_name_idx
+CREATE INDEX categories_category_name_idx ON categories (category_name);
+
+-- table customer_demographics
+CREATE TABLE customer_demographics (
+  customer_type_id CHAR(10) NOT NULL,
+  customer_desc TEXT,
+  PRIMARY KEY (customer_type_id)
 ) ENGINE=InnoDB;
 
 -- table customers
 CREATE TABLE customers (
-  customer_id CHAR(255) NOT NULL,
+  customer_id CHAR(5) NOT NULL,
   company_name VARCHAR(40) NOT NULL,
   contact_name VARCHAR(30),
   contact_title VARCHAR(30),
@@ -25,32 +35,37 @@ CREATE TABLE customers (
   PRIMARY KEY (customer_id)
 ) ENGINE=InnoDB;
 
--- table customer_demographics
-CREATE TABLE customer_demographics (
-  customer_type_id CHAR(255) NOT NULL,
-  customer_desc TEXT,
-  PRIMARY KEY (customer_type_id)
-) ENGINE=InnoDB;
+-- index customers_city_idx
+CREATE INDEX customers_city_idx ON customers (city);
+
+-- index customers_company_name_idx
+CREATE INDEX customers_company_name_idx ON customers (company_name);
+
+-- index customers_postal_code_idx
+CREATE INDEX customers_postal_code_idx ON customers (postal_code);
+
+-- index customers_region_idx
+CREATE INDEX customers_region_idx ON customers (region);
 
 -- table customer_customer_demo
 CREATE TABLE customer_customer_demo (
-  customer_id CHAR(255) NOT NULL REFERENCES customers (customer_id),
-  customer_type_id CHAR(255) NOT NULL REFERENCES customer_demographics (customer_type_id),
+  customer_id CHAR(5) NOT NULL REFERENCES customers (customer_id),
+  customer_type_id CHAR(10) NOT NULL REFERENCES customer_demographics (customer_type_id),
   PRIMARY KEY (customer_id, customer_type_id)
 ) ENGINE=InnoDB;
 
--- index customer_type_id
-CREATE INDEX customer_type_id ON customer_customer_demo (customer_type_id);
+-- index fk_customer_customer_demo
+CREATE INDEX fk_customer_customer_demo ON customer_customer_demo (customer_type_id);
 
 -- table employees
 CREATE TABLE employees (
-  employee_id SMALLINT(6) NOT NULL,
+  employee_id INT AUTO_INCREMENT,
   last_name VARCHAR(20) NOT NULL,
   first_name VARCHAR(10) NOT NULL,
   title VARCHAR(30),
   title_of_courtesy VARCHAR(25),
-  birth_date DATE,
-  hire_date DATE,
+  birth_date DATETIME,
+  hire_date DATETIME,
   address VARCHAR(60),
   city VARCHAR(15),
   region VARCHAR(15),
@@ -58,47 +73,53 @@ CREATE TABLE employees (
   country VARCHAR(15),
   home_phone VARCHAR(24),
   extension VARCHAR(4),
-  photo BLOB,
+  photo LONGBLOB,
   notes TEXT,
-  reports_to SMALLINT(6) REFERENCES employees (employee_id),
+  reports_to INT REFERENCES employees (employee_id),
   photo_path VARCHAR(255),
   PRIMARY KEY (employee_id)
 ) ENGINE=InnoDB;
 
--- index reports_to
-CREATE INDEX reports_to ON employees (reports_to);
+-- index employees_last_name_idx
+CREATE INDEX employees_last_name_idx ON employees (last_name);
+
+-- index employees_postal_code_idx
+CREATE INDEX employees_postal_code_idx ON employees (postal_code);
+
+-- index fk_employees_employees
+CREATE INDEX fk_employees_employees ON employees (reports_to);
 
 -- table region
 CREATE TABLE region (
-  region_id SMALLINT(6) NOT NULL,
-  region_description CHAR(255) NOT NULL,
+  region_id INT NOT NULL,
+  region_description CHAR(50) NOT NULL,
   PRIMARY KEY (region_id)
 ) ENGINE=InnoDB;
 
 -- table territories
 CREATE TABLE territories (
   territory_id VARCHAR(20) NOT NULL,
-  territory_description CHAR(255) NOT NULL,
-  region_id SMALLINT(6) NOT NULL REFERENCES region (region_id),
+  territory_description CHAR(50) NOT NULL,
+  region_id INT NOT NULL REFERENCES region (region_id),
   PRIMARY KEY (territory_id)
 ) ENGINE=InnoDB;
 
--- index region_id
-CREATE INDEX region_id ON territories (region_id);
+-- index fk_territories_region
+CREATE INDEX fk_territories_region ON territories (region_id);
 
 -- table employee_territories
 CREATE TABLE employee_territories (
-  employee_id SMALLINT(6) NOT NULL REFERENCES employees (employee_id),
+  employee_id INT NOT NULL REFERENCES employees (employee_id),
   territory_id VARCHAR(20) NOT NULL REFERENCES territories (territory_id),
   PRIMARY KEY (employee_id, territory_id)
 ) ENGINE=InnoDB;
 
--- index territory_id
-CREATE INDEX territory_id ON employee_territories (territory_id);
+-- index fk_employee_territories_territories
+CREATE INDEX fk_employee_territories_territories ON employee_territories (territory_id);
 
 -- table shippers
 CREATE TABLE shippers (
-  shipper_id SMALLINT(6) NOT NULL,
+  shipper_id INT AUTO_INCREMENT,
   company_name VARCHAR(40) NOT NULL,
   phone VARCHAR(24),
   PRIMARY KEY (shipper_id)
@@ -106,14 +127,14 @@ CREATE TABLE shippers (
 
 -- table orders
 CREATE TABLE orders (
-  order_id SMALLINT(6) NOT NULL,
-  customer_id CHAR(255) REFERENCES customers (customer_id),
-  employee_id SMALLINT(6) REFERENCES employees (employee_id),
-  order_date DATE,
-  required_date DATE,
-  shipped_date DATE,
-  ship_via SMALLINT(6) REFERENCES shippers (shipper_id),
-  freight FLOAT,
+  order_id INT AUTO_INCREMENT,
+  customer_id CHAR(5) REFERENCES customers (customer_id),
+  employee_id INT REFERENCES employees (employee_id),
+  order_date DATETIME,
+  required_date DATETIME,
+  shipped_date DATETIME,
+  ship_via INT REFERENCES shippers (shipper_id),
+  freight DECIMAL(19, 4) DEFAULT (0),
   ship_name VARCHAR(40),
   ship_address VARCHAR(60),
   ship_city VARCHAR(15),
@@ -123,18 +144,33 @@ CREATE TABLE orders (
   PRIMARY KEY (order_id)
 ) ENGINE=InnoDB;
 
--- index customer_id
-CREATE INDEX customer_id ON orders (customer_id);
+-- index orders_customer_id_idx
+CREATE INDEX orders_customer_id_idx ON orders (customer_id);
 
--- index employee_id
-CREATE INDEX employee_id ON orders (employee_id);
+-- index orders_customers_orders_idx
+CREATE INDEX orders_customers_orders_idx ON orders (customer_id);
 
--- index ship_via
-CREATE INDEX ship_via ON orders (ship_via);
+-- index orders_employee_id_idx
+CREATE INDEX orders_employee_id_idx ON orders (employee_id);
+
+-- index orders_employees_orders_idx
+CREATE INDEX orders_employees_orders_idx ON orders (employee_id);
+
+-- index orders_order_date_idx
+CREATE INDEX orders_order_date_idx ON orders (order_date);
+
+-- index orders_ship_postal_code_idx
+CREATE INDEX orders_ship_postal_code_idx ON orders (ship_postal_code);
+
+-- index orders_shipped_date_idx
+CREATE INDEX orders_shipped_date_idx ON orders (shipped_date);
+
+-- index orders_shippers_orders_idx
+CREATE INDEX orders_shippers_orders_idx ON orders (ship_via);
 
 -- table suppliers
 CREATE TABLE suppliers (
-  supplier_id SMALLINT(6) NOT NULL,
+  supplier_id INT AUTO_INCREMENT,
   company_name VARCHAR(40) NOT NULL,
   contact_name VARCHAR(30),
   contact_title VARCHAR(30),
@@ -145,49 +181,193 @@ CREATE TABLE suppliers (
   country VARCHAR(15),
   phone VARCHAR(24),
   fax VARCHAR(24),
-  homepage TEXT,
+  home_page TEXT,
   PRIMARY KEY (supplier_id)
 ) ENGINE=InnoDB;
 
+-- index suppliers_company_name_idx
+CREATE INDEX suppliers_company_name_idx ON suppliers (company_name);
+
+-- index suppliers_postal_code_idx
+CREATE INDEX suppliers_postal_code_idx ON suppliers (postal_code);
+
 -- table products
 CREATE TABLE products (
-  product_id SMALLINT(6) NOT NULL,
+  product_id INT AUTO_INCREMENT,
   product_name VARCHAR(40) NOT NULL,
-  supplier_id SMALLINT(6) REFERENCES suppliers (supplier_id),
-  category_id SMALLINT(6) REFERENCES categories (category_id),
+  supplier_id INT REFERENCES suppliers (supplier_id),
+  category_id INT REFERENCES categories (category_id),
   quantity_per_unit VARCHAR(20),
-  unit_price FLOAT,
-  units_in_stock SMALLINT(6),
-  units_on_order SMALLINT(6),
-  reorder_level SMALLINT(6),
-  discontinued INT(11) NOT NULL,
+  unit_price DECIMAL(19, 4) DEFAULT (0),
+  units_in_stock SMALLINT DEFAULT (0),
+  units_on_order SMALLINT DEFAULT (0),
+  reorder_level SMALLINT DEFAULT (0),
+  discontinued SMALLINT DEFAULT (0) NOT NULL,
   PRIMARY KEY (product_id)
 ) ENGINE=InnoDB;
 
--- index category_id
-CREATE INDEX category_id ON products (category_id);
+-- index products_categories_products_idx
+CREATE INDEX products_categories_products_idx ON products (category_id);
 
--- index supplier_id
-CREATE INDEX supplier_id ON products (supplier_id);
+-- index products_category_id_idx
+CREATE INDEX products_category_id_idx ON products (category_id);
+
+-- index products_name_ft_idx
+CREATE INDEX products_name_ft_idx ON products (product_name);
+
+-- index products_product_name_idx
+CREATE INDEX products_product_name_idx ON products (product_name);
+
+-- index products_supplier_id_idx
+CREATE INDEX products_supplier_id_idx ON products (supplier_id);
+
+-- index products_suppliers_products_idx
+CREATE INDEX products_suppliers_products_idx ON products (supplier_id);
 
 -- table order_details
 CREATE TABLE order_details (
-  order_id SMALLINT(6) NOT NULL REFERENCES orders (order_id),
-  product_id SMALLINT(6) NOT NULL REFERENCES products (product_id),
-  unit_price FLOAT NOT NULL,
-  quantity SMALLINT(6) NOT NULL,
-  discount FLOAT NOT NULL,
+  order_id INT NOT NULL REFERENCES orders (order_id),
+  product_id INT NOT NULL REFERENCES products (product_id),
+  unit_price DECIMAL(19, 4) DEFAULT (0) NOT NULL,
+  quantity SMALLINT DEFAULT (1) NOT NULL,
+  discount FLOAT DEFAULT (0) NOT NULL,
   PRIMARY KEY (order_id, product_id)
 ) ENGINE=InnoDB;
 
--- index product_id
-CREATE INDEX product_id ON order_details (product_id);
+-- index order_details_order_id_idx
+CREATE INDEX order_details_order_id_idx ON order_details (order_id);
 
--- table us_states
-CREATE TABLE us_states (
-  state_id SMALLINT(6) NOT NULL,
-  state_name VARCHAR(100),
-  state_abbr VARCHAR(2),
-  state_region VARCHAR(50),
-  PRIMARY KEY (state_id)
+-- index order_details_orders_order_details_idx
+CREATE INDEX order_details_orders_order_details_idx ON order_details (order_id);
+
+-- index order_details_product_id_idx
+CREATE INDEX order_details_product_id_idx ON order_details (product_id);
+
+-- index order_details_products_order_details_idx
+CREATE INDEX order_details_products_order_details_idx ON order_details (product_id);
+
+-- table sales_by_country
+CREATE TABLE sales_by_country (
+  country VARCHAR(15),
+  orders BIGINT DEFAULT 0 NOT NULL,
+  sales DOUBLE,
+  UNIQUE (country)
 ) ENGINE=InnoDB;
+
+-- view alphabetical_list_of_products
+CREATE VIEW alphabetical_list_of_products AS
+select `northwind`.`products`.`product_id` AS `product_id`,`northwind`.`products`.`product_name` AS `product_name`,`northwind`.`products`.`supplier_id` AS `supplier_id`,`northwind`.`products`.`category_id` AS `category_id`,`northwind`.`products`.`quantity_per_unit` AS `quantity_per_unit`,`northwind`.`products`.`unit_price` AS `unit_price`,`northwind`.`products`.`units_in_stock` AS `units_in_stock`,`northwind`.`products`.`units_on_order` AS `units_on_order`,`northwind`.`products`.`reorder_level` AS `reorder_level`,`northwind`.`products`.`discontinued` AS `discontinued`,`northwind`.`categories`.`category_name` AS `category_name` from (`northwind`.`categories` join `northwind`.`products` on((`northwind`.`categories`.`category_id` = `northwind`.`products`.`category_id`))) where (`northwind`.`products`.`discontinued` = 0);
+
+-- view category_sales_for_1997
+CREATE VIEW category_sales_for_1997 AS
+select `northwind`.`product_sales_for_1997`.`category_name` AS `category_name`,sum(`northwind`.`product_sales_for_1997`.`product_sales`) AS `category_sales` from `northwind`.`product_sales_for_1997` group by `northwind`.`product_sales_for_1997`.`category_name`;
+
+-- view current_product_list
+CREATE VIEW current_product_list AS
+select `product_list`.`product_id` AS `product_id`,`product_list`.`product_name` AS `product_name` from `northwind`.`products` `product_list` where (`product_list`.`discontinued` = 0);
+
+-- view customer_and_suppliers_by_city
+CREATE VIEW customer_and_suppliers_by_city AS
+select `northwind`.`customers`.`city` AS `city`,`northwind`.`customers`.`company_name` AS `company_name`,`northwind`.`customers`.`contact_name` AS `contact_name`,'Customers' AS `relationship` from `northwind`.`customers` union select `northwind`.`suppliers`.`city` AS `city`,`northwind`.`suppliers`.`company_name` AS `company_name`,`northwind`.`suppliers`.`contact_name` AS `contact_name`,'Suppliers' AS `Suppliers` from `northwind`.`suppliers`;
+
+-- view invoices
+CREATE VIEW invoices AS
+select `northwind`.`orders`.`ship_name` AS `ship_name`,`northwind`.`orders`.`ship_address` AS `ship_address`,`northwind`.`orders`.`ship_city` AS `ship_city`,`northwind`.`orders`.`ship_region` AS `ship_region`,`northwind`.`orders`.`ship_postal_code` AS `ship_postal_code`,`northwind`.`orders`.`ship_country` AS `ship_country`,`northwind`.`orders`.`customer_id` AS `customer_id`,`northwind`.`customers`.`company_name` AS `customer_name`,`northwind`.`customers`.`address` AS `address`,`northwind`.`customers`.`city` AS `city`,`northwind`.`customers`.`region` AS `region`,`northwind`.`customers`.`postal_code` AS `postal_code`,`northwind`.`customers`.`country` AS `country`,concat(`northwind`.`employees`.`first_name`,' ',`northwind`.`employees`.`last_name`) AS `salesperson`,`northwind`.`orders`.`order_id` AS `order_id`,`northwind`.`orders`.`order_date` AS `order_date`,`northwind`.`orders`.`required_date` AS `required_date`,`northwind`.`orders`.`shipped_date` AS `shipped_date`,`northwind`.`shippers`.`company_name` AS `shipper_name`,`northwind`.`order_details`.`product_id` AS `product_id`,`northwind`.`products`.`product_name` AS `product_name`,`northwind`.`order_details`.`unit_price` AS `unit_price`,`northwind`.`order_details`.`quantity` AS `quantity`,`northwind`.`order_details`.`discount` AS `discount`,round(((`northwind`.`order_details`.`unit_price` * `northwind`.`order_details`.`quantity`) * (1 - `northwind`.`order_details`.`discount`)),2) AS `extended_price`,`northwind`.`orders`.`freight` AS `freight` from (`northwind`.`shippers` join (`northwind`.`products` join ((`northwind`.`employees` join (`northwind`.`customers` join `northwind`.`orders` on((`northwind`.`customers`.`customer_id` = `northwind`.`orders`.`customer_id`))) on((`northwind`.`employees`.`employee_id` = `northwind`.`orders`.`employee_id`))) join `northwind`.`order_details` on((`northwind`.`orders`.`order_id` = `northwind`.`order_details`.`order_id`))) on((`northwind`.`products`.`product_id` = `northwind`.`order_details`.`product_id`))) on((`northwind`.`shippers`.`shipper_id` = `northwind`.`orders`.`ship_via`)));
+
+-- view order_details_extended
+CREATE VIEW order_details_extended AS
+select `northwind`.`order_details`.`order_id` AS `order_id`,`northwind`.`order_details`.`product_id` AS `product_id`,`northwind`.`products`.`product_name` AS `product_name`,`northwind`.`order_details`.`unit_price` AS `unit_price`,`northwind`.`order_details`.`quantity` AS `quantity`,`northwind`.`order_details`.`discount` AS `discount`,round(((`northwind`.`order_details`.`unit_price` * `northwind`.`order_details`.`quantity`) * (1 - `northwind`.`order_details`.`discount`)),2) AS `extended_price` from (`northwind`.`products` join `northwind`.`order_details` on((`northwind`.`products`.`product_id` = `northwind`.`order_details`.`product_id`)));
+
+-- view order_subtotals
+CREATE VIEW order_subtotals AS
+select `northwind`.`order_details`.`order_id` AS `order_id`,sum(round(((`northwind`.`order_details`.`unit_price` * `northwind`.`order_details`.`quantity`) * (1 - `northwind`.`order_details`.`discount`)),2)) AS `subtotal` from `northwind`.`order_details` group by `northwind`.`order_details`.`order_id`;
+
+-- view orders_qry
+CREATE VIEW orders_qry AS
+select `northwind`.`orders`.`order_id` AS `order_id`,`northwind`.`orders`.`customer_id` AS `customer_id`,`northwind`.`orders`.`employee_id` AS `employee_id`,`northwind`.`orders`.`order_date` AS `order_date`,`northwind`.`orders`.`required_date` AS `required_date`,`northwind`.`orders`.`shipped_date` AS `shipped_date`,`northwind`.`orders`.`ship_via` AS `ship_via`,`northwind`.`orders`.`freight` AS `freight`,`northwind`.`orders`.`ship_name` AS `ship_name`,`northwind`.`orders`.`ship_address` AS `ship_address`,`northwind`.`orders`.`ship_city` AS `ship_city`,`northwind`.`orders`.`ship_region` AS `ship_region`,`northwind`.`orders`.`ship_postal_code` AS `ship_postal_code`,`northwind`.`orders`.`ship_country` AS `ship_country`,`northwind`.`customers`.`company_name` AS `company_name`,`northwind`.`customers`.`address` AS `address`,`northwind`.`customers`.`city` AS `city`,`northwind`.`customers`.`region` AS `region`,`northwind`.`customers`.`postal_code` AS `postal_code`,`northwind`.`customers`.`country` AS `country` from (`northwind`.`customers` join `northwind`.`orders` on((`northwind`.`customers`.`customer_id` = `northwind`.`orders`.`customer_id`)));
+
+-- view product_sales_for_1997
+CREATE VIEW product_sales_for_1997 AS
+select `northwind`.`categories`.`category_name` AS `category_name`,`northwind`.`products`.`product_name` AS `product_name`,sum(round(((`northwind`.`order_details`.`unit_price` * `northwind`.`order_details`.`quantity`) * (1 - `northwind`.`order_details`.`discount`)),2)) AS `product_sales` from ((`northwind`.`categories` join `northwind`.`products` on((`northwind`.`categories`.`category_id` = `northwind`.`products`.`category_id`))) join (`northwind`.`orders` join `northwind`.`order_details` on((`northwind`.`orders`.`order_id` = `northwind`.`order_details`.`order_id`))) on((`northwind`.`products`.`product_id` = `northwind`.`order_details`.`product_id`))) where (`northwind`.`orders`.`shipped_date` between '1997-01-01' and '1997-12-31') group by `northwind`.`categories`.`category_name`,`northwind`.`products`.`product_name`;
+
+-- view products_above_average_price
+CREATE VIEW products_above_average_price AS
+select `northwind`.`products`.`product_name` AS `product_name`,`northwind`.`products`.`unit_price` AS `unit_price` from `northwind`.`products` where (`northwind`.`products`.`unit_price` > (select avg(`northwind`.`products`.`unit_price`) from `northwind`.`products`));
+
+-- view products_by_category
+CREATE VIEW products_by_category AS
+select `northwind`.`categories`.`category_name` AS `category_name`,`northwind`.`products`.`product_name` AS `product_name`,`northwind`.`products`.`quantity_per_unit` AS `quantity_per_unit`,`northwind`.`products`.`units_in_stock` AS `units_in_stock`,`northwind`.`products`.`discontinued` AS `discontinued` from (`northwind`.`categories` join `northwind`.`products` on((`northwind`.`categories`.`category_id` = `northwind`.`products`.`category_id`))) where (`northwind`.`products`.`discontinued` <> 1);
+
+-- view quarterly_orders
+CREATE VIEW quarterly_orders AS
+select distinct `northwind`.`customers`.`customer_id` AS `customer_id`,`northwind`.`customers`.`company_name` AS `company_name`,`northwind`.`customers`.`city` AS `city`,`northwind`.`customers`.`country` AS `country` from (`northwind`.`orders` left join `northwind`.`customers` on((`northwind`.`customers`.`customer_id` = `northwind`.`orders`.`customer_id`))) where (`northwind`.`orders`.`order_date` between '1997-01-01' and '1997-12-31');
+
+-- view sales_by_category
+CREATE VIEW sales_by_category AS
+select `northwind`.`categories`.`category_id` AS `category_id`,`northwind`.`categories`.`category_name` AS `category_name`,`northwind`.`products`.`product_name` AS `product_name`,sum(`northwind`.`order_details_extended`.`extended_price`) AS `product_sales` from (`northwind`.`categories` join (`northwind`.`products` join (`northwind`.`orders` join `northwind`.`order_details_extended` on((`northwind`.`orders`.`order_id` = `northwind`.`order_details_extended`.`order_id`))) on((`northwind`.`products`.`product_id` = `northwind`.`order_details_extended`.`product_id`))) on((`northwind`.`categories`.`category_id` = `northwind`.`products`.`category_id`))) where (`northwind`.`orders`.`order_date` between '1997-01-01' and '1997-12-31') group by `northwind`.`categories`.`category_id`,`northwind`.`categories`.`category_name`,`northwind`.`products`.`product_name`;
+
+-- view sales_totals_by_amount
+CREATE VIEW sales_totals_by_amount AS
+select `northwind`.`order_subtotals`.`subtotal` AS `sale_amount`,`northwind`.`orders`.`order_id` AS `order_id`,`northwind`.`customers`.`company_name` AS `company_name`,`northwind`.`orders`.`shipped_date` AS `shipped_date` from (`northwind`.`customers` join (`northwind`.`orders` join `northwind`.`order_subtotals` on((`northwind`.`orders`.`order_id` = `northwind`.`order_subtotals`.`order_id`))) on((`northwind`.`customers`.`customer_id` = `northwind`.`orders`.`customer_id`))) where ((`northwind`.`order_subtotals`.`subtotal` > 2500) and (`northwind`.`orders`.`shipped_date` between '1997-01-01' and '1997-12-31'));
+
+-- view summary_of_sales_by_quarter
+CREATE VIEW summary_of_sales_by_quarter AS
+select `northwind`.`orders`.`shipped_date` AS `shipped_date`,`northwind`.`orders`.`order_id` AS `order_id`,`northwind`.`order_subtotals`.`subtotal` AS `subtotal` from (`northwind`.`orders` join `northwind`.`order_subtotals` on((`northwind`.`orders`.`order_id` = `northwind`.`order_subtotals`.`order_id`))) where (`northwind`.`orders`.`shipped_date` is not null);
+
+-- view summary_of_sales_by_year
+CREATE VIEW summary_of_sales_by_year AS
+select `northwind`.`orders`.`shipped_date` AS `shipped_date`,`northwind`.`orders`.`order_id` AS `order_id`,`northwind`.`order_subtotals`.`subtotal` AS `subtotal` from (`northwind`.`orders` join `northwind`.`order_subtotals` on((`northwind`.`orders`.`order_id` = `northwind`.`order_subtotals`.`order_id`))) where (`northwind`.`orders`.`shipped_date` is not null);
+
+-- procedure cust_order_hist
+CREATE PROCEDURE cust_order_hist(customer_id CHAR(5))
+select p.product_name, sum(od.quantity) as total
+  from products p, order_details od, orders o, customers c
+  where c.customer_id = customer_id
+    and c.customer_id = o.customer_id and o.order_id = od.order_id and od.product_id = p.product_id
+  group by p.product_name;
+
+-- procedure cust_orders_detail
+CREATE PROCEDURE cust_orders_detail(order_id INT)
+select p.product_name, round(od.unit_price, 2) as unit_price, od.quantity,
+    cast(od.discount * 100 as signed) as discount,
+    round(od.quantity * (1 - od.discount) * od.unit_price, 2) as extended_price
+  from products p join order_details od on od.product_id = p.product_id
+  where od.order_id = order_id;
+
+-- procedure cust_orders_orders
+CREATE PROCEDURE cust_orders_orders(customer_id CHAR(5))
+select o.order_id, o.order_date, o.required_date, o.shipped_date
+  from orders o
+  where o.customer_id = customer_id
+  order by o.order_id;
+
+-- procedure employee_sales_by_country
+CREATE PROCEDURE employee_sales_by_country(beginning_date DATETIME, ending_date DATETIME)
+select e.country, e.last_name, e.first_name, o.shipped_date, o.order_id, s.subtotal as sale_amount
+  from employees e
+    join orders o on e.employee_id = o.employee_id
+    join order_subtotals s on o.order_id = s.order_id
+  where o.shipped_date between beginning_date and ending_date;
+
+-- procedure sales_by_category
+CREATE PROCEDURE sales_by_category(category_name VARCHAR(15), ord_year VARCHAR(4))
+select p.product_name, round(sum(round(od.quantity * (1 - od.discount) * od.unit_price, 2)), 0) as total_purchase
+  from order_details od, orders o, products p, categories c
+  where od.order_id = o.order_id
+    and od.product_id = p.product_id
+    and p.category_id = c.category_id
+    and c.category_name = category_name
+    and date_format(o.order_date, '%Y') = if(ord_year in ('1996', '1997', '1998'), ord_year, '1998')
+  group by p.product_name
+  order by p.product_name;
+
+-- procedure sales_by_year
+CREATE PROCEDURE sales_by_year(beginning_date DATETIME, ending_date DATETIME)
+select o.shipped_date, o.order_id, s.subtotal, date_format(o.shipped_date, '%Y') as year
+  from orders o join order_subtotals s on o.order_id = s.order_id
+  where o.shipped_date between beginning_date and ending_date;
+
+-- procedure ten_most_expensive_products
+CREATE PROCEDURE ten_most_expensive_products()
+select product_name as ten_most_expensive_products, unit_price
+  from products order by unit_price desc limit 10;

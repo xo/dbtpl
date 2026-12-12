@@ -126,7 +126,7 @@ func (cd *CustomerDemographic) Delete(ctx context.Context, db DB) error {
 
 // CustomerDemographicByCustomerTypeID retrieves a row from 'public.customer_demographics' as a [CustomerDemographic].
 //
-// Generated from index 'customer_demographics_pkey'.
+// Generated from index 'pk_customer_demographics'.
 func CustomerDemographicByCustomerTypeID(ctx context.Context, db DB, customerTypeID string) (*CustomerDemographic, error) {
 	// query
 	const sqlstr = `SELECT ` +

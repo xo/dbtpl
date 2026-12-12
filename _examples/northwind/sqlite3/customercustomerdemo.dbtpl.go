@@ -92,16 +92,16 @@ func CustomerCustomerDemoByCustomerIDCustomerTypeID(ctx context.Context, db DB, 
 	return &ccd, nil
 }
 
-// Customer returns the Customer associated with the [CustomerCustomerDemo]'s (CustomerID).
+// Customer returns the [Customer] associated with the [CustomerCustomerDemo]'s (CustomerID).
 //
-// Generated from foreign key 'customer_customer_demo_customer_id_fkey'.
+// Generated from foreign key 'fk_customer_customer_demo_0'.
 func (ccd *CustomerCustomerDemo) Customer(ctx context.Context, db DB) (*Customer, error) {
 	return CustomerByCustomerID(ctx, db, ccd.CustomerID)
 }
 
-// CustomerDemographic returns the CustomerDemographic associated with the [CustomerCustomerDemo]'s (CustomerTypeID).
+// CustomerDemographic returns the [CustomerDemographic] associated with the [CustomerCustomerDemo]'s (CustomerTypeID).
 //
-// Generated from foreign key 'customer_customer_demo_customer_type_id_fkey'.
+// Generated from foreign key 'fk_customer_customer_demo_1'.
 func (ccd *CustomerCustomerDemo) CustomerDemographic(ctx context.Context, db DB) (*CustomerDemographic, error) {
 	return CustomerDemographicByCustomerTypeID(ctx, db, ccd.CustomerTypeID)
 }

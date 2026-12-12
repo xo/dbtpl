@@ -74,7 +74,7 @@ func (ccd *CustomerCustomerDemo) Delete(ctx context.Context, db DB) error {
 
 // CustomerCustomerDemoByCustomerIDCustomerTypeID retrieves a row from 'public.customer_customer_demo' as a [CustomerCustomerDemo].
 //
-// Generated from index 'customer_customer_demo_pkey'.
+// Generated from index 'pk_customer_customer_demo'.
 func CustomerCustomerDemoByCustomerIDCustomerTypeID(ctx context.Context, db DB, customerID, customerTypeID string) (*CustomerCustomerDemo, error) {
 	// query
 	const sqlstr = `SELECT ` +
@@ -92,16 +92,16 @@ func CustomerCustomerDemoByCustomerIDCustomerTypeID(ctx context.Context, db DB, 
 	return &ccd, nil
 }
 
-// Customer returns the Customer associated with the [CustomerCustomerDemo]'s (CustomerID).
+// CustomerDemographic returns the [CustomerDemographic] associated with the [CustomerCustomerDemo]'s (CustomerTypeID).
 //
-// Generated from foreign key 'customer_customer_demo_customer_id_fkey'.
-func (ccd *CustomerCustomerDemo) Customer(ctx context.Context, db DB) (*Customer, error) {
-	return CustomerByCustomerID(ctx, db, ccd.CustomerID)
-}
-
-// CustomerDemographic returns the CustomerDemographic associated with the [CustomerCustomerDemo]'s (CustomerTypeID).
-//
-// Generated from foreign key 'customer_customer_demo_customer_type_id_fkey'.
+// Generated from foreign key 'fk_customer_customer_demo'.
 func (ccd *CustomerCustomerDemo) CustomerDemographic(ctx context.Context, db DB) (*CustomerDemographic, error) {
 	return CustomerDemographicByCustomerTypeID(ctx, db, ccd.CustomerTypeID)
+}
+
+// Customer returns the [Customer] associated with the [CustomerCustomerDemo]'s (CustomerID).
+//
+// Generated from foreign key 'fk_customer_customer_demo_customers'.
+func (ccd *CustomerCustomerDemo) Customer(ctx context.Context, db DB) (*Customer, error) {
+	return CustomerByCustomerID(ctx, db, ccd.CustomerID)
 }

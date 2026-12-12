@@ -6,10 +6,10 @@ import (
 	"context"
 )
 
-// Region represents a row from 'northwind.region'.
+// Region represents a row from 'dbo.Region'.
 type Region struct {
-	RegionID          int16  `json:"region_id"`          // region_id
-	RegionDescription string `json:"region_description"` // region_description
+	RegionID          int    `json:"RegionID"`          // RegionID
+	RegionDescription string `json:"RegionDescription"` // RegionDescription
 	// xo fields
 	_exists, _deleted bool
 }
@@ -34,8 +34,8 @@ func (r *Region) Insert(ctx context.Context, db DB) error {
 		return logerror(&ErrInsertFailed{ErrMarkedForDeletion})
 	}
 	// insert (manual)
-	const sqlstr = `INSERT INTO northwind.region (` +
-		`region_id, region_description` +
+	const sqlstr = `INSERT INTO dbo.Region (` +
+		`RegionID, RegionDescription` +
 		`) VALUES (` +
 		`@p1, @p2` +
 		`)`
@@ -58,9 +58,9 @@ func (r *Region) Update(ctx context.Context, db DB) error {
 		return logerror(&ErrUpdateFailed{ErrMarkedForDeletion})
 	}
 	// update with primary key
-	const sqlstr = `UPDATE northwind.region SET ` +
-		`region_description = @p1 ` +
-		`WHERE region_id = @p2`
+	const sqlstr = `UPDATE dbo.Region SET ` +
+		`RegionDescription = @p1 ` +
+		`WHERE RegionID = @p2`
 	// run
 	logf(sqlstr, r.RegionDescription, r.RegionID)
 	if _, err := db.ExecContext(ctx, sqlstr, r.RegionDescription, r.RegionID); err != nil {
@@ -84,19 +84,19 @@ func (r *Region) Upsert(ctx context.Context, db DB) error {
 		return logerror(&ErrUpsertFailed{ErrMarkedForDeletion})
 	}
 	// upsert
-	const sqlstr = `MERGE northwind.region AS t ` +
+	const sqlstr = `MERGE dbo.Region AS t ` +
 		`USING (` +
-		`SELECT @p1 region_id, @p2 region_description ` +
+		`SELECT @p1 RegionID, @p2 RegionDescription ` +
 		`) AS s ` +
-		`ON s.region_id = t.region_id ` +
+		`ON s.RegionID = t.RegionID ` +
 		`WHEN MATCHED THEN ` +
 		`UPDATE SET ` +
-		`t.region_description = s.region_description ` +
+		`t.RegionDescription = s.RegionDescription ` +
 		`WHEN NOT MATCHED THEN ` +
 		`INSERT (` +
-		`region_id, region_description` +
+		`RegionID, RegionDescription` +
 		`) VALUES (` +
-		`s.region_id, s.region_description` +
+		`s.RegionID, s.RegionDescription` +
 		`);`
 	// run
 	logf(sqlstr, r.RegionID, r.RegionDescription)
@@ -117,8 +117,8 @@ func (r *Region) Delete(ctx context.Context, db DB) error {
 		return nil
 	}
 	// delete with single primary key
-	const sqlstr = `DELETE FROM northwind.region ` +
-		`WHERE region_id = @p1`
+	const sqlstr = `DELETE FROM dbo.Region ` +
+		`WHERE RegionID = @p1`
 	// run
 	logf(sqlstr, r.RegionID)
 	if _, err := db.ExecContext(ctx, sqlstr, r.RegionID); err != nil {
@@ -129,15 +129,15 @@ func (r *Region) Delete(ctx context.Context, db DB) error {
 	return nil
 }
 
-// RegionByRegionID retrieves a row from 'northwind.region' as a [Region].
+// RegionByRegionID retrieves a row from 'dbo.Region' as a [Region].
 //
-// Generated from index 'regions_pkey'.
-func RegionByRegionID(ctx context.Context, db DB, regionID int16) (*Region, error) {
+// Generated from index 'PK_Region'.
+func RegionByRegionID(ctx context.Context, db DB, regionID int) (*Region, error) {
 	// query
 	const sqlstr = `SELECT ` +
-		`region_id, region_description ` +
-		`FROM northwind.region ` +
-		`WHERE region_id = @p1`
+		`RegionID, RegionDescription ` +
+		`FROM dbo.Region ` +
+		`WHERE RegionID = @p1`
 	// run
 	logf(sqlstr, regionID)
 	r := Region{

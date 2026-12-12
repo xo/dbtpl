@@ -2,7 +2,7 @@
   "schemas": [
     {
       "type": "sqlite3",
-      "name": "northwind.db",
+      "name": "main",
       "tables": [
         {
           "type": "table",
@@ -11,9 +11,10 @@
             {
               "name": "category_id",
               "datatype": {
-                "type": "smallint"
+                "type": "integer"
               },
-              "is_primary": true
+              "is_primary": true,
+              "is_sequence": true
             },
             {
               "name": "category_name",
@@ -41,28 +42,41 @@
             {
               "name": "category_id",
               "datatype": {
-                "type": "smallint"
+                "type": "integer"
               },
-              "is_primary": true
+              "is_primary": true,
+              "is_sequence": true
             }
           ],
           "indexes": [
             {
-              "name": "sqlite_autoindex_categories_1",
+              "name": "categories_category_name_idx",
+              "fields": [
+                {
+                  "name": "category_name",
+                  "datatype": {
+                    "type": "varchar",
+                    "prec": 15
+                  }
+                }
+              ]
+            },
+            {
+              "name": "categories_category_id_pkey",
               "fields": [
                 {
                   "name": "category_id",
                   "datatype": {
-                    "type": "smallint"
+                    "type": "integer"
                   },
-                  "is_primary": true
+                  "is_primary": true,
+                  "is_sequence": true
                 }
               ],
               "is_unique": true,
               "is_primary": true
             }
-          ],
-          "manual": true
+          ]
         },
         {
           "type": "table",
@@ -72,7 +86,7 @@
               "name": "customer_id",
               "datatype": {
                 "type": "char",
-                "prec": 255
+                "prec": 5
               },
               "is_primary": true
             },
@@ -80,7 +94,7 @@
               "name": "customer_type_id",
               "datatype": {
                 "type": "char",
-                "prec": 255
+                "prec": 10
               },
               "is_primary": true
             }
@@ -90,7 +104,7 @@
               "name": "customer_id",
               "datatype": {
                 "type": "char",
-                "prec": 255
+                "prec": 5
               },
               "is_primary": true
             },
@@ -98,7 +112,7 @@
               "name": "customer_type_id",
               "datatype": {
                 "type": "char",
-                "prec": 255
+                "prec": 10
               },
               "is_primary": true
             }
@@ -111,7 +125,7 @@
                   "name": "customer_id",
                   "datatype": {
                     "type": "char",
-                    "prec": 255
+                    "prec": 5
                   },
                   "is_primary": true
                 },
@@ -119,7 +133,7 @@
                   "name": "customer_type_id",
                   "datatype": {
                     "type": "char",
-                    "prec": 255
+                    "prec": 10
                   },
                   "is_primary": true
                 }
@@ -130,13 +144,13 @@
           ],
           "foreign_keys": [
             {
-              "name": "customer_customer_demo_customer_id_fkey",
+              "name": "fk_customer_customer_demo_0",
               "column": [
                 {
                   "name": "customer_id",
                   "datatype": {
                     "type": "char",
-                    "prec": 255
+                    "prec": 5
                   },
                   "is_primary": true
                 }
@@ -147,20 +161,20 @@
                   "name": "customer_id",
                   "datatype": {
                     "type": "char",
-                    "prec": 255
+                    "prec": 5
                   },
                   "is_primary": true
                 }
               ]
             },
             {
-              "name": "customer_customer_demo_customer_type_id_fkey",
+              "name": "fk_customer_customer_demo_1",
               "column": [
                 {
                   "name": "customer_type_id",
                   "datatype": {
                     "type": "char",
-                    "prec": 255
+                    "prec": 10
                   },
                   "is_primary": true
                 }
@@ -171,7 +185,7 @@
                   "name": "customer_type_id",
                   "datatype": {
                     "type": "char",
-                    "prec": 255
+                    "prec": 10
                   },
                   "is_primary": true
                 }
@@ -188,7 +202,7 @@
               "name": "customer_type_id",
               "datatype": {
                 "type": "char",
-                "prec": 255
+                "prec": 10
               },
               "is_primary": true
             },
@@ -205,7 +219,7 @@
               "name": "customer_type_id",
               "datatype": {
                 "type": "char",
-                "prec": 255
+                "prec": 10
               },
               "is_primary": true
             }
@@ -218,7 +232,7 @@
                   "name": "customer_type_id",
                   "datatype": {
                     "type": "char",
-                    "prec": 255
+                    "prec": 10
                   },
                   "is_primary": true
                 }
@@ -237,7 +251,7 @@
               "name": "customer_id",
               "datatype": {
                 "type": "char",
-                "prec": 255
+                "prec": 5
               },
               "is_primary": true
             },
@@ -326,12 +340,63 @@
               "name": "customer_id",
               "datatype": {
                 "type": "char",
-                "prec": 255
+                "prec": 5
               },
               "is_primary": true
             }
           ],
           "indexes": [
+            {
+              "name": "customers_city_idx",
+              "fields": [
+                {
+                  "name": "city",
+                  "datatype": {
+                    "type": "varchar",
+                    "prec": 15,
+                    "nullable": true
+                  }
+                }
+              ]
+            },
+            {
+              "name": "customers_company_name_idx",
+              "fields": [
+                {
+                  "name": "company_name",
+                  "datatype": {
+                    "type": "varchar",
+                    "prec": 40
+                  }
+                }
+              ]
+            },
+            {
+              "name": "customers_postal_code_idx",
+              "fields": [
+                {
+                  "name": "postal_code",
+                  "datatype": {
+                    "type": "varchar",
+                    "prec": 10,
+                    "nullable": true
+                  }
+                }
+              ]
+            },
+            {
+              "name": "customers_region_idx",
+              "fields": [
+                {
+                  "name": "region",
+                  "datatype": {
+                    "type": "varchar",
+                    "prec": 15,
+                    "nullable": true
+                  }
+                }
+              ]
+            },
             {
               "name": "sqlite_autoindex_customers_1",
               "fields": [
@@ -339,7 +404,7 @@
                   "name": "customer_id",
                   "datatype": {
                     "type": "char",
-                    "prec": 255
+                    "prec": 5
                   },
                   "is_primary": true
                 }
@@ -357,7 +422,7 @@
             {
               "name": "employee_id",
               "datatype": {
-                "type": "smallint"
+                "type": "integer"
               },
               "is_primary": true
             },
@@ -374,7 +439,7 @@
             {
               "name": "employee_id",
               "datatype": {
-                "type": "smallint"
+                "type": "integer"
               },
               "is_primary": true
             },
@@ -394,7 +459,7 @@
                 {
                   "name": "employee_id",
                   "datatype": {
-                    "type": "smallint"
+                    "type": "integer"
                   },
                   "is_primary": true
                 },
@@ -413,29 +478,7 @@
           ],
           "foreign_keys": [
             {
-              "name": "employee_territories_employee_id_fkey",
-              "column": [
-                {
-                  "name": "employee_id",
-                  "datatype": {
-                    "type": "smallint"
-                  },
-                  "is_primary": true
-                }
-              ],
-              "ref_table": "employees",
-              "ref_column": [
-                {
-                  "name": "employee_id",
-                  "datatype": {
-                    "type": "smallint"
-                  },
-                  "is_primary": true
-                }
-              ]
-            },
-            {
-              "name": "employee_territories_territory_id_fkey",
+              "name": "fk_employee_territories_0",
               "column": [
                 {
                   "name": "territory_id",
@@ -457,6 +500,29 @@
                   "is_primary": true
                 }
               ]
+            },
+            {
+              "name": "fk_employee_territories_1",
+              "column": [
+                {
+                  "name": "employee_id",
+                  "datatype": {
+                    "type": "integer"
+                  },
+                  "is_primary": true
+                }
+              ],
+              "ref_table": "employees",
+              "ref_column": [
+                {
+                  "name": "employee_id",
+                  "datatype": {
+                    "type": "integer"
+                  },
+                  "is_primary": true,
+                  "is_sequence": true
+                }
+              ]
             }
           ],
           "manual": true
@@ -468,9 +534,10 @@
             {
               "name": "employee_id",
               "datatype": {
-                "type": "smallint"
+                "type": "integer"
               },
-              "is_primary": true
+              "is_primary": true,
+              "is_sequence": true
             },
             {
               "name": "last_name",
@@ -505,14 +572,14 @@
             {
               "name": "birth_date",
               "datatype": {
-                "type": "date",
+                "type": "datetime",
                 "nullable": true
               }
             },
             {
               "name": "hire_date",
               "datatype": {
-                "type": "date",
+                "type": "datetime",
                 "nullable": true
               }
             },
@@ -589,7 +656,7 @@
             {
               "name": "reports_to",
               "datatype": {
-                "type": "smallint",
+                "type": "integer",
                 "nullable": true
               }
             },
@@ -606,21 +673,48 @@
             {
               "name": "employee_id",
               "datatype": {
-                "type": "smallint"
+                "type": "integer"
               },
-              "is_primary": true
+              "is_primary": true,
+              "is_sequence": true
             }
           ],
           "indexes": [
             {
-              "name": "sqlite_autoindex_employees_1",
+              "name": "employees_last_name_idx",
+              "fields": [
+                {
+                  "name": "last_name",
+                  "datatype": {
+                    "type": "varchar",
+                    "prec": 20
+                  }
+                }
+              ]
+            },
+            {
+              "name": "employees_postal_code_idx",
+              "fields": [
+                {
+                  "name": "postal_code",
+                  "datatype": {
+                    "type": "varchar",
+                    "prec": 10,
+                    "nullable": true
+                  }
+                }
+              ]
+            },
+            {
+              "name": "employees_employee_id_pkey",
               "fields": [
                 {
                   "name": "employee_id",
                   "datatype": {
-                    "type": "smallint"
+                    "type": "integer"
                   },
-                  "is_primary": true
+                  "is_primary": true,
+                  "is_sequence": true
                 }
               ],
               "is_unique": true,
@@ -629,12 +723,12 @@
           ],
           "foreign_keys": [
             {
-              "name": "employees_reports_to_fkey",
+              "name": "fk_employees_0",
               "column": [
                 {
                   "name": "reports_to",
                   "datatype": {
-                    "type": "smallint",
+                    "type": "integer",
                     "nullable": true
                   }
                 }
@@ -644,9 +738,445 @@
                 {
                   "name": "employee_id",
                   "datatype": {
-                    "type": "smallint"
+                    "type": "integer"
                   },
+                  "is_primary": true,
+                  "is_sequence": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "name": "hr_departments",
+          "columns": [
+            {
+              "name": "department_id",
+              "datatype": {
+                "type": "integer"
+              },
+              "is_primary": true,
+              "is_sequence": true
+            },
+            {
+              "name": "code",
+              "datatype": {
+                "type": "char",
+                "prec": 4
+              }
+            },
+            {
+              "name": "name",
+              "datatype": {
+                "type": "text"
+              }
+            },
+            {
+              "name": "budget",
+              "datatype": {
+                "type": "numeric",
+                "prec": 14,
+                "scale": 2,
+                "nullable": true
+              }
+            },
+            {
+              "name": "head_count",
+              "datatype": {
+                "type": "smallint"
+              },
+              "default": "0"
+            },
+            {
+              "name": "cost_per_head",
+              "datatype": {
+                "type": "numeric",
+                "prec": 14,
+                "scale": 2,
+                "nullable": true
+              }
+            },
+            {
+              "name": "is_active",
+              "datatype": {
+                "type": "boolean"
+              },
+              "default": "1"
+            },
+            {
+              "name": "tags",
+              "datatype": {
+                "type": "text"
+              },
+              "default": "'[]'"
+            },
+            {
+              "name": "settings",
+              "datatype": {
+                "type": "text",
+                "nullable": true
+              }
+            },
+            {
+              "name": "office_street",
+              "datatype": {
+                "type": "text",
+                "nullable": true
+              }
+            },
+            {
+              "name": "office_city",
+              "datatype": {
+                "type": "text",
+                "nullable": true
+              }
+            },
+            {
+              "name": "office_postal_code",
+              "datatype": {
+                "type": "text",
+                "nullable": true
+              }
+            },
+            {
+              "name": "office_country",
+              "datatype": {
+                "type": "text",
+                "nullable": true
+              }
+            },
+            {
+              "name": "network",
+              "datatype": {
+                "type": "text",
+                "nullable": true
+              }
+            },
+            {
+              "name": "opened_on",
+              "datatype": {
+                "type": "date",
+                "nullable": true
+              }
+            },
+            {
+              "name": "review_every",
+              "datatype": {
+                "type": "text",
+                "nullable": true
+              }
+            },
+            {
+              "name": "created_at",
+              "datatype": {
+                "type": "timestamp"
+              },
+              "default": "current_timestamp"
+            },
+            {
+              "name": "updated_at",
+              "datatype": {
+                "type": "timestamp",
+                "nullable": true
+              }
+            }
+          ],
+          "primary_keys": [
+            {
+              "name": "department_id",
+              "datatype": {
+                "type": "integer"
+              },
+              "is_primary": true,
+              "is_sequence": true
+            }
+          ],
+          "indexes": [
+            {
+              "name": "hr_departments_active_idx",
+              "fields": [
+                {
+                  "name": "name",
+                  "datatype": {
+                    "type": "text"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "sqlite_autoindex_hr_departments_1",
+              "fields": [
+                {
+                  "name": "code",
+                  "datatype": {
+                    "type": "char",
+                    "prec": 4
+                  }
+                }
+              ],
+              "is_unique": true
+            },
+            {
+              "name": "hr_departments_department_id_pkey",
+              "fields": [
+                {
+                  "name": "department_id",
+                  "datatype": {
+                    "type": "integer"
+                  },
+                  "is_primary": true,
+                  "is_sequence": true
+                }
+              ],
+              "is_unique": true,
+              "is_primary": true
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "name": "hr_events",
+          "columns": [
+            {
+              "name": "event_id",
+              "datatype": {
+                "type": "integer"
+              },
+              "is_primary": true,
+              "is_sequence": true
+            },
+            {
+              "name": "happened_at",
+              "datatype": {
+                "type": "timestamp"
+              }
+            },
+            {
+              "name": "kind",
+              "datatype": {
+                "type": "text"
+              }
+            },
+            {
+              "name": "detail",
+              "datatype": {
+                "type": "text",
+                "nullable": true
+              }
+            }
+          ],
+          "primary_keys": [
+            {
+              "name": "event_id",
+              "datatype": {
+                "type": "integer"
+              },
+              "is_primary": true,
+              "is_sequence": true
+            }
+          ],
+          "indexes": [
+            {
+              "name": "hr_events_event_id_pkey",
+              "fields": [
+                {
+                  "name": "event_id",
+                  "datatype": {
+                    "type": "integer"
+                  },
+                  "is_primary": true,
+                  "is_sequence": true
+                }
+              ],
+              "is_unique": true,
+              "is_primary": true
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "name": "hr_staff",
+          "columns": [
+            {
+              "name": "staff_id",
+              "datatype": {
+                "type": "text"
+              },
+              "default": "lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' || substr(hex(randomblob(2)), 2) || '-' || substr('89ab', abs(random()) % 4 + 1, 1) || substr(hex(randomblob(2)), 2) || '-' || hex(randomblob(6)))",
+              "is_primary": true
+            },
+            {
+              "name": "employee_id",
+              "datatype": {
+                "type": "integer",
+                "nullable": true
+              }
+            },
+            {
+              "name": "department_id",
+              "datatype": {
+                "type": "integer"
+              }
+            },
+            {
+              "name": "email",
+              "datatype": {
+                "type": "text"
+              }
+            },
+            {
+              "name": "status",
+              "datatype": {
+                "type": "text"
+              },
+              "default": "'active'"
+            },
+            {
+              "name": "salary",
+              "datatype": {
+                "type": "numeric",
+                "prec": 19,
+                "scale": 4,
+                "nullable": true
+              }
+            },
+            {
+              "name": "rating",
+              "datatype": {
+                "type": "real",
+                "nullable": true
+              }
+            },
+            {
+              "name": "photo",
+              "datatype": {
+                "type": "blob",
+                "nullable": true
+              }
+            },
+            {
+              "name": "started",
+              "datatype": {
+                "type": "timestamp",
+                "nullable": true
+              }
+            },
+            {
+              "name": "ended",
+              "datatype": {
+                "type": "timestamp",
+                "nullable": true
+              }
+            },
+            {
+              "name": "notes",
+              "datatype": {
+                "type": "text",
+                "nullable": true
+              }
+            }
+          ],
+          "primary_keys": [
+            {
+              "name": "staff_id",
+              "datatype": {
+                "type": "text"
+              },
+              "default": "lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' || substr(hex(randomblob(2)), 2) || '-' || substr('89ab', abs(random()) % 4 + 1, 1) || substr(hex(randomblob(2)), 2) || '-' || hex(randomblob(6)))",
+              "is_primary": true
+            }
+          ],
+          "indexes": [
+            {
+              "name": "hr_staff_department_idx",
+              "fields": [
+                {
+                  "name": "department_id",
+                  "datatype": {
+                    "type": "integer"
+                  }
+                },
+                {
+                  "name": "status",
+                  "datatype": {
+                    "type": "text"
+                  },
+                  "default": "'active'"
+                }
+              ]
+            },
+            {
+              "name": "sqlite_autoindex_hr_staff_1",
+              "fields": [
+                {
+                  "name": "staff_id",
+                  "datatype": {
+                    "type": "text"
+                  },
+                  "default": "lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' || substr(hex(randomblob(2)), 2) || '-' || substr('89ab', abs(random()) % 4 + 1, 1) || substr(hex(randomblob(2)), 2) || '-' || hex(randomblob(6)))",
                   "is_primary": true
+                }
+              ],
+              "is_unique": true,
+              "is_primary": true
+            },
+            {
+              "name": "sqlite_autoindex_hr_staff_2",
+              "fields": [
+                {
+                  "name": "email",
+                  "datatype": {
+                    "type": "text"
+                  }
+                }
+              ],
+              "is_unique": true
+            }
+          ],
+          "foreign_keys": [
+            {
+              "name": "fk_hr_staff_0",
+              "column": [
+                {
+                  "name": "department_id",
+                  "datatype": {
+                    "type": "integer"
+                  }
+                }
+              ],
+              "ref_table": "hr_departments",
+              "ref_column": [
+                {
+                  "name": "department_id",
+                  "datatype": {
+                    "type": "integer"
+                  },
+                  "is_primary": true,
+                  "is_sequence": true
+                }
+              ]
+            },
+            {
+              "name": "fk_hr_staff_1",
+              "column": [
+                {
+                  "name": "employee_id",
+                  "datatype": {
+                    "type": "integer",
+                    "nullable": true
+                  }
+                }
+              ],
+              "ref_table": "employees",
+              "ref_column": [
+                {
+                  "name": "employee_id",
+                  "datatype": {
+                    "type": "integer"
+                  },
+                  "is_primary": true,
+                  "is_sequence": true
                 }
               ]
             }
@@ -660,67 +1190,118 @@
             {
               "name": "order_id",
               "datatype": {
-                "type": "smallint"
+                "type": "integer"
               },
               "is_primary": true
             },
             {
               "name": "product_id",
               "datatype": {
-                "type": "smallint"
+                "type": "integer"
               },
               "is_primary": true
             },
             {
               "name": "unit_price",
               "datatype": {
-                "type": "real"
-              }
+                "type": "numeric"
+              },
+              "default": "0"
             },
             {
               "name": "quantity",
               "datatype": {
                 "type": "smallint"
-              }
+              },
+              "default": "1"
             },
             {
               "name": "discount",
               "datatype": {
                 "type": "real"
-              }
+              },
+              "default": "0"
             }
           ],
           "primary_keys": [
             {
               "name": "order_id",
               "datatype": {
-                "type": "smallint"
+                "type": "integer"
               },
               "is_primary": true
             },
             {
               "name": "product_id",
               "datatype": {
-                "type": "smallint"
+                "type": "integer"
               },
               "is_primary": true
             }
           ],
           "indexes": [
             {
+              "name": "order_details_order_id_idx",
+              "fields": [
+                {
+                  "name": "order_id",
+                  "datatype": {
+                    "type": "integer"
+                  },
+                  "is_primary": true
+                }
+              ]
+            },
+            {
+              "name": "order_details_orders_order_details_idx",
+              "fields": [
+                {
+                  "name": "order_id",
+                  "datatype": {
+                    "type": "integer"
+                  },
+                  "is_primary": true
+                }
+              ]
+            },
+            {
+              "name": "order_details_product_id_idx",
+              "fields": [
+                {
+                  "name": "product_id",
+                  "datatype": {
+                    "type": "integer"
+                  },
+                  "is_primary": true
+                }
+              ]
+            },
+            {
+              "name": "order_details_products_order_details_idx",
+              "fields": [
+                {
+                  "name": "product_id",
+                  "datatype": {
+                    "type": "integer"
+                  },
+                  "is_primary": true
+                }
+              ]
+            },
+            {
               "name": "sqlite_autoindex_order_details_1",
               "fields": [
                 {
                   "name": "order_id",
                   "datatype": {
-                    "type": "smallint"
+                    "type": "integer"
                   },
                   "is_primary": true
                 },
                 {
                   "name": "product_id",
                   "datatype": {
-                    "type": "smallint"
+                    "type": "integer"
                   },
                   "is_primary": true
                 }
@@ -731,34 +1312,12 @@
           ],
           "foreign_keys": [
             {
-              "name": "order_details_order_id_fkey",
-              "column": [
-                {
-                  "name": "order_id",
-                  "datatype": {
-                    "type": "smallint"
-                  },
-                  "is_primary": true
-                }
-              ],
-              "ref_table": "orders",
-              "ref_column": [
-                {
-                  "name": "order_id",
-                  "datatype": {
-                    "type": "smallint"
-                  },
-                  "is_primary": true
-                }
-              ]
-            },
-            {
-              "name": "order_details_product_id_fkey",
+              "name": "fk_order_details_0",
               "column": [
                 {
                   "name": "product_id",
                   "datatype": {
-                    "type": "smallint"
+                    "type": "integer"
                   },
                   "is_primary": true
                 }
@@ -768,9 +1327,33 @@
                 {
                   "name": "product_id",
                   "datatype": {
-                    "type": "smallint"
+                    "type": "integer"
+                  },
+                  "is_primary": true,
+                  "is_sequence": true
+                }
+              ]
+            },
+            {
+              "name": "fk_order_details_1",
+              "column": [
+                {
+                  "name": "order_id",
+                  "datatype": {
+                    "type": "integer"
                   },
                   "is_primary": true
+                }
+              ],
+              "ref_table": "orders",
+              "ref_column": [
+                {
+                  "name": "order_id",
+                  "datatype": {
+                    "type": "integer"
+                  },
+                  "is_primary": true,
+                  "is_sequence": true
                 }
               ]
             }
@@ -784,59 +1367,61 @@
             {
               "name": "order_id",
               "datatype": {
-                "type": "smallint"
+                "type": "integer"
               },
-              "is_primary": true
+              "is_primary": true,
+              "is_sequence": true
             },
             {
               "name": "customer_id",
               "datatype": {
                 "type": "char",
-                "prec": 255,
+                "prec": 5,
                 "nullable": true
               }
             },
             {
               "name": "employee_id",
               "datatype": {
-                "type": "smallint",
+                "type": "integer",
                 "nullable": true
               }
             },
             {
               "name": "order_date",
               "datatype": {
-                "type": "date",
+                "type": "datetime",
                 "nullable": true
               }
             },
             {
               "name": "required_date",
               "datatype": {
-                "type": "date",
+                "type": "datetime",
                 "nullable": true
               }
             },
             {
               "name": "shipped_date",
               "datatype": {
-                "type": "date",
+                "type": "datetime",
                 "nullable": true
               }
             },
             {
               "name": "ship_via",
               "datatype": {
-                "type": "smallint",
+                "type": "integer",
                 "nullable": true
               }
             },
             {
               "name": "freight",
               "datatype": {
-                "type": "real",
+                "type": "numeric",
                 "nullable": true
-              }
+              },
+              "default": "0"
             },
             {
               "name": "ship_name",
@@ -891,21 +1476,122 @@
             {
               "name": "order_id",
               "datatype": {
-                "type": "smallint"
+                "type": "integer"
               },
-              "is_primary": true
+              "is_primary": true,
+              "is_sequence": true
             }
           ],
           "indexes": [
             {
-              "name": "sqlite_autoindex_orders_1",
+              "name": "orders_customer_id_idx",
+              "fields": [
+                {
+                  "name": "customer_id",
+                  "datatype": {
+                    "type": "char",
+                    "prec": 5,
+                    "nullable": true
+                  }
+                }
+              ]
+            },
+            {
+              "name": "orders_customers_orders_idx",
+              "fields": [
+                {
+                  "name": "customer_id",
+                  "datatype": {
+                    "type": "char",
+                    "prec": 5,
+                    "nullable": true
+                  }
+                }
+              ]
+            },
+            {
+              "name": "orders_employee_id_idx",
+              "fields": [
+                {
+                  "name": "employee_id",
+                  "datatype": {
+                    "type": "integer",
+                    "nullable": true
+                  }
+                }
+              ]
+            },
+            {
+              "name": "orders_employees_orders_idx",
+              "fields": [
+                {
+                  "name": "employee_id",
+                  "datatype": {
+                    "type": "integer",
+                    "nullable": true
+                  }
+                }
+              ]
+            },
+            {
+              "name": "orders_order_date_idx",
+              "fields": [
+                {
+                  "name": "order_date",
+                  "datatype": {
+                    "type": "datetime",
+                    "nullable": true
+                  }
+                }
+              ]
+            },
+            {
+              "name": "orders_ship_postal_code_idx",
+              "fields": [
+                {
+                  "name": "ship_postal_code",
+                  "datatype": {
+                    "type": "varchar",
+                    "prec": 10,
+                    "nullable": true
+                  }
+                }
+              ]
+            },
+            {
+              "name": "orders_shipped_date_idx",
+              "fields": [
+                {
+                  "name": "shipped_date",
+                  "datatype": {
+                    "type": "datetime",
+                    "nullable": true
+                  }
+                }
+              ]
+            },
+            {
+              "name": "orders_shippers_orders_idx",
+              "fields": [
+                {
+                  "name": "ship_via",
+                  "datatype": {
+                    "type": "integer",
+                    "nullable": true
+                  }
+                }
+              ]
+            },
+            {
+              "name": "orders_order_id_pkey",
               "fields": [
                 {
                   "name": "order_id",
                   "datatype": {
-                    "type": "smallint"
+                    "type": "integer"
                   },
-                  "is_primary": true
+                  "is_primary": true,
+                  "is_sequence": true
                 }
               ],
               "is_unique": true,
@@ -914,13 +1600,59 @@
           ],
           "foreign_keys": [
             {
-              "name": "orders_customer_id_fkey",
+              "name": "fk_orders_0",
+              "column": [
+                {
+                  "name": "ship_via",
+                  "datatype": {
+                    "type": "integer",
+                    "nullable": true
+                  }
+                }
+              ],
+              "ref_table": "shippers",
+              "ref_column": [
+                {
+                  "name": "shipper_id",
+                  "datatype": {
+                    "type": "integer"
+                  },
+                  "is_primary": true,
+                  "is_sequence": true
+                }
+              ]
+            },
+            {
+              "name": "fk_orders_1",
+              "column": [
+                {
+                  "name": "employee_id",
+                  "datatype": {
+                    "type": "integer",
+                    "nullable": true
+                  }
+                }
+              ],
+              "ref_table": "employees",
+              "ref_column": [
+                {
+                  "name": "employee_id",
+                  "datatype": {
+                    "type": "integer"
+                  },
+                  "is_primary": true,
+                  "is_sequence": true
+                }
+              ]
+            },
+            {
+              "name": "fk_orders_2",
               "column": [
                 {
                   "name": "customer_id",
                   "datatype": {
                     "type": "char",
-                    "prec": 255,
+                    "prec": 5,
                     "nullable": true
                   }
                 }
@@ -931,58 +1663,13 @@
                   "name": "customer_id",
                   "datatype": {
                     "type": "char",
-                    "prec": 255
-                  },
-                  "is_primary": true
-                }
-              ]
-            },
-            {
-              "name": "orders_employee_id_fkey",
-              "column": [
-                {
-                  "name": "employee_id",
-                  "datatype": {
-                    "type": "smallint",
-                    "nullable": true
-                  }
-                }
-              ],
-              "ref_table": "employees",
-              "ref_column": [
-                {
-                  "name": "employee_id",
-                  "datatype": {
-                    "type": "smallint"
-                  },
-                  "is_primary": true
-                }
-              ]
-            },
-            {
-              "name": "orders_ship_via_fkey",
-              "column": [
-                {
-                  "name": "ship_via",
-                  "datatype": {
-                    "type": "smallint",
-                    "nullable": true
-                  }
-                }
-              ],
-              "ref_table": "shippers",
-              "ref_column": [
-                {
-                  "name": "shipper_id",
-                  "datatype": {
-                    "type": "smallint"
+                    "prec": 5
                   },
                   "is_primary": true
                 }
               ]
             }
-          ],
-          "manual": true
+          ]
         },
         {
           "type": "table",
@@ -991,9 +1678,10 @@
             {
               "name": "product_id",
               "datatype": {
-                "type": "smallint"
+                "type": "integer"
               },
-              "is_primary": true
+              "is_primary": true,
+              "is_sequence": true
             },
             {
               "name": "product_name",
@@ -1005,14 +1693,14 @@
             {
               "name": "supplier_id",
               "datatype": {
-                "type": "smallint",
+                "type": "integer",
                 "nullable": true
               }
             },
             {
               "name": "category_id",
               "datatype": {
-                "type": "smallint",
+                "type": "integer",
                 "nullable": true
               }
             },
@@ -1027,57 +1715,124 @@
             {
               "name": "unit_price",
               "datatype": {
-                "type": "real",
+                "type": "numeric",
                 "nullable": true
-              }
+              },
+              "default": "0"
             },
             {
               "name": "units_in_stock",
               "datatype": {
                 "type": "smallint",
                 "nullable": true
-              }
+              },
+              "default": "0"
             },
             {
               "name": "units_on_order",
               "datatype": {
                 "type": "smallint",
                 "nullable": true
-              }
+              },
+              "default": "0"
             },
             {
               "name": "reorder_level",
               "datatype": {
                 "type": "smallint",
                 "nullable": true
-              }
+              },
+              "default": "0"
             },
             {
               "name": "discontinued",
               "datatype": {
-                "type": "integer"
-              }
+                "type": "smallint"
+              },
+              "default": "0"
             }
           ],
           "primary_keys": [
             {
               "name": "product_id",
               "datatype": {
-                "type": "smallint"
+                "type": "integer"
               },
-              "is_primary": true
+              "is_primary": true,
+              "is_sequence": true
             }
           ],
           "indexes": [
             {
-              "name": "sqlite_autoindex_products_1",
+              "name": "products_categories_products_idx",
+              "fields": [
+                {
+                  "name": "category_id",
+                  "datatype": {
+                    "type": "integer",
+                    "nullable": true
+                  }
+                }
+              ]
+            },
+            {
+              "name": "products_category_id_idx",
+              "fields": [
+                {
+                  "name": "category_id",
+                  "datatype": {
+                    "type": "integer",
+                    "nullable": true
+                  }
+                }
+              ]
+            },
+            {
+              "name": "products_product_name_idx",
+              "fields": [
+                {
+                  "name": "product_name",
+                  "datatype": {
+                    "type": "varchar",
+                    "prec": 40
+                  }
+                }
+              ]
+            },
+            {
+              "name": "products_supplier_id_idx",
+              "fields": [
+                {
+                  "name": "supplier_id",
+                  "datatype": {
+                    "type": "integer",
+                    "nullable": true
+                  }
+                }
+              ]
+            },
+            {
+              "name": "products_suppliers_products_idx",
+              "fields": [
+                {
+                  "name": "supplier_id",
+                  "datatype": {
+                    "type": "integer",
+                    "nullable": true
+                  }
+                }
+              ]
+            },
+            {
+              "name": "products_product_id_pkey",
               "fields": [
                 {
                   "name": "product_id",
                   "datatype": {
-                    "type": "smallint"
+                    "type": "integer"
                   },
-                  "is_primary": true
+                  "is_primary": true,
+                  "is_sequence": true
                 }
               ],
               "is_unique": true,
@@ -1086,34 +1841,12 @@
           ],
           "foreign_keys": [
             {
-              "name": "products_category_id_fkey",
-              "column": [
-                {
-                  "name": "category_id",
-                  "datatype": {
-                    "type": "smallint",
-                    "nullable": true
-                  }
-                }
-              ],
-              "ref_table": "categories",
-              "ref_column": [
-                {
-                  "name": "category_id",
-                  "datatype": {
-                    "type": "smallint"
-                  },
-                  "is_primary": true
-                }
-              ]
-            },
-            {
-              "name": "products_supplier_id_fkey",
+              "name": "fk_products_0",
               "column": [
                 {
                   "name": "supplier_id",
                   "datatype": {
-                    "type": "smallint",
+                    "type": "integer",
                     "nullable": true
                   }
                 }
@@ -1123,14 +1856,37 @@
                 {
                   "name": "supplier_id",
                   "datatype": {
-                    "type": "smallint"
+                    "type": "integer"
                   },
-                  "is_primary": true
+                  "is_primary": true,
+                  "is_sequence": true
+                }
+              ]
+            },
+            {
+              "name": "fk_products_1",
+              "column": [
+                {
+                  "name": "category_id",
+                  "datatype": {
+                    "type": "integer",
+                    "nullable": true
+                  }
+                }
+              ],
+              "ref_table": "categories",
+              "ref_column": [
+                {
+                  "name": "category_id",
+                  "datatype": {
+                    "type": "integer"
+                  },
+                  "is_primary": true,
+                  "is_sequence": true
                 }
               ]
             }
-          ],
-          "manual": true
+          ]
         },
         {
           "type": "table",
@@ -1139,15 +1895,16 @@
             {
               "name": "region_id",
               "datatype": {
-                "type": "smallint"
+                "type": "integer"
               },
-              "is_primary": true
+              "is_primary": true,
+              "is_sequence": true
             },
             {
               "name": "region_description",
               "datatype": {
                 "type": "char",
-                "prec": 255
+                "prec": 50
               }
             }
           ],
@@ -1155,25 +1912,67 @@
             {
               "name": "region_id",
               "datatype": {
-                "type": "smallint"
+                "type": "integer"
               },
-              "is_primary": true
+              "is_primary": true,
+              "is_sequence": true
             }
           ],
           "indexes": [
             {
-              "name": "sqlite_autoindex_region_1",
+              "name": "region_region_id_pkey",
               "fields": [
                 {
                   "name": "region_id",
                   "datatype": {
-                    "type": "smallint"
+                    "type": "integer"
                   },
-                  "is_primary": true
+                  "is_primary": true,
+                  "is_sequence": true
                 }
               ],
               "is_unique": true,
               "is_primary": true
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "name": "sales_by_country",
+          "columns": [
+            {
+              "name": "country",
+              "datatype": {
+                "type": "text",
+                "nullable": true
+              }
+            },
+            {
+              "name": "orders",
+              "datatype": {
+                "nullable": true
+              }
+            },
+            {
+              "name": "sales",
+              "datatype": {
+                "nullable": true
+              }
+            }
+          ],
+          "indexes": [
+            {
+              "name": "sales_by_country_country_idx",
+              "fields": [
+                {
+                  "name": "country",
+                  "datatype": {
+                    "type": "text",
+                    "nullable": true
+                  }
+                }
+              ],
+              "is_unique": true
             }
           ],
           "manual": true
@@ -1185,9 +1984,10 @@
             {
               "name": "shipper_id",
               "datatype": {
-                "type": "smallint"
+                "type": "integer"
               },
-              "is_primary": true
+              "is_primary": true,
+              "is_sequence": true
             },
             {
               "name": "company_name",
@@ -1209,28 +2009,29 @@
             {
               "name": "shipper_id",
               "datatype": {
-                "type": "smallint"
+                "type": "integer"
               },
-              "is_primary": true
+              "is_primary": true,
+              "is_sequence": true
             }
           ],
           "indexes": [
             {
-              "name": "sqlite_autoindex_shippers_1",
+              "name": "shippers_shipper_id_pkey",
               "fields": [
                 {
                   "name": "shipper_id",
                   "datatype": {
-                    "type": "smallint"
+                    "type": "integer"
                   },
-                  "is_primary": true
+                  "is_primary": true,
+                  "is_sequence": true
                 }
               ],
               "is_unique": true,
               "is_primary": true
             }
-          ],
-          "manual": true
+          ]
         },
         {
           "type": "table",
@@ -1239,9 +2040,10 @@
             {
               "name": "supplier_id",
               "datatype": {
-                "type": "smallint"
+                "type": "integer"
               },
-              "is_primary": true
+              "is_primary": true,
+              "is_sequence": true
             },
             {
               "name": "company_name",
@@ -1323,7 +2125,7 @@
               }
             },
             {
-              "name": "homepage",
+              "name": "home_page",
               "datatype": {
                 "type": "text",
                 "nullable": true
@@ -1334,28 +2136,54 @@
             {
               "name": "supplier_id",
               "datatype": {
-                "type": "smallint"
+                "type": "integer"
               },
-              "is_primary": true
+              "is_primary": true,
+              "is_sequence": true
             }
           ],
           "indexes": [
             {
-              "name": "sqlite_autoindex_suppliers_1",
+              "name": "suppliers_company_name_idx",
+              "fields": [
+                {
+                  "name": "company_name",
+                  "datatype": {
+                    "type": "varchar",
+                    "prec": 40
+                  }
+                }
+              ]
+            },
+            {
+              "name": "suppliers_postal_code_idx",
+              "fields": [
+                {
+                  "name": "postal_code",
+                  "datatype": {
+                    "type": "varchar",
+                    "prec": 10,
+                    "nullable": true
+                  }
+                }
+              ]
+            },
+            {
+              "name": "suppliers_supplier_id_pkey",
               "fields": [
                 {
                   "name": "supplier_id",
                   "datatype": {
-                    "type": "smallint"
+                    "type": "integer"
                   },
-                  "is_primary": true
+                  "is_primary": true,
+                  "is_sequence": true
                 }
               ],
               "is_unique": true,
               "is_primary": true
             }
-          ],
-          "manual": true
+          ]
         },
         {
           "type": "table",
@@ -1373,13 +2201,13 @@
               "name": "territory_description",
               "datatype": {
                 "type": "char",
-                "prec": 255
+                "prec": 50
               }
             },
             {
               "name": "region_id",
               "datatype": {
-                "type": "smallint"
+                "type": "integer"
               }
             }
           ],
@@ -1412,12 +2240,12 @@
           ],
           "foreign_keys": [
             {
-              "name": "territories_region_id_fkey",
+              "name": "fk_territories_0",
               "column": [
                 {
                   "name": "region_id",
                   "datatype": {
-                    "type": "smallint"
+                    "type": "integer"
                   }
                 }
               ],
@@ -1426,77 +2254,959 @@
                 {
                   "name": "region_id",
                   "datatype": {
-                    "type": "smallint"
+                    "type": "integer"
                   },
-                  "is_primary": true
+                  "is_primary": true,
+                  "is_sequence": true
                 }
               ]
             }
           ],
           "manual": true
-        },
+        }
+      ],
+      "views": [
         {
-          "type": "table",
-          "name": "us_states",
+          "type": "view",
+          "name": "alphabetical_list_of_products",
           "columns": [
             {
-              "name": "state_id",
+              "name": "product_id",
               "datatype": {
-                "type": "smallint"
-              },
-              "is_primary": true
-            },
-            {
-              "name": "state_name",
-              "datatype": {
-                "type": "varchar",
-                "prec": 100,
+                "type": "integer",
                 "nullable": true
               }
             },
             {
-              "name": "state_abbr",
+              "name": "product_name",
               "datatype": {
                 "type": "varchar",
-                "prec": 2,
+                "prec": 40,
                 "nullable": true
               }
             },
             {
-              "name": "state_region",
+              "name": "supplier_id",
+              "datatype": {
+                "type": "integer",
+                "nullable": true
+              }
+            },
+            {
+              "name": "category_id",
+              "datatype": {
+                "type": "integer",
+                "nullable": true
+              }
+            },
+            {
+              "name": "quantity_per_unit",
               "datatype": {
                 "type": "varchar",
-                "prec": 50,
+                "prec": 20,
+                "nullable": true
+              }
+            },
+            {
+              "name": "unit_price",
+              "datatype": {
+                "type": "numeric",
+                "nullable": true
+              }
+            },
+            {
+              "name": "units_in_stock",
+              "datatype": {
+                "type": "smallint",
+                "nullable": true
+              }
+            },
+            {
+              "name": "units_on_order",
+              "datatype": {
+                "type": "smallint",
+                "nullable": true
+              }
+            },
+            {
+              "name": "reorder_level",
+              "datatype": {
+                "type": "smallint",
+                "nullable": true
+              }
+            },
+            {
+              "name": "discontinued",
+              "datatype": {
+                "type": "smallint",
+                "nullable": true
+              }
+            },
+            {
+              "name": "category_name",
+              "datatype": {
+                "type": "varchar",
+                "prec": 15,
                 "nullable": true
               }
             }
           ],
-          "primary_keys": [
+          "manual": true,
+          "definition": "CREATE VIEW alphabetical_list_of_products as   select products.*, categories.category_name   from categories inner join products on categories.category_id = products.category_id   where (((products.discontinued)=0))"
+        },
+        {
+          "type": "view",
+          "name": "category_sales_for_1997",
+          "columns": [
             {
-              "name": "state_id",
+              "name": "category_name",
               "datatype": {
-                "type": "smallint"
-              },
-              "is_primary": true
-            }
-          ],
-          "indexes": [
+                "type": "varchar",
+                "prec": 15,
+                "nullable": true
+              }
+            },
             {
-              "name": "sqlite_autoindex_us_states_1",
-              "fields": [
-                {
-                  "name": "state_id",
-                  "datatype": {
-                    "type": "smallint"
-                  },
-                  "is_primary": true
-                }
-              ],
-              "is_unique": true,
-              "is_primary": true
+              "name": "category_sales",
+              "datatype": {
+                "nullable": true
+              }
             }
           ],
-          "manual": true
+          "manual": true,
+          "definition": "CREATE VIEW category_sales_for_1997 as   select product_sales_for_1997.category_name, sum(product_sales_for_1997.product_sales) as category_sales   from product_sales_for_1997   group by product_sales_for_1997.category_name"
+        },
+        {
+          "type": "view",
+          "name": "current_product_list",
+          "columns": [
+            {
+              "name": "product_id",
+              "datatype": {
+                "type": "integer",
+                "nullable": true
+              }
+            },
+            {
+              "name": "product_name",
+              "datatype": {
+                "type": "varchar",
+                "prec": 40,
+                "nullable": true
+              }
+            }
+          ],
+          "manual": true,
+          "definition": "CREATE VIEW current_product_list as   select product_list.product_id, product_list.product_name   from products as product_list   where (((product_list.discontinued)=0))"
+        },
+        {
+          "type": "view",
+          "name": "customer_and_suppliers_by_city",
+          "columns": [
+            {
+              "name": "city",
+              "datatype": {
+                "type": "varchar",
+                "prec": 15,
+                "nullable": true
+              }
+            },
+            {
+              "name": "company_name",
+              "datatype": {
+                "type": "varchar",
+                "prec": 40,
+                "nullable": true
+              }
+            },
+            {
+              "name": "contact_name",
+              "datatype": {
+                "type": "varchar",
+                "prec": 30,
+                "nullable": true
+              }
+            },
+            {
+              "name": "relationship",
+              "datatype": {
+                "nullable": true
+              }
+            }
+          ],
+          "manual": true,
+          "definition": "CREATE VIEW customer_and_suppliers_by_city as   select city, company_name, contact_name, 'Customers' as relationship   from customers   union select city, company_name, contact_name, 'Suppliers'   from suppliers"
+        },
+        {
+          "type": "view",
+          "name": "hr_active_departments",
+          "columns": [
+            {
+              "name": "code",
+              "datatype": {
+                "type": "char",
+                "prec": 4,
+                "nullable": true
+              }
+            },
+            {
+              "name": "name",
+              "datatype": {
+                "type": "text",
+                "nullable": true
+              }
+            },
+            {
+              "name": "budget",
+              "datatype": {
+                "type": "numeric",
+                "prec": 14,
+                "scale": 2,
+                "nullable": true
+              }
+            },
+            {
+              "name": "staff",
+              "datatype": {
+                "nullable": true
+              }
+            }
+          ],
+          "manual": true,
+          "definition": "CREATE VIEW hr_active_departments as   select d.code, d.name, d.budget, (select count(*) from hr_staff s where s.department_id = d.department_id) as staff   from hr_departments d   where d.is_active"
+        },
+        {
+          "type": "view",
+          "name": "invoices",
+          "columns": [
+            {
+              "name": "ship_name",
+              "datatype": {
+                "type": "varchar",
+                "prec": 40,
+                "nullable": true
+              }
+            },
+            {
+              "name": "ship_address",
+              "datatype": {
+                "type": "varchar",
+                "prec": 60,
+                "nullable": true
+              }
+            },
+            {
+              "name": "ship_city",
+              "datatype": {
+                "type": "varchar",
+                "prec": 15,
+                "nullable": true
+              }
+            },
+            {
+              "name": "ship_region",
+              "datatype": {
+                "type": "varchar",
+                "prec": 15,
+                "nullable": true
+              }
+            },
+            {
+              "name": "ship_postal_code",
+              "datatype": {
+                "type": "varchar",
+                "prec": 10,
+                "nullable": true
+              }
+            },
+            {
+              "name": "ship_country",
+              "datatype": {
+                "type": "varchar",
+                "prec": 15,
+                "nullable": true
+              }
+            },
+            {
+              "name": "customer_id:1",
+              "datatype": {
+                "type": "char",
+                "prec": 5,
+                "nullable": true
+              }
+            },
+            {
+              "name": "customer_name",
+              "datatype": {
+                "type": "varchar",
+                "prec": 40,
+                "nullable": true
+              }
+            },
+            {
+              "name": "address:1",
+              "datatype": {
+                "type": "varchar",
+                "prec": 60,
+                "nullable": true
+              }
+            },
+            {
+              "name": "city:1",
+              "datatype": {
+                "type": "varchar",
+                "prec": 15,
+                "nullable": true
+              }
+            },
+            {
+              "name": "region:1",
+              "datatype": {
+                "type": "varchar",
+                "prec": 15,
+                "nullable": true
+              }
+            },
+            {
+              "name": "postal_code:1",
+              "datatype": {
+                "type": "varchar",
+                "prec": 10,
+                "nullable": true
+              }
+            },
+            {
+              "name": "country:1",
+              "datatype": {
+                "type": "varchar",
+                "prec": 15,
+                "nullable": true
+              }
+            },
+            {
+              "name": "salesperson",
+              "datatype": {
+                "nullable": true
+              }
+            },
+            {
+              "name": "order_id",
+              "datatype": {
+                "type": "integer",
+                "nullable": true
+              }
+            },
+            {
+              "name": "order_date",
+              "datatype": {
+                "type": "datetime",
+                "nullable": true
+              }
+            },
+            {
+              "name": "required_date",
+              "datatype": {
+                "type": "datetime",
+                "nullable": true
+              }
+            },
+            {
+              "name": "shipped_date",
+              "datatype": {
+                "type": "datetime",
+                "nullable": true
+              }
+            },
+            {
+              "name": "shipper_name",
+              "datatype": {
+                "type": "varchar",
+                "prec": 40,
+                "nullable": true
+              }
+            },
+            {
+              "name": "product_id:1",
+              "datatype": {
+                "type": "integer",
+                "nullable": true
+              }
+            },
+            {
+              "name": "product_name",
+              "datatype": {
+                "type": "varchar",
+                "prec": 40,
+                "nullable": true
+              }
+            },
+            {
+              "name": "unit_price:1",
+              "datatype": {
+                "type": "numeric",
+                "nullable": true
+              }
+            },
+            {
+              "name": "quantity",
+              "datatype": {
+                "type": "smallint",
+                "nullable": true
+              }
+            },
+            {
+              "name": "discount",
+              "datatype": {
+                "type": "real",
+                "nullable": true
+              }
+            },
+            {
+              "name": "extended_price",
+              "datatype": {
+                "nullable": true
+              }
+            },
+            {
+              "name": "freight",
+              "datatype": {
+                "type": "numeric",
+                "nullable": true
+              }
+            }
+          ],
+          "manual": true,
+          "definition": "CREATE VIEW invoices as   select orders.ship_name, orders.ship_address, orders.ship_city, orders.ship_region, orders.ship_postal_code,     orders.ship_country, orders.customer_id, customers.company_name as customer_name, customers.address, customers.city,     customers.region, customers.postal_code, customers.country,     (first_name || ' ' || last_name) as salesperson,     orders.order_id, orders.order_date, orders.required_date, orders.shipped_date, shippers.company_name as shipper_name,     order_details.product_id, products.product_name, order_details.unit_price, order_details.quantity,     order_details.discount,     ((round(order_details.unit_price*quantity*(1-discount), 2))) as extended_price, orders.freight   from \tshippers inner join       (products inner join         (           (employees inner join             (customers inner join orders on customers.customer_id = orders.customer_id)           on employees.employee_id = orders.employee_id)         inner join order_details on orders.order_id = order_details.order_id)       on products.product_id = order_details.product_id)     on shippers.shipper_id = orders.ship_via"
+        },
+        {
+          "type": "view",
+          "name": "order_details_extended",
+          "columns": [
+            {
+              "name": "order_id",
+              "datatype": {
+                "type": "integer",
+                "nullable": true
+              }
+            },
+            {
+              "name": "product_id",
+              "datatype": {
+                "type": "integer",
+                "nullable": true
+              }
+            },
+            {
+              "name": "product_name",
+              "datatype": {
+                "type": "varchar",
+                "prec": 40,
+                "nullable": true
+              }
+            },
+            {
+              "name": "unit_price",
+              "datatype": {
+                "type": "numeric",
+                "nullable": true
+              }
+            },
+            {
+              "name": "quantity",
+              "datatype": {
+                "type": "smallint",
+                "nullable": true
+              }
+            },
+            {
+              "name": "discount",
+              "datatype": {
+                "type": "real",
+                "nullable": true
+              }
+            },
+            {
+              "name": "extended_price",
+              "datatype": {
+                "nullable": true
+              }
+            }
+          ],
+          "manual": true,
+          "definition": "CREATE VIEW order_details_extended as   select order_details.order_id, order_details.product_id, products.product_name,     order_details.unit_price, order_details.quantity, order_details.discount,     ((round(order_details.unit_price*quantity*(1-discount), 2))) as extended_price   from products inner join order_details on products.product_id = order_details.product_id"
+        },
+        {
+          "type": "view",
+          "name": "order_subtotals",
+          "columns": [
+            {
+              "name": "order_id",
+              "datatype": {
+                "type": "integer",
+                "nullable": true
+              }
+            },
+            {
+              "name": "subtotal",
+              "datatype": {
+                "nullable": true
+              }
+            }
+          ],
+          "manual": true,
+          "definition": "CREATE VIEW order_subtotals as   select order_details.order_id, round(sum(round(order_details.unit_price*quantity*(1-discount), 2)), 2) as subtotal   from order_details   group by order_details.order_id"
+        },
+        {
+          "type": "view",
+          "name": "orders_qry",
+          "columns": [
+            {
+              "name": "order_id",
+              "datatype": {
+                "type": "integer",
+                "nullable": true
+              }
+            },
+            {
+              "name": "customer_id",
+              "datatype": {
+                "type": "char",
+                "prec": 5,
+                "nullable": true
+              }
+            },
+            {
+              "name": "employee_id",
+              "datatype": {
+                "type": "integer",
+                "nullable": true
+              }
+            },
+            {
+              "name": "order_date",
+              "datatype": {
+                "type": "datetime",
+                "nullable": true
+              }
+            },
+            {
+              "name": "required_date",
+              "datatype": {
+                "type": "datetime",
+                "nullable": true
+              }
+            },
+            {
+              "name": "shipped_date",
+              "datatype": {
+                "type": "datetime",
+                "nullable": true
+              }
+            },
+            {
+              "name": "ship_via",
+              "datatype": {
+                "type": "integer",
+                "nullable": true
+              }
+            },
+            {
+              "name": "freight",
+              "datatype": {
+                "type": "numeric",
+                "nullable": true
+              }
+            },
+            {
+              "name": "ship_name",
+              "datatype": {
+                "type": "varchar",
+                "prec": 40,
+                "nullable": true
+              }
+            },
+            {
+              "name": "ship_address",
+              "datatype": {
+                "type": "varchar",
+                "prec": 60,
+                "nullable": true
+              }
+            },
+            {
+              "name": "ship_city",
+              "datatype": {
+                "type": "varchar",
+                "prec": 15,
+                "nullable": true
+              }
+            },
+            {
+              "name": "ship_region",
+              "datatype": {
+                "type": "varchar",
+                "prec": 15,
+                "nullable": true
+              }
+            },
+            {
+              "name": "ship_postal_code",
+              "datatype": {
+                "type": "varchar",
+                "prec": 10,
+                "nullable": true
+              }
+            },
+            {
+              "name": "ship_country",
+              "datatype": {
+                "type": "varchar",
+                "prec": 15,
+                "nullable": true
+              }
+            },
+            {
+              "name": "company_name",
+              "datatype": {
+                "type": "varchar",
+                "prec": 40,
+                "nullable": true
+              }
+            },
+            {
+              "name": "address",
+              "datatype": {
+                "type": "varchar",
+                "prec": 60,
+                "nullable": true
+              }
+            },
+            {
+              "name": "city",
+              "datatype": {
+                "type": "varchar",
+                "prec": 15,
+                "nullable": true
+              }
+            },
+            {
+              "name": "region",
+              "datatype": {
+                "type": "varchar",
+                "prec": 15,
+                "nullable": true
+              }
+            },
+            {
+              "name": "postal_code",
+              "datatype": {
+                "type": "varchar",
+                "prec": 10,
+                "nullable": true
+              }
+            },
+            {
+              "name": "country",
+              "datatype": {
+                "type": "varchar",
+                "prec": 15,
+                "nullable": true
+              }
+            }
+          ],
+          "manual": true,
+          "definition": "CREATE VIEW orders_qry as   select orders.order_id, orders.customer_id, orders.employee_id, orders.order_date, orders.required_date,     orders.shipped_date, orders.ship_via, orders.freight, orders.ship_name, orders.ship_address, orders.ship_city,     orders.ship_region, orders.ship_postal_code, orders.ship_country,     customers.company_name, customers.address, customers.city, customers.region, customers.postal_code, customers.country   from customers inner join orders on customers.customer_id = orders.customer_id"
+        },
+        {
+          "type": "view",
+          "name": "product_sales_for_1997",
+          "columns": [
+            {
+              "name": "category_name",
+              "datatype": {
+                "type": "varchar",
+                "prec": 15,
+                "nullable": true
+              }
+            },
+            {
+              "name": "product_name",
+              "datatype": {
+                "type": "varchar",
+                "prec": 40,
+                "nullable": true
+              }
+            },
+            {
+              "name": "product_sales",
+              "datatype": {
+                "nullable": true
+              }
+            }
+          ],
+          "manual": true,
+          "definition": "CREATE VIEW product_sales_for_1997 as   select categories.category_name, products.product_name,   round(sum(round(order_details.unit_price*quantity*(1-discount), 2)), 2) as product_sales   from (categories inner join products on categories.category_id = products.category_id)     inner join (orders       inner join order_details on orders.order_id = order_details.order_id)     on products.product_id = order_details.product_id   where (((orders.shipped_date) between '1997-01-01' and '1997-12-31'))   group by categories.category_name, products.product_name"
+        },
+        {
+          "type": "view",
+          "name": "products_above_average_price",
+          "columns": [
+            {
+              "name": "product_name",
+              "datatype": {
+                "type": "varchar",
+                "prec": 40,
+                "nullable": true
+              }
+            },
+            {
+              "name": "unit_price",
+              "datatype": {
+                "type": "numeric",
+                "nullable": true
+              }
+            }
+          ],
+          "manual": true,
+          "definition": "CREATE VIEW products_above_average_price as   select products.product_name, products.unit_price   from products   where products.unit_price\u003e(select avg(unit_price) from products)"
+        },
+        {
+          "type": "view",
+          "name": "products_by_category",
+          "columns": [
+            {
+              "name": "category_name",
+              "datatype": {
+                "type": "varchar",
+                "prec": 15,
+                "nullable": true
+              }
+            },
+            {
+              "name": "product_name",
+              "datatype": {
+                "type": "varchar",
+                "prec": 40,
+                "nullable": true
+              }
+            },
+            {
+              "name": "quantity_per_unit",
+              "datatype": {
+                "type": "varchar",
+                "prec": 20,
+                "nullable": true
+              }
+            },
+            {
+              "name": "units_in_stock",
+              "datatype": {
+                "type": "smallint",
+                "nullable": true
+              }
+            },
+            {
+              "name": "discontinued",
+              "datatype": {
+                "type": "smallint",
+                "nullable": true
+              }
+            }
+          ],
+          "manual": true,
+          "definition": "CREATE VIEW products_by_category as   select categories.category_name, products.product_name, products.quantity_per_unit, products.units_in_stock, products.discontinued   from categories inner join products on categories.category_id = products.category_id   where products.discontinued \u003c\u003e 1"
+        },
+        {
+          "type": "view",
+          "name": "quarterly_orders",
+          "columns": [
+            {
+              "name": "customer_id",
+              "datatype": {
+                "type": "char",
+                "prec": 5,
+                "nullable": true
+              }
+            },
+            {
+              "name": "company_name",
+              "datatype": {
+                "type": "varchar",
+                "prec": 40,
+                "nullable": true
+              }
+            },
+            {
+              "name": "city",
+              "datatype": {
+                "type": "varchar",
+                "prec": 15,
+                "nullable": true
+              }
+            },
+            {
+              "name": "country",
+              "datatype": {
+                "type": "varchar",
+                "prec": 15,
+                "nullable": true
+              }
+            }
+          ],
+          "manual": true,
+          "definition": "CREATE VIEW quarterly_orders as   select distinct customers.customer_id, customers.company_name, customers.city, customers.country   from customers right join orders on customers.customer_id = orders.customer_id   where orders.order_date between '1997-01-01' and '1997-12-31'"
+        },
+        {
+          "type": "view",
+          "name": "sales_by_category",
+          "columns": [
+            {
+              "name": "category_id",
+              "datatype": {
+                "type": "integer",
+                "nullable": true
+              }
+            },
+            {
+              "name": "category_name",
+              "datatype": {
+                "type": "varchar",
+                "prec": 15,
+                "nullable": true
+              }
+            },
+            {
+              "name": "product_name",
+              "datatype": {
+                "type": "varchar",
+                "prec": 40,
+                "nullable": true
+              }
+            },
+            {
+              "name": "product_sales",
+              "datatype": {
+                "nullable": true
+              }
+            }
+          ],
+          "manual": true,
+          "definition": "CREATE VIEW sales_by_category as   select categories.category_id, categories.category_name, products.product_name,     sum(order_details_extended.extended_price) as product_sales   from \tcategories inner join       (products inner join         (orders inner join order_details_extended on orders.order_id = order_details_extended.order_id)       on products.product_id = order_details_extended.product_id)     on categories.category_id = products.category_id   where orders.order_date between '1997-01-01' and '1997-12-31'   group by categories.category_id, categories.category_name, products.product_name"
+        },
+        {
+          "type": "view",
+          "name": "sales_totals_by_amount",
+          "columns": [
+            {
+              "name": "sale_amount",
+              "datatype": {
+                "nullable": true
+              }
+            },
+            {
+              "name": "order_id",
+              "datatype": {
+                "type": "integer",
+                "nullable": true
+              }
+            },
+            {
+              "name": "company_name",
+              "datatype": {
+                "type": "varchar",
+                "prec": 40,
+                "nullable": true
+              }
+            },
+            {
+              "name": "shipped_date",
+              "datatype": {
+                "type": "datetime",
+                "nullable": true
+              }
+            }
+          ],
+          "manual": true,
+          "definition": "CREATE VIEW sales_totals_by_amount as   select order_subtotals.subtotal as sale_amount, orders.order_id, customers.company_name, orders.shipped_date   from \tcustomers inner join       (orders inner join order_subtotals on orders.order_id = order_subtotals.order_id)     on customers.customer_id = orders.customer_id   where (order_subtotals.subtotal \u003e 2500) and (orders.shipped_date between '1997-01-01' and '1997-12-31')"
+        },
+        {
+          "type": "view",
+          "name": "summary_of_sales_by_quarter",
+          "columns": [
+            {
+              "name": "shipped_date",
+              "datatype": {
+                "type": "datetime",
+                "nullable": true
+              }
+            },
+            {
+              "name": "order_id",
+              "datatype": {
+                "type": "integer",
+                "nullable": true
+              }
+            },
+            {
+              "name": "subtotal",
+              "datatype": {
+                "nullable": true
+              }
+            }
+          ],
+          "manual": true,
+          "definition": "CREATE VIEW summary_of_sales_by_quarter as   select orders.shipped_date, orders.order_id, order_subtotals.subtotal   from orders inner join order_subtotals on orders.order_id = order_subtotals.order_id   where orders.shipped_date is not null"
+        },
+        {
+          "type": "view",
+          "name": "summary_of_sales_by_year",
+          "columns": [
+            {
+              "name": "shipped_date",
+              "datatype": {
+                "type": "datetime",
+                "nullable": true
+              }
+            },
+            {
+              "name": "order_id",
+              "datatype": {
+                "type": "integer",
+                "nullable": true
+              }
+            },
+            {
+              "name": "subtotal",
+              "datatype": {
+                "nullable": true
+              }
+            }
+          ],
+          "manual": true,
+          "definition": "CREATE VIEW summary_of_sales_by_year as   select orders.shipped_date, orders.order_id, order_subtotals.subtotal   from orders inner join order_subtotals on orders.order_id = order_subtotals.order_id   where orders.shipped_date is not null"
+        },
+        {
+          "type": "view",
+          "name": "ten_most_expensive_products",
+          "columns": [
+            {
+              "name": "ten_most_expensive_products",
+              "datatype": {
+                "type": "varchar",
+                "prec": 40,
+                "nullable": true
+              }
+            },
+            {
+              "name": "unit_price",
+              "datatype": {
+                "type": "numeric",
+                "nullable": true
+              }
+            }
+          ],
+          "manual": true,
+          "definition": "CREATE VIEW ten_most_expensive_products as   select product_name as ten_most_expensive_products, unit_price   from products order by unit_price desc limit 10"
         }
       ]
     }

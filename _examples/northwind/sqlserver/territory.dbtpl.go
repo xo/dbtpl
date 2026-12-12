@@ -6,11 +6,11 @@ import (
 	"context"
 )
 
-// Territory represents a row from 'northwind.territories'.
+// Territory represents a row from 'dbo.Territories'.
 type Territory struct {
-	TerritoryID          string `json:"territory_id"`          // territory_id
-	TerritoryDescription string `json:"territory_description"` // territory_description
-	RegionID             int16  `json:"region_id"`             // region_id
+	TerritoryID          string `json:"TerritoryID"`          // TerritoryID
+	TerritoryDescription string `json:"TerritoryDescription"` // TerritoryDescription
+	RegionID             int    `json:"RegionID"`             // RegionID
 	// xo fields
 	_exists, _deleted bool
 }
@@ -35,8 +35,8 @@ func (t *Territory) Insert(ctx context.Context, db DB) error {
 		return logerror(&ErrInsertFailed{ErrMarkedForDeletion})
 	}
 	// insert (manual)
-	const sqlstr = `INSERT INTO northwind.territories (` +
-		`territory_id, territory_description, region_id` +
+	const sqlstr = `INSERT INTO dbo.Territories (` +
+		`TerritoryID, TerritoryDescription, RegionID` +
 		`) VALUES (` +
 		`@p1, @p2, @p3` +
 		`)`
@@ -59,9 +59,9 @@ func (t *Territory) Update(ctx context.Context, db DB) error {
 		return logerror(&ErrUpdateFailed{ErrMarkedForDeletion})
 	}
 	// update with primary key
-	const sqlstr = `UPDATE northwind.territories SET ` +
-		`territory_description = @p1, region_id = @p2 ` +
-		`WHERE territory_id = @p3`
+	const sqlstr = `UPDATE dbo.Territories SET ` +
+		`TerritoryDescription = @p1, RegionID = @p2 ` +
+		`WHERE TerritoryID = @p3`
 	// run
 	logf(sqlstr, t.TerritoryDescription, t.RegionID, t.TerritoryID)
 	if _, err := db.ExecContext(ctx, sqlstr, t.TerritoryDescription, t.RegionID, t.TerritoryID); err != nil {
@@ -85,19 +85,19 @@ func (t *Territory) Upsert(ctx context.Context, db DB) error {
 		return logerror(&ErrUpsertFailed{ErrMarkedForDeletion})
 	}
 	// upsert
-	const sqlstr = `MERGE northwind.territories AS t ` +
+	const sqlstr = `MERGE dbo.Territories AS t ` +
 		`USING (` +
-		`SELECT @p1 territory_id, @p2 territory_description, @p3 region_id ` +
+		`SELECT @p1 TerritoryID, @p2 TerritoryDescription, @p3 RegionID ` +
 		`) AS s ` +
-		`ON s.territory_id = t.territory_id ` +
+		`ON s.TerritoryID = t.TerritoryID ` +
 		`WHEN MATCHED THEN ` +
 		`UPDATE SET ` +
-		`t.territory_description = s.territory_description, t.region_id = s.region_id ` +
+		`t.TerritoryDescription = s.TerritoryDescription, t.RegionID = s.RegionID ` +
 		`WHEN NOT MATCHED THEN ` +
 		`INSERT (` +
-		`territory_id, territory_description, region_id` +
+		`TerritoryID, TerritoryDescription, RegionID` +
 		`) VALUES (` +
-		`s.territory_id, s.territory_description, s.region_id` +
+		`s.TerritoryID, s.TerritoryDescription, s.RegionID` +
 		`);`
 	// run
 	logf(sqlstr, t.TerritoryID, t.TerritoryDescription, t.RegionID)
@@ -118,8 +118,8 @@ func (t *Territory) Delete(ctx context.Context, db DB) error {
 		return nil
 	}
 	// delete with single primary key
-	const sqlstr = `DELETE FROM northwind.territories ` +
-		`WHERE territory_id = @p1`
+	const sqlstr = `DELETE FROM dbo.Territories ` +
+		`WHERE TerritoryID = @p1`
 	// run
 	logf(sqlstr, t.TerritoryID)
 	if _, err := db.ExecContext(ctx, sqlstr, t.TerritoryID); err != nil {
@@ -130,15 +130,15 @@ func (t *Territory) Delete(ctx context.Context, db DB) error {
 	return nil
 }
 
-// TerritoryByTerritoryID retrieves a row from 'northwind.territories' as a [Territory].
+// TerritoryByTerritoryID retrieves a row from 'dbo.Territories' as a [Territory].
 //
-// Generated from index 'territories_pkey'.
+// Generated from index 'PK_Territories'.
 func TerritoryByTerritoryID(ctx context.Context, db DB, territoryID string) (*Territory, error) {
 	// query
 	const sqlstr = `SELECT ` +
-		`territory_id, territory_description, region_id ` +
-		`FROM northwind.territories ` +
-		`WHERE territory_id = @p1`
+		`TerritoryID, TerritoryDescription, RegionID ` +
+		`FROM dbo.Territories ` +
+		`WHERE TerritoryID = @p1`
 	// run
 	logf(sqlstr, territoryID)
 	t := Territory{
@@ -150,9 +150,9 @@ func TerritoryByTerritoryID(ctx context.Context, db DB, territoryID string) (*Te
 	return &t, nil
 }
 
-// Region returns the Region associated with the [Territory]'s (RegionID).
+// Region returns the [Region] associated with the [Territory]'s (RegionID).
 //
-// Generated from foreign key 'territories_region_id_fkey'.
+// Generated from foreign key 'FK_Territories_Region'.
 func (t *Territory) Region(ctx context.Context, db DB) (*Region, error) {
 	return RegionByRegionID(ctx, db, t.RegionID)
 }

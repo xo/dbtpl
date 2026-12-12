@@ -9,7 +9,7 @@ import (
 
 // Shipper represents a row from 'northwind.shippers'.
 type Shipper struct {
-	ShipperID   int16          `json:"shipper_id"`   // shipper_id
+	ShipperID   int            `json:"shipper_id"`   // shipper_id
 	CompanyName string         `json:"company_name"` // company_name
 	Phone       sql.NullString `json:"phone"`        // phone
 	// xo fields
@@ -35,17 +35,24 @@ func (s *Shipper) Insert(ctx context.Context, db DB) error {
 	case s._deleted: // deleted
 		return logerror(&ErrInsertFailed{ErrMarkedForDeletion})
 	}
-	// insert (manual)
+	// insert (primary key generated and returned by database)
 	const sqlstr = `INSERT INTO northwind.shippers (` +
-		`shipper_id, company_name, phone` +
+		`company_name, phone` +
 		`) VALUES (` +
-		`?, ?, ?` +
+		`?, ?` +
 		`)`
 	// run
-	logf(sqlstr, s.ShipperID, s.CompanyName, s.Phone)
-	if _, err := db.ExecContext(ctx, sqlstr, s.ShipperID, s.CompanyName, s.Phone); err != nil {
+	logf(sqlstr, s.CompanyName, s.Phone)
+	res, err := db.ExecContext(ctx, sqlstr, s.CompanyName, s.Phone)
+	if err != nil {
 		return logerror(err)
 	}
+	// retrieve id
+	id, err := res.LastInsertId()
+	if err != nil {
+		return logerror(err)
+	} // set primary key
+	s.ShipperID = int(id)
 	// set exists
 	s._exists = true
 	return nil
@@ -92,7 +99,7 @@ func (s *Shipper) Upsert(ctx context.Context, db DB) error {
 		`?, ?, ?` +
 		`)` +
 		` ON DUPLICATE KEY UPDATE ` +
-		`shipper_id = VALUES(shipper_id), company_name = VALUES(company_name), phone = VALUES(phone)`
+		`company_name = VALUES(company_name), phone = VALUES(phone)`
 	// run
 	logf(sqlstr, s.ShipperID, s.CompanyName, s.Phone)
 	if _, err := db.ExecContext(ctx, sqlstr, s.ShipperID, s.CompanyName, s.Phone); err != nil {
@@ -126,8 +133,8 @@ func (s *Shipper) Delete(ctx context.Context, db DB) error {
 
 // ShipperByShipperID retrieves a row from 'northwind.shippers' as a [Shipper].
 //
-// Generated from index 'shippers_shipper_id_pkey'.
-func ShipperByShipperID(ctx context.Context, db DB, shipperID int16) (*Shipper, error) {
+// Generated from index 'PRIMARY'.
+func ShipperByShipperID(ctx context.Context, db DB, shipperID int) (*Shipper, error) {
 	// query
 	const sqlstr = `SELECT ` +
 		`shipper_id, company_name, phone ` +

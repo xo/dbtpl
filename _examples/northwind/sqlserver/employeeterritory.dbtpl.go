@@ -6,10 +6,10 @@ import (
 	"context"
 )
 
-// EmployeeTerritory represents a row from 'northwind.employee_territories'.
+// EmployeeTerritory represents a row from 'dbo.EmployeeTerritories'.
 type EmployeeTerritory struct {
-	EmployeeID  int16  `json:"employee_id"`  // employee_id
-	TerritoryID string `json:"territory_id"` // territory_id
+	EmployeeID  int    `json:"EmployeeID"`  // EmployeeID
+	TerritoryID string `json:"TerritoryID"` // TerritoryID
 	// xo fields
 	_exists, _deleted bool
 }
@@ -34,8 +34,8 @@ func (et *EmployeeTerritory) Insert(ctx context.Context, db DB) error {
 		return logerror(&ErrInsertFailed{ErrMarkedForDeletion})
 	}
 	// insert (manual)
-	const sqlstr = `INSERT INTO northwind.employee_territories (` +
-		`employee_id, territory_id` +
+	const sqlstr = `INSERT INTO dbo.EmployeeTerritories (` +
+		`EmployeeID, TerritoryID` +
 		`) VALUES (` +
 		`@p1, @p2` +
 		`)`
@@ -60,8 +60,8 @@ func (et *EmployeeTerritory) Delete(ctx context.Context, db DB) error {
 		return nil
 	}
 	// delete with composite primary key
-	const sqlstr = `DELETE FROM northwind.employee_territories ` +
-		`WHERE employee_id = @p1 AND territory_id = @p2`
+	const sqlstr = `DELETE FROM dbo.EmployeeTerritories ` +
+		`WHERE EmployeeID = @p1 AND TerritoryID = @p2`
 	// run
 	logf(sqlstr, et.EmployeeID, et.TerritoryID)
 	if _, err := db.ExecContext(ctx, sqlstr, et.EmployeeID, et.TerritoryID); err != nil {
@@ -72,15 +72,15 @@ func (et *EmployeeTerritory) Delete(ctx context.Context, db DB) error {
 	return nil
 }
 
-// EmployeeTerritoryByEmployeeIDTerritoryID retrieves a row from 'northwind.employee_territories' as a [EmployeeTerritory].
+// EmployeeTerritoryByEmployeeIDTerritoryID retrieves a row from 'dbo.EmployeeTerritories' as a [EmployeeTerritory].
 //
-// Generated from index 'employee_territories_pkey'.
-func EmployeeTerritoryByEmployeeIDTerritoryID(ctx context.Context, db DB, employeeID int16, territoryID string) (*EmployeeTerritory, error) {
+// Generated from index 'PK_EmployeeTerritories'.
+func EmployeeTerritoryByEmployeeIDTerritoryID(ctx context.Context, db DB, employeeID int, territoryID string) (*EmployeeTerritory, error) {
 	// query
 	const sqlstr = `SELECT ` +
-		`employee_id, territory_id ` +
-		`FROM northwind.employee_territories ` +
-		`WHERE employee_id = @p1 AND territory_id = @p2`
+		`EmployeeID, TerritoryID ` +
+		`FROM dbo.EmployeeTerritories ` +
+		`WHERE EmployeeID = @p1 AND TerritoryID = @p2`
 	// run
 	logf(sqlstr, employeeID, territoryID)
 	et := EmployeeTerritory{
@@ -92,16 +92,16 @@ func EmployeeTerritoryByEmployeeIDTerritoryID(ctx context.Context, db DB, employ
 	return &et, nil
 }
 
-// Employee returns the Employee associated with the [EmployeeTerritory]'s (EmployeeID).
+// Employee returns the [Employee] associated with the [EmployeeTerritory]'s (EmployeeID).
 //
-// Generated from foreign key 'employee_territories_employee_id_fkey'.
+// Generated from foreign key 'FK_EmployeeTerritories_Employees'.
 func (et *EmployeeTerritory) Employee(ctx context.Context, db DB) (*Employee, error) {
 	return EmployeeByEmployeeID(ctx, db, et.EmployeeID)
 }
 
-// Territory returns the Territory associated with the [EmployeeTerritory]'s (TerritoryID).
+// Territory returns the [Territory] associated with the [EmployeeTerritory]'s (TerritoryID).
 //
-// Generated from foreign key 'employee_territories_territory_id_fkey'.
+// Generated from foreign key 'FK_EmployeeTerritories_Territories'.
 func (et *EmployeeTerritory) Territory(ctx context.Context, db DB) (*Territory, error) {
 	return TerritoryByTerritoryID(ctx, db, et.TerritoryID)
 }

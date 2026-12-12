@@ -7,20 +7,20 @@ import (
 	"database/sql"
 )
 
-// Supplier represents a row from 'northwind.suppliers'.
+// Supplier represents a row from 'dbo.Suppliers'.
 type Supplier struct {
-	SupplierID   int16          `json:"supplier_id"`   // supplier_id
-	CompanyName  string         `json:"company_name"`  // company_name
-	ContactName  sql.NullString `json:"contact_name"`  // contact_name
-	ContactTitle sql.NullString `json:"contact_title"` // contact_title
-	Address      sql.NullString `json:"address"`       // address
-	City         sql.NullString `json:"city"`          // city
-	Region       sql.NullString `json:"region"`        // region
-	PostalCode   sql.NullString `json:"postal_code"`   // postal_code
-	Country      sql.NullString `json:"country"`       // country
-	Phone        sql.NullString `json:"phone"`         // phone
-	Fax          sql.NullString `json:"fax"`           // fax
-	Homepage     sql.NullString `json:"homepage"`      // homepage
+	SupplierID   int            `json:"SupplierID"`   // SupplierID
+	CompanyName  string         `json:"CompanyName"`  // CompanyName
+	ContactName  sql.NullString `json:"ContactName"`  // ContactName
+	ContactTitle sql.NullString `json:"ContactTitle"` // ContactTitle
+	Address      sql.NullString `json:"Address"`      // Address
+	City         sql.NullString `json:"City"`         // City
+	Region       sql.NullString `json:"Region"`       // Region
+	PostalCode   sql.NullString `json:"PostalCode"`   // PostalCode
+	Country      sql.NullString `json:"Country"`      // Country
+	Phone        sql.NullString `json:"Phone"`        // Phone
+	Fax          sql.NullString `json:"Fax"`          // Fax
+	HomePage     sql.NullString `json:"HomePage"`     // HomePage
 	// xo fields
 	_exists, _deleted bool
 }
@@ -44,17 +44,32 @@ func (s *Supplier) Insert(ctx context.Context, db DB) error {
 	case s._deleted: // deleted
 		return logerror(&ErrInsertFailed{ErrMarkedForDeletion})
 	}
-	// insert (manual)
-	const sqlstr = `INSERT INTO northwind.suppliers (` +
-		`supplier_id, company_name, contact_name, contact_title, address, city, region, postal_code, country, phone, fax, homepage` +
+	// insert (primary key generated and returned by database)
+	const sqlstr = `INSERT INTO dbo.Suppliers (` +
+		`CompanyName, ContactName, ContactTitle, Address, City, Region, PostalCode, Country, Phone, Fax, HomePage` +
 		`) VALUES (` +
-		`@p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10, @p11, @p12` +
-		`)`
+		`@p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10, @p11` +
+		`); SELECT ID = CONVERT(BIGINT, SCOPE_IDENTITY())`
 	// run
-	logf(sqlstr, s.SupplierID, s.CompanyName, s.ContactName, s.ContactTitle, s.Address, s.City, s.Region, s.PostalCode, s.Country, s.Phone, s.Fax, s.Homepage)
-	if _, err := db.ExecContext(ctx, sqlstr, s.SupplierID, s.CompanyName, s.ContactName, s.ContactTitle, s.Address, s.City, s.Region, s.PostalCode, s.Country, s.Phone, s.Fax, s.Homepage); err != nil {
+	logf(sqlstr, s.CompanyName, s.ContactName, s.ContactTitle, s.Address, s.City, s.Region, s.PostalCode, s.Country, s.Phone, s.Fax, s.HomePage)
+	rows, err := db.QueryContext(ctx, sqlstr, s.CompanyName, s.ContactName, s.ContactTitle, s.Address, s.City, s.Region, s.PostalCode, s.Country, s.Phone, s.Fax, s.HomePage)
+	if err != nil {
 		return logerror(err)
 	}
+	defer rows.Close()
+	// retrieve id, which is null when the insert failed; the error of the
+	// insert comes after it
+	var sid sql.NullInt64
+	for rows.Next() {
+		if err := rows.Scan(&sid); err != nil {
+			return logerror(err)
+		}
+	}
+	if err := rows.Err(); err != nil {
+		return logerror(err)
+	}
+	id := sid.Int64 // set primary key
+	s.SupplierID = int(id)
 	// set exists
 	s._exists = true
 	return nil
@@ -69,12 +84,12 @@ func (s *Supplier) Update(ctx context.Context, db DB) error {
 		return logerror(&ErrUpdateFailed{ErrMarkedForDeletion})
 	}
 	// update with primary key
-	const sqlstr = `UPDATE northwind.suppliers SET ` +
-		`company_name = @p1, contact_name = @p2, contact_title = @p3, address = @p4, city = @p5, region = @p6, postal_code = @p7, country = @p8, phone = @p9, fax = @p10, homepage = @p11 ` +
-		`WHERE supplier_id = @p12`
+	const sqlstr = `UPDATE dbo.Suppliers SET ` +
+		`CompanyName = @p1, ContactName = @p2, ContactTitle = @p3, Address = @p4, City = @p5, Region = @p6, PostalCode = @p7, Country = @p8, Phone = @p9, Fax = @p10, HomePage = @p11 ` +
+		`WHERE SupplierID = @p12`
 	// run
-	logf(sqlstr, s.CompanyName, s.ContactName, s.ContactTitle, s.Address, s.City, s.Region, s.PostalCode, s.Country, s.Phone, s.Fax, s.Homepage, s.SupplierID)
-	if _, err := db.ExecContext(ctx, sqlstr, s.CompanyName, s.ContactName, s.ContactTitle, s.Address, s.City, s.Region, s.PostalCode, s.Country, s.Phone, s.Fax, s.Homepage, s.SupplierID); err != nil {
+	logf(sqlstr, s.CompanyName, s.ContactName, s.ContactTitle, s.Address, s.City, s.Region, s.PostalCode, s.Country, s.Phone, s.Fax, s.HomePage, s.SupplierID)
+	if _, err := db.ExecContext(ctx, sqlstr, s.CompanyName, s.ContactName, s.ContactTitle, s.Address, s.City, s.Region, s.PostalCode, s.Country, s.Phone, s.Fax, s.HomePage, s.SupplierID); err != nil {
 		return logerror(err)
 	}
 	return nil
@@ -95,23 +110,23 @@ func (s *Supplier) Upsert(ctx context.Context, db DB) error {
 		return logerror(&ErrUpsertFailed{ErrMarkedForDeletion})
 	}
 	// upsert
-	const sqlstr = `MERGE northwind.suppliers AS t ` +
+	const sqlstr = `MERGE dbo.Suppliers AS t ` +
 		`USING (` +
-		`SELECT @p1 supplier_id, @p2 company_name, @p3 contact_name, @p4 contact_title, @p5 address, @p6 city, @p7 region, @p8 postal_code, @p9 country, @p10 phone, @p11 fax, @p12 homepage ` +
+		`SELECT @p1 SupplierID, @p2 CompanyName, @p3 ContactName, @p4 ContactTitle, @p5 Address, @p6 City, @p7 Region, @p8 PostalCode, @p9 Country, @p10 Phone, @p11 Fax, @p12 HomePage ` +
 		`) AS s ` +
-		`ON s.supplier_id = t.supplier_id ` +
+		`ON s.SupplierID = t.SupplierID ` +
 		`WHEN MATCHED THEN ` +
 		`UPDATE SET ` +
-		`t.company_name = s.company_name, t.contact_name = s.contact_name, t.contact_title = s.contact_title, t.address = s.address, t.city = s.city, t.region = s.region, t.postal_code = s.postal_code, t.country = s.country, t.phone = s.phone, t.fax = s.fax, t.homepage = s.homepage ` +
+		`t.CompanyName = s.CompanyName, t.ContactName = s.ContactName, t.ContactTitle = s.ContactTitle, t.Address = s.Address, t.City = s.City, t.Region = s.Region, t.PostalCode = s.PostalCode, t.Country = s.Country, t.Phone = s.Phone, t.Fax = s.Fax, t.HomePage = s.HomePage ` +
 		`WHEN NOT MATCHED THEN ` +
 		`INSERT (` +
-		`supplier_id, company_name, contact_name, contact_title, address, city, region, postal_code, country, phone, fax, homepage` +
+		`CompanyName, ContactName, ContactTitle, Address, City, Region, PostalCode, Country, Phone, Fax, HomePage` +
 		`) VALUES (` +
-		`s.supplier_id, s.company_name, s.contact_name, s.contact_title, s.address, s.city, s.region, s.postal_code, s.country, s.phone, s.fax, s.homepage` +
+		`s.CompanyName, s.ContactName, s.ContactTitle, s.Address, s.City, s.Region, s.PostalCode, s.Country, s.Phone, s.Fax, s.HomePage` +
 		`);`
 	// run
-	logf(sqlstr, s.SupplierID, s.CompanyName, s.ContactName, s.ContactTitle, s.Address, s.City, s.Region, s.PostalCode, s.Country, s.Phone, s.Fax, s.Homepage)
-	if _, err := db.ExecContext(ctx, sqlstr, s.SupplierID, s.CompanyName, s.ContactName, s.ContactTitle, s.Address, s.City, s.Region, s.PostalCode, s.Country, s.Phone, s.Fax, s.Homepage); err != nil {
+	logf(sqlstr, s.SupplierID, s.CompanyName, s.ContactName, s.ContactTitle, s.Address, s.City, s.Region, s.PostalCode, s.Country, s.Phone, s.Fax, s.HomePage)
+	if _, err := db.ExecContext(ctx, sqlstr, s.SupplierID, s.CompanyName, s.ContactName, s.ContactTitle, s.Address, s.City, s.Region, s.PostalCode, s.Country, s.Phone, s.Fax, s.HomePage); err != nil {
 		return logerror(err)
 	}
 	// set exists
@@ -128,8 +143,8 @@ func (s *Supplier) Delete(ctx context.Context, db DB) error {
 		return nil
 	}
 	// delete with single primary key
-	const sqlstr = `DELETE FROM northwind.suppliers ` +
-		`WHERE supplier_id = @p1`
+	const sqlstr = `DELETE FROM dbo.Suppliers ` +
+		`WHERE SupplierID = @p1`
 	// run
 	logf(sqlstr, s.SupplierID)
 	if _, err := db.ExecContext(ctx, sqlstr, s.SupplierID); err != nil {
@@ -140,22 +155,90 @@ func (s *Supplier) Delete(ctx context.Context, db DB) error {
 	return nil
 }
 
-// SupplierBySupplierID retrieves a row from 'northwind.suppliers' as a [Supplier].
+// SuppliersByCompanyName retrieves a row from 'dbo.Suppliers' as a [Supplier].
 //
-// Generated from index 'suppliers_pkey'.
-func SupplierBySupplierID(ctx context.Context, db DB, supplierID int16) (*Supplier, error) {
+// Generated from index 'CompanyName'.
+func SuppliersByCompanyName(ctx context.Context, db DB, companyName string) ([]*Supplier, error) {
 	// query
 	const sqlstr = `SELECT ` +
-		`supplier_id, company_name, contact_name, contact_title, address, city, region, postal_code, country, phone, fax, homepage ` +
-		`FROM northwind.suppliers ` +
-		`WHERE supplier_id = @p1`
+		`SupplierID, CompanyName, ContactName, ContactTitle, Address, City, Region, PostalCode, Country, Phone, Fax, HomePage ` +
+		`FROM dbo.Suppliers ` +
+		`WHERE CompanyName = @p1`
+	// run
+	logf(sqlstr, companyName)
+	rows, err := db.QueryContext(ctx, sqlstr, companyName)
+	if err != nil {
+		return nil, logerror(err)
+	}
+	defer rows.Close()
+	// process
+	var res []*Supplier
+	for rows.Next() {
+		s := Supplier{
+			_exists: true,
+		}
+		// scan
+		if err := rows.Scan(&s.SupplierID, &s.CompanyName, &s.ContactName, &s.ContactTitle, &s.Address, &s.City, &s.Region, &s.PostalCode, &s.Country, &s.Phone, &s.Fax, &s.HomePage); err != nil {
+			return nil, logerror(err)
+		}
+		res = append(res, &s)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, logerror(err)
+	}
+	return res, nil
+}
+
+// SupplierBySupplierID retrieves a row from 'dbo.Suppliers' as a [Supplier].
+//
+// Generated from index 'PK_Suppliers'.
+func SupplierBySupplierID(ctx context.Context, db DB, supplierID int) (*Supplier, error) {
+	// query
+	const sqlstr = `SELECT ` +
+		`SupplierID, CompanyName, ContactName, ContactTitle, Address, City, Region, PostalCode, Country, Phone, Fax, HomePage ` +
+		`FROM dbo.Suppliers ` +
+		`WHERE SupplierID = @p1`
 	// run
 	logf(sqlstr, supplierID)
 	s := Supplier{
 		_exists: true,
 	}
-	if err := db.QueryRowContext(ctx, sqlstr, supplierID).Scan(&s.SupplierID, &s.CompanyName, &s.ContactName, &s.ContactTitle, &s.Address, &s.City, &s.Region, &s.PostalCode, &s.Country, &s.Phone, &s.Fax, &s.Homepage); err != nil {
+	if err := db.QueryRowContext(ctx, sqlstr, supplierID).Scan(&s.SupplierID, &s.CompanyName, &s.ContactName, &s.ContactTitle, &s.Address, &s.City, &s.Region, &s.PostalCode, &s.Country, &s.Phone, &s.Fax, &s.HomePage); err != nil {
 		return nil, logerror(err)
 	}
 	return &s, nil
+}
+
+// SuppliersByPostalCode retrieves a row from 'dbo.Suppliers' as a [Supplier].
+//
+// Generated from index 'PostalCode'.
+func SuppliersByPostalCode(ctx context.Context, db DB, postalCode sql.NullString) ([]*Supplier, error) {
+	// query
+	const sqlstr = `SELECT ` +
+		`SupplierID, CompanyName, ContactName, ContactTitle, Address, City, Region, PostalCode, Country, Phone, Fax, HomePage ` +
+		`FROM dbo.Suppliers ` +
+		`WHERE PostalCode = @p1`
+	// run
+	logf(sqlstr, postalCode)
+	rows, err := db.QueryContext(ctx, sqlstr, postalCode)
+	if err != nil {
+		return nil, logerror(err)
+	}
+	defer rows.Close()
+	// process
+	var res []*Supplier
+	for rows.Next() {
+		s := Supplier{
+			_exists: true,
+		}
+		// scan
+		if err := rows.Scan(&s.SupplierID, &s.CompanyName, &s.ContactName, &s.ContactTitle, &s.Address, &s.City, &s.Region, &s.PostalCode, &s.Country, &s.Phone, &s.Fax, &s.HomePage); err != nil {
+			return nil, logerror(err)
+		}
+		res = append(res, &s)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, logerror(err)
+	}
+	return res, nil
 }

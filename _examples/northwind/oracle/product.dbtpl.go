@@ -18,7 +18,7 @@ type Product struct {
 	UnitsInStock    sql.NullInt64   `json:"units_in_stock"`    // units_in_stock
 	UnitsOnOrder    sql.NullInt64   `json:"units_on_order"`    // units_on_order
 	ReorderLevel    sql.NullInt64   `json:"reorder_level"`     // reorder_level
-	Discontinued    int             `json:"discontinued"`      // discontinued
+	Discontinued    int64           `json:"discontinued"`      // discontinued
 	// xo fields
 	_exists, _deleted bool
 }
@@ -42,17 +42,19 @@ func (p *Product) Insert(ctx context.Context, db DB) error {
 	case p._deleted: // deleted
 		return logerror(&ErrInsertFailed{ErrMarkedForDeletion})
 	}
-	// insert (manual)
+	// insert (primary key generated and returned by database)
 	const sqlstr = `INSERT INTO northwind.products (` +
-		`product_id, product_name, supplier_id, category_id, quantity_per_unit, unit_price, units_in_stock, units_on_order, reorder_level, discontinued` +
+		`product_name, supplier_id, category_id, quantity_per_unit, unit_price, units_in_stock, units_on_order, reorder_level, discontinued` +
 		`) VALUES (` +
-		`:1, :2, :3, :4, :5, :6, :7, :8, :9, :10` +
-		`)`
+		`:1, :2, :3, :4, :5, :6, :7, :8, :9` +
+		`) RETURNING product_id INTO :10`
 	// run
-	logf(sqlstr, p.ProductID, p.ProductName, p.SupplierID, p.CategoryID, p.QuantityPerUnit, p.UnitPrice, p.UnitsInStock, p.UnitsOnOrder, p.ReorderLevel, p.Discontinued)
-	if _, err := db.ExecContext(ctx, sqlstr, p.ProductID, p.ProductName, p.SupplierID, p.CategoryID, p.QuantityPerUnit, p.UnitPrice, p.UnitsInStock, p.UnitsOnOrder, p.ReorderLevel, p.Discontinued); err != nil {
+	logf(sqlstr, p.ProductName, p.SupplierID, p.CategoryID, p.QuantityPerUnit, p.UnitPrice, p.UnitsInStock, p.UnitsOnOrder, p.ReorderLevel, p.Discontinued)
+	var id int64
+	if _, err := db.ExecContext(ctx, sqlstr, p.ProductName, p.SupplierID, p.CategoryID, p.QuantityPerUnit, p.UnitPrice, p.UnitsInStock, p.UnitsOnOrder, p.ReorderLevel, p.Discontinued, sql.Out{Dest: &id}); err != nil {
 		return logerror(err)
-	}
+	} // set primary key
+	p.ProductID = int(id)
 	// set exists
 	p._exists = true
 	return nil
@@ -93,20 +95,20 @@ func (p *Product) Upsert(ctx context.Context, db DB) error {
 		return logerror(&ErrUpsertFailed{ErrMarkedForDeletion})
 	}
 	// upsert
-	const sqlstr = `MERGE northwind.productst ` +
+	const sqlstr = `MERGE INTO northwind.products t ` +
 		`USING (` +
 		`SELECT :1 product_id, :2 product_name, :3 supplier_id, :4 category_id, :5 quantity_per_unit, :6 unit_price, :7 units_in_stock, :8 units_on_order, :9 reorder_level, :10 discontinued ` +
 		`FROM DUAL ) s ` +
-		`ON s.product_id = t.product_id ` +
+		`ON (s.product_id = t.product_id) ` +
 		`WHEN MATCHED THEN ` +
 		`UPDATE SET ` +
 		`t.product_name = s.product_name, t.supplier_id = s.supplier_id, t.category_id = s.category_id, t.quantity_per_unit = s.quantity_per_unit, t.unit_price = s.unit_price, t.units_in_stock = s.units_in_stock, t.units_on_order = s.units_on_order, t.reorder_level = s.reorder_level, t.discontinued = s.discontinued ` +
 		`WHEN NOT MATCHED THEN ` +
 		`INSERT (` +
-		`product_id, product_name, supplier_id, category_id, quantity_per_unit, unit_price, units_in_stock, units_on_order, reorder_level, discontinued` +
+		`product_name, supplier_id, category_id, quantity_per_unit, unit_price, units_in_stock, units_on_order, reorder_level, discontinued` +
 		`) VALUES (` +
-		`s.product_id, s.product_name, s.supplier_id, s.category_id, s.quantity_per_unit, s.unit_price, s.units_in_stock, s.units_on_order, s.reorder_level, s.discontinued` +
-		`);`
+		`s.product_name, s.supplier_id, s.category_id, s.quantity_per_unit, s.unit_price, s.units_in_stock, s.units_on_order, s.reorder_level, s.discontinued` +
+		`)`
 	// run
 	logf(sqlstr, p.ProductID, p.ProductName, p.SupplierID, p.CategoryID, p.QuantityPerUnit, p.UnitPrice, p.UnitsInStock, p.UnitsOnOrder, p.ReorderLevel, p.Discontinued)
 	if _, err := db.ExecContext(ctx, sqlstr, p.ProductID, p.ProductName, p.SupplierID, p.CategoryID, p.QuantityPerUnit, p.UnitPrice, p.UnitsInStock, p.UnitsOnOrder, p.ReorderLevel, p.Discontinued); err != nil {
@@ -140,7 +142,7 @@ func (p *Product) Delete(ctx context.Context, db DB) error {
 
 // ProductByProductID retrieves a row from 'northwind.products' as a [Product].
 //
-// Generated from index 'products_pkey'.
+// Generated from index 'pk_products'.
 func ProductByProductID(ctx context.Context, db DB, productID int) (*Product, error) {
 	// query
 	const sqlstr = `SELECT ` +
@@ -158,16 +160,124 @@ func ProductByProductID(ctx context.Context, db DB, productID int) (*Product, er
 	return &p, nil
 }
 
-// Category returns the Category associated with the [Product]'s (CategoryID).
+// ProductsByCategoryID retrieves a row from 'northwind.products' as a [Product].
 //
-// Generated from foreign key 'products_category_id_fkey'.
+// Generated from index 'products_categories_products_idx'.
+func ProductsByCategoryID(ctx context.Context, db DB, categoryID sql.NullInt64) ([]*Product, error) {
+	// query
+	const sqlstr = `SELECT ` +
+		`product_id, product_name, supplier_id, category_id, quantity_per_unit, unit_price, units_in_stock, units_on_order, reorder_level, discontinued ` +
+		`FROM northwind.products ` +
+		`WHERE category_id = :1`
+	// run
+	logf(sqlstr, categoryID)
+	rows, err := db.QueryContext(ctx, sqlstr, categoryID)
+	if err != nil {
+		return nil, logerror(err)
+	}
+	defer rows.Close()
+	// process
+	var res []*Product
+	for rows.Next() {
+		p := Product{
+			_exists: true,
+		}
+		// scan
+		if err := rows.Scan(&p.ProductID, &p.ProductName, &p.SupplierID, &p.CategoryID, &p.QuantityPerUnit, &p.UnitPrice, &p.UnitsInStock, &p.UnitsOnOrder, &p.ReorderLevel, &p.Discontinued); err != nil {
+			return nil, logerror(err)
+		}
+		res = append(res, &p)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, logerror(err)
+	}
+	return res, nil
+}
+
+// ProductsByProductName retrieves a row from 'northwind.products' as a [Product].
+//
+// Generated from index 'products_product_name_idx'.
+func ProductsByProductName(ctx context.Context, db DB, productName string) ([]*Product, error) {
+	// query
+	const sqlstr = `SELECT ` +
+		`product_id, product_name, supplier_id, category_id, quantity_per_unit, unit_price, units_in_stock, units_on_order, reorder_level, discontinued ` +
+		`FROM northwind.products ` +
+		`WHERE product_name = :1`
+	// run
+	logf(sqlstr, productName)
+	rows, err := db.QueryContext(ctx, sqlstr, productName)
+	if err != nil {
+		return nil, logerror(err)
+	}
+	defer rows.Close()
+	// process
+	var res []*Product
+	for rows.Next() {
+		p := Product{
+			_exists: true,
+		}
+		// scan
+		if err := rows.Scan(&p.ProductID, &p.ProductName, &p.SupplierID, &p.CategoryID, &p.QuantityPerUnit, &p.UnitPrice, &p.UnitsInStock, &p.UnitsOnOrder, &p.ReorderLevel, &p.Discontinued); err != nil {
+			return nil, logerror(err)
+		}
+		res = append(res, &p)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, logerror(err)
+	}
+	return res, nil
+}
+
+// ProductsBySupplierID retrieves a row from 'northwind.products' as a [Product].
+//
+// Generated from index 'products_supplier_id_idx'.
+func ProductsBySupplierID(ctx context.Context, db DB, supplierID sql.NullInt64) ([]*Product, error) {
+	// query
+	const sqlstr = `SELECT ` +
+		`product_id, product_name, supplier_id, category_id, quantity_per_unit, unit_price, units_in_stock, units_on_order, reorder_level, discontinued ` +
+		`FROM northwind.products ` +
+		`WHERE supplier_id = :1`
+	// run
+	logf(sqlstr, supplierID)
+	rows, err := db.QueryContext(ctx, sqlstr, supplierID)
+	if err != nil {
+		return nil, logerror(err)
+	}
+	defer rows.Close()
+	// process
+	var res []*Product
+	for rows.Next() {
+		p := Product{
+			_exists: true,
+		}
+		// scan
+		if err := rows.Scan(&p.ProductID, &p.ProductName, &p.SupplierID, &p.CategoryID, &p.QuantityPerUnit, &p.UnitPrice, &p.UnitsInStock, &p.UnitsOnOrder, &p.ReorderLevel, &p.Discontinued); err != nil {
+			return nil, logerror(err)
+		}
+		res = append(res, &p)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, logerror(err)
+	}
+	return res, nil
+}
+
+// Category returns the [Category] associated with the [Product]'s (CategoryID).
+//
+// Generated from foreign key 'fk_products_categories'.
 func (p *Product) Category(ctx context.Context, db DB) (*Category, error) {
+	if !p.CategoryID.Valid {
+		return nil, sql.ErrNoRows
+	}
 	return CategoryByCategoryID(ctx, db, int(p.CategoryID.Int64))
 }
 
-// Supplier returns the Supplier associated with the [Product]'s (SupplierID).
+// Supplier returns the [Supplier] associated with the [Product]'s (SupplierID).
 //
-// Generated from foreign key 'products_suplier_id_fkey'.
+// Generated from foreign key 'fk_products_suppliers'.
 func (p *Product) Supplier(ctx context.Context, db DB) (*Supplier, error) {
+	if !p.SupplierID.Valid {
+		return nil, sql.ErrNoRows
+	}
 	return SupplierBySupplierID(ctx, db, int(p.SupplierID.Int64))
 }

@@ -8,7 +8,7 @@ import (
 
 // EmployeeTerritory represents a row from 'northwind.employee_territories'.
 type EmployeeTerritory struct {
-	EmployeeID  int16  `json:"employee_id"`  // employee_id
+	EmployeeID  int    `json:"employee_id"`  // employee_id
 	TerritoryID string `json:"territory_id"` // territory_id
 	// xo fields
 	_exists, _deleted bool
@@ -74,8 +74,8 @@ func (et *EmployeeTerritory) Delete(ctx context.Context, db DB) error {
 
 // EmployeeTerritoryByEmployeeIDTerritoryID retrieves a row from 'northwind.employee_territories' as a [EmployeeTerritory].
 //
-// Generated from index 'employee_territories_employee_id_territory_id_pkey'.
-func EmployeeTerritoryByEmployeeIDTerritoryID(ctx context.Context, db DB, employeeID int16, territoryID string) (*EmployeeTerritory, error) {
+// Generated from index 'PRIMARY'.
+func EmployeeTerritoryByEmployeeIDTerritoryID(ctx context.Context, db DB, employeeID int, territoryID string) (*EmployeeTerritory, error) {
 	// query
 	const sqlstr = `SELECT ` +
 		`employee_id, territory_id ` +
@@ -94,7 +94,7 @@ func EmployeeTerritoryByEmployeeIDTerritoryID(ctx context.Context, db DB, employ
 
 // EmployeeTerritoriesByTerritoryID retrieves a row from 'northwind.employee_territories' as a [EmployeeTerritory].
 //
-// Generated from index 'territory_id'.
+// Generated from index 'fk_employee_territories_territories'.
 func EmployeeTerritoriesByTerritoryID(ctx context.Context, db DB, territoryID string) ([]*EmployeeTerritory, error) {
 	// query
 	const sqlstr = `SELECT ` +
@@ -126,16 +126,16 @@ func EmployeeTerritoriesByTerritoryID(ctx context.Context, db DB, territoryID st
 	return res, nil
 }
 
-// Employee returns the Employee associated with the [EmployeeTerritory]'s (EmployeeID).
+// Employee returns the [Employee] associated with the [EmployeeTerritory]'s (EmployeeID).
 //
-// Generated from foreign key 'employee_territories_ibfk_1'.
+// Generated from foreign key 'fk_employee_territories_employees'.
 func (et *EmployeeTerritory) Employee(ctx context.Context, db DB) (*Employee, error) {
 	return EmployeeByEmployeeID(ctx, db, et.EmployeeID)
 }
 
-// Territory returns the Territory associated with the [EmployeeTerritory]'s (TerritoryID).
+// Territory returns the [Territory] associated with the [EmployeeTerritory]'s (TerritoryID).
 //
-// Generated from foreign key 'employee_territories_ibfk_2'.
+// Generated from foreign key 'fk_employee_territories_territories'.
 func (et *EmployeeTerritory) Territory(ctx context.Context, db DB) (*Territory, error) {
 	return TerritoryByTerritoryID(ctx, db, et.TerritoryID)
 }

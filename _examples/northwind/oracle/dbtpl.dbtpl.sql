@@ -2,162 +2,377 @@
 
 -- table categories
 CREATE TABLE categories (
-  category_id NUMBER NOT NULL,
-  category_name NVARCHAR2(15) NOT NULL,
+  category_id NUMBER GENERATED ALWAYS AS IDENTITY,
+  category_name VARCHAR2(15) NOT NULL,
   description CLOB,
   picture BLOB,
-  CONSTRAINT categories_pkey PRIMARY KEY (category_id)
+  CONSTRAINT pk_categories PRIMARY KEY (category_id)
+);
+
+-- index categories_category_name_idx
+CREATE INDEX categories_category_name_idx ON categories (category_name);
+
+-- table customer_demographics
+CREATE TABLE customer_demographics (
+  customer_type_id CHAR(10) NOT NULL,
+  customer_desc CLOB,
+  CONSTRAINT pk_customer_demographics PRIMARY KEY (customer_type_id)
 );
 
 -- table customers
 CREATE TABLE customers (
-  customer_id NCHAR(255) NOT NULL,
-  company_name NVARCHAR2(40) NOT NULL,
-  contact_name NVARCHAR2(30),
-  contact_title NVARCHAR2(30),
-  address NVARCHAR2(60),
-  city NVARCHAR2(15),
-  region NVARCHAR2(15),
-  postal_code NVARCHAR2(10),
-  country NVARCHAR2(15),
-  phone NVARCHAR2(24),
-  fax NVARCHAR2(24),
-  CONSTRAINT customers_pkey PRIMARY KEY (customer_id)
+  customer_id CHAR(5) NOT NULL,
+  company_name VARCHAR2(40) NOT NULL,
+  contact_name VARCHAR2(30),
+  contact_title VARCHAR2(30),
+  address VARCHAR2(60),
+  city VARCHAR2(15),
+  region VARCHAR2(15),
+  postal_code VARCHAR2(10),
+  country VARCHAR2(15),
+  phone VARCHAR2(24),
+  fax VARCHAR2(24),
+  CONSTRAINT pk_customers PRIMARY KEY (customer_id)
 );
 
--- table customer_demographics
-CREATE TABLE customer_demographics (
-  customer_type_id NCHAR(255) NOT NULL,
-  customer_desc CLOB,
-  CONSTRAINT customer_demographics_pkey PRIMARY KEY (customer_type_id)
-);
+-- index customers_city_idx
+CREATE INDEX customers_city_idx ON customers (city);
+
+-- index customers_company_name_idx
+CREATE INDEX customers_company_name_idx ON customers (company_name);
+
+-- index customers_postal_code_idx
+CREATE INDEX customers_postal_code_idx ON customers (postal_code);
+
+-- index customers_region_idx
+CREATE INDEX customers_region_idx ON customers (region);
 
 -- table customer_customer_demo
 CREATE TABLE customer_customer_demo (
-  customer_id NCHAR(255) NOT NULL CONSTRAINT customer_customer_demo_customer_id_fkey REFERENCES customers (customer_id),
-  customer_type_id NCHAR(255) NOT NULL CONSTRAINT customer_customer_demo_customer_type_id_fkey REFERENCES customer_demographics (customer_type_id),
-  CONSTRAINT customer_customer_demo_pkey PRIMARY KEY (customer_id, customer_type_id)
+  customer_id CHAR(5) NOT NULL CONSTRAINT fk_customer_customer_demo_customers REFERENCES customers (customer_id),
+  customer_type_id CHAR(10) NOT NULL CONSTRAINT fk_customer_customer_demo REFERENCES customer_demographics (customer_type_id),
+  CONSTRAINT pk_customer_customer_demo PRIMARY KEY (customer_id, customer_type_id)
 );
 
 -- table employees
 CREATE TABLE employees (
-  employee_id NUMBER NOT NULL,
-  last_name NVARCHAR2(20) NOT NULL,
-  first_name NVARCHAR2(10) NOT NULL,
-  title NVARCHAR2(30),
-  title_of_courtesy NVARCHAR2(25),
-  birth_date DATE,
-  hire_date DATE,
-  address NVARCHAR2(60),
-  city NVARCHAR2(15),
-  region NVARCHAR2(15),
-  postal_code NVARCHAR2(10),
-  country NVARCHAR2(15),
-  home_phone NVARCHAR2(24),
-  extension NVARCHAR2(4),
+  employee_id NUMBER GENERATED ALWAYS AS IDENTITY,
+  last_name VARCHAR2(20) NOT NULL,
+  first_name VARCHAR2(10) NOT NULL,
+  title VARCHAR2(30),
+  title_of_courtesy VARCHAR2(25),
+  birth_date TIMESTAMP,
+  hire_date TIMESTAMP,
+  address VARCHAR2(60),
+  city VARCHAR2(15),
+  region VARCHAR2(15),
+  postal_code VARCHAR2(10),
+  country VARCHAR2(15),
+  home_phone VARCHAR2(24),
+  extension VARCHAR2(4),
   photo BLOB,
   notes CLOB,
-  reports_to NUMBER CONSTRAINT employees_reports_to_fkey REFERENCES employees (employee_id),
-  photo_path NVARCHAR2(255),
-  CONSTRAINT employees_pkey PRIMARY KEY (employee_id)
+  reports_to NUMBER CONSTRAINT fk_employees_employees REFERENCES employees (employee_id),
+  photo_path VARCHAR2(255),
+  CONSTRAINT pk_employees PRIMARY KEY (employee_id)
 );
+
+-- index employees_last_name_idx
+CREATE INDEX employees_last_name_idx ON employees (last_name);
+
+-- index employees_postal_code_idx
+CREATE INDEX employees_postal_code_idx ON employees (postal_code);
 
 -- table region
 CREATE TABLE region (
   region_id NUMBER NOT NULL,
-  region_description NCHAR(255) NOT NULL,
-  CONSTRAINT regions_pkey PRIMARY KEY (region_id)
+  region_description CHAR(50) NOT NULL,
+  CONSTRAINT pk_region PRIMARY KEY (region_id)
 );
 
 -- table territories
 CREATE TABLE territories (
-  territory_id NVARCHAR2(20) NOT NULL,
-  territory_description NCHAR(255) NOT NULL,
-  region_id NUMBER NOT NULL CONSTRAINT territories_region_id_fkey REFERENCES region (region_id),
-  CONSTRAINT territories_pkey PRIMARY KEY (territory_id)
+  territory_id VARCHAR2(20) NOT NULL,
+  territory_description CHAR(50) NOT NULL,
+  region_id NUMBER NOT NULL CONSTRAINT fk_territories_region REFERENCES region (region_id),
+  CONSTRAINT pk_territories PRIMARY KEY (territory_id)
 );
 
 -- table employee_territories
 CREATE TABLE employee_territories (
-  employee_id NUMBER NOT NULL CONSTRAINT employee_territories_employee_id_fkey REFERENCES employees (employee_id),
-  territory_id NVARCHAR2(20) NOT NULL CONSTRAINT employee_territories_territory_id_fkey REFERENCES territories (territory_id),
-  CONSTRAINT employee_territories_pkey PRIMARY KEY (employee_id, territory_id)
+  employee_id NUMBER NOT NULL CONSTRAINT fk_employee_territories_employees REFERENCES employees (employee_id),
+  territory_id VARCHAR2(20) NOT NULL CONSTRAINT fk_employee_territories_territories REFERENCES territories (territory_id),
+  CONSTRAINT pk_employee_territories PRIMARY KEY (employee_id, territory_id)
 );
 
 -- table shippers
 CREATE TABLE shippers (
-  shipper_id NUMBER NOT NULL,
-  company_name NVARCHAR2(40) NOT NULL,
-  phone NVARCHAR2(24),
-  CONSTRAINT shippers_pkey PRIMARY KEY (shipper_id)
+  shipper_id NUMBER GENERATED ALWAYS AS IDENTITY,
+  company_name VARCHAR2(40) NOT NULL,
+  phone VARCHAR2(24),
+  CONSTRAINT pk_shippers PRIMARY KEY (shipper_id)
 );
 
 -- table orders
 CREATE TABLE orders (
-  order_id NUMBER NOT NULL,
-  customer_id NCHAR(255) CONSTRAINT orders_customer_id_fkey REFERENCES customers (customer_id),
-  employee_id NUMBER CONSTRAINT orders_employee_id_fkey REFERENCES employees (employee_id),
-  order_date DATE,
-  required_date DATE,
-  shipped_date DATE,
-  ship_via NUMBER CONSTRAINT orders_ship_via_fkey REFERENCES shippers (shipper_id),
-  freight FLOAT,
-  ship_name NVARCHAR2(40),
-  ship_address NVARCHAR2(60),
-  ship_city NVARCHAR2(15),
-  ship_region NVARCHAR2(15),
-  ship_postal_code NVARCHAR2(10),
-  ship_country NVARCHAR2(15),
-  CONSTRAINT orders_pkey PRIMARY KEY (order_id)
+  order_id NUMBER GENERATED ALWAYS AS IDENTITY,
+  customer_id CHAR(5) CONSTRAINT fk_orders_customers REFERENCES customers (customer_id),
+  employee_id NUMBER CONSTRAINT fk_orders_employees REFERENCES employees (employee_id),
+  order_date TIMESTAMP,
+  required_date TIMESTAMP,
+  shipped_date TIMESTAMP,
+  ship_via NUMBER CONSTRAINT fk_orders_shippers REFERENCES shippers (shipper_id),
+  freight NUMBER(19, 4) DEFAULT 0,
+  ship_name VARCHAR2(40),
+  ship_address VARCHAR2(60),
+  ship_city VARCHAR2(15),
+  ship_region VARCHAR2(15),
+  ship_postal_code VARCHAR2(10),
+  ship_country VARCHAR2(15),
+  CONSTRAINT pk_orders PRIMARY KEY (order_id)
 );
+
+-- index orders_customer_id_idx
+CREATE INDEX orders_customer_id_idx ON orders (customer_id);
+
+-- index orders_employee_id_idx
+CREATE INDEX orders_employee_id_idx ON orders (employee_id);
+
+-- index orders_order_date_idx
+CREATE INDEX orders_order_date_idx ON orders (order_date);
+
+-- index orders_ship_postal_code_idx
+CREATE INDEX orders_ship_postal_code_idx ON orders (ship_postal_code);
+
+-- index orders_shipped_date_idx
+CREATE INDEX orders_shipped_date_idx ON orders (shipped_date);
+
+-- index orders_shippers_orders_idx
+CREATE INDEX orders_shippers_orders_idx ON orders (ship_via);
 
 -- table suppliers
 CREATE TABLE suppliers (
-  supplier_id NUMBER NOT NULL,
-  company_name NVARCHAR2(40) NOT NULL,
-  contact_name NVARCHAR2(30),
-  contact_title NVARCHAR2(30),
-  address NVARCHAR2(60),
-  city NVARCHAR2(15),
-  region NVARCHAR2(15),
-  postal_code NVARCHAR2(10),
-  country NVARCHAR2(15),
-  phone NVARCHAR2(24),
-  fax NVARCHAR2(24),
-  homepage CLOB,
-  CONSTRAINT suppliers_pkey PRIMARY KEY (supplier_id)
+  supplier_id NUMBER GENERATED ALWAYS AS IDENTITY,
+  company_name VARCHAR2(40) NOT NULL,
+  contact_name VARCHAR2(30),
+  contact_title VARCHAR2(30),
+  address VARCHAR2(60),
+  city VARCHAR2(15),
+  region VARCHAR2(15),
+  postal_code VARCHAR2(10),
+  country VARCHAR2(15),
+  phone VARCHAR2(24),
+  fax VARCHAR2(24),
+  home_page CLOB,
+  CONSTRAINT pk_suppliers PRIMARY KEY (supplier_id)
 );
+
+-- index suppliers_company_name_idx
+CREATE INDEX suppliers_company_name_idx ON suppliers (company_name);
+
+-- index suppliers_postal_code_idx
+CREATE INDEX suppliers_postal_code_idx ON suppliers (postal_code);
 
 -- table products
 CREATE TABLE products (
-  product_id NUMBER NOT NULL,
-  product_name NVARCHAR2(40) NOT NULL,
-  supplier_id NUMBER CONSTRAINT products_suplier_id_fkey REFERENCES suppliers (supplier_id),
-  category_id NUMBER CONSTRAINT products_category_id_fkey REFERENCES categories (category_id),
-  quantity_per_unit NVARCHAR2(20),
-  unit_price FLOAT,
-  units_in_stock NUMBER,
-  units_on_order NUMBER,
-  reorder_level NUMBER,
-  discontinued NUMBER NOT NULL,
-  CONSTRAINT products_pkey PRIMARY KEY (product_id)
+  product_id NUMBER GENERATED ALWAYS AS IDENTITY,
+  product_name VARCHAR2(40) NOT NULL,
+  supplier_id NUMBER CONSTRAINT fk_products_suppliers REFERENCES suppliers (supplier_id),
+  category_id NUMBER CONSTRAINT fk_products_categories REFERENCES categories (category_id),
+  quantity_per_unit VARCHAR2(20),
+  unit_price NUMBER(19, 4) DEFAULT 0,
+  units_in_stock NUMBER(5) DEFAULT 0,
+  units_on_order NUMBER(5) DEFAULT 0,
+  reorder_level NUMBER(5) DEFAULT 0,
+  discontinued NUMBER(5) DEFAULT 0 NOT NULL,
+  CONSTRAINT pk_products PRIMARY KEY (product_id)
 );
+
+-- index products_categories_products_idx
+CREATE INDEX products_categories_products_idx ON products (category_id);
+
+-- index products_product_name_idx
+CREATE INDEX products_product_name_idx ON products (product_name);
+
+-- index products_supplier_id_idx
+CREATE INDEX products_supplier_id_idx ON products (supplier_id);
 
 -- table order_details
 CREATE TABLE order_details (
-  order_id NUMBER NOT NULL CONSTRAINT order_details_order_id_fkey REFERENCES orders (order_id),
-  product_id NUMBER NOT NULL CONSTRAINT order_details_product_id_fkey REFERENCES products (product_id),
-  unit_price FLOAT NOT NULL,
-  quantity NUMBER NOT NULL,
-  discount FLOAT NOT NULL,
-  CONSTRAINT order_details_pkey PRIMARY KEY (order_id, product_id)
+  order_id NUMBER NOT NULL CONSTRAINT fk_order_details_orders REFERENCES orders (order_id),
+  product_id NUMBER NOT NULL CONSTRAINT fk_order_details_products REFERENCES products (product_id),
+  unit_price NUMBER(19, 4) DEFAULT 0 NOT NULL,
+  quantity NUMBER(5) DEFAULT 1 NOT NULL,
+  discount BINARY_FLOAT DEFAULT 0 NOT NULL,
+  CONSTRAINT order_details_order_id_idx PRIMARY KEY (order_id),
+  CONSTRAINT pk_order_details PRIMARY KEY (order_id, product_id)
 );
 
--- table us_states
-CREATE TABLE us_states (
-  state_id NUMBER NOT NULL,
-  state_name NVARCHAR2(100),
-  state_abbr NVARCHAR2(2),
-  state_region NVARCHAR2(50),
-  CONSTRAINT us_states_pkey PRIMARY KEY (state_id)
+-- index order_details_product_id_idx
+CREATE INDEX order_details_product_id_idx ON order_details (product_id);
+
+-- table sales_by_country
+CREATE TABLE sales_by_country (
+  country VARCHAR2(15),
+  orders NUMBER,
+  sales BINARY_FLOAT,
+  CONSTRAINT sales_by_country_country_idx UNIQUE (country)
 );
+
+-- view alphabetical_list_of_products
+CREATE VIEW alphabetical_list_of_products AS
+select products."PRODUCT_ID",products."PRODUCT_NAME",products."SUPPLIER_ID",products."CATEGORY_ID",products."QUANTITY_PER_UNIT",products."UNIT_PRICE",products."UNITS_IN_STOCK",products."UNITS_ON_ORDER",products."REORDER_LEVEL",products."DISCONTINUED", categories.category_name   from categories inner join products on categories.category_id = products.category_id   where (((products.discontinued)=0));
+
+-- view category_sales_for_1997
+CREATE VIEW category_sales_for_1997 AS
+select product_sales_for_1997.category_name, sum(product_sales_for_1997.product_sales) as category_sales   from product_sales_for_1997   group by product_sales_for_1997.category_name;
+
+-- view current_product_list
+CREATE VIEW current_product_list AS
+select product_list.product_id, product_list.product_name   from products product_list   where (((product_list.discontinued)=0));
+
+-- view customer_and_suppliers_by_city
+CREATE VIEW customer_and_suppliers_by_city AS
+select city, company_name, contact_name, 'Customers' as relationship   from customers   union select city, company_name, contact_name, 'Suppliers'   from suppliers;
+
+-- view invoices
+CREATE VIEW invoices AS
+select orders.ship_name, orders.ship_address, orders.ship_city, orders.ship_region, orders.ship_postal_code,     orders.ship_country, orders.customer_id, customers.company_name as customer_name, customers.address, customers.city,     customers.region, customers.postal_code, customers.country,     (first_name || ' ' || last_name) as salesperson,     orders.order_id, orders.order_date, orders.required_date, orders.shipped_date, shippers.company_name as shipper_name,     order_details.product_id, products.product_name, order_details.unit_price, order_details.quantity,     order_details.discount,     ((round(cast(order_details.unit_price*quantity*to_binary_double(1-discount) as number), 2))) as extended_price, orders.freight   from 	shippers inner join       (products inner join         (           (employees inner join             (customers inner join orders on customers.customer_id = orders.customer_id)           on employees.employee_id = orders.employee_id)         inner join order_details on orders.order_id = order_details.order_id)       on products.product_id = order_details.product_id)     on shippers.shipper_id = orders.ship_via;
+
+-- view order_details_extended
+CREATE VIEW order_details_extended AS
+select order_details.order_id, order_details.product_id, products.product_name,     order_details.unit_price, order_details.quantity, order_details.discount,     ((round(cast(order_details.unit_price*quantity*to_binary_double(1-discount) as number), 2))) as extended_price   from products inner join order_details on products.product_id = order_details.product_id;
+
+-- view order_subtotals
+CREATE VIEW order_subtotals AS
+select order_details.order_id, sum((round(cast(order_details.unit_price*quantity*to_binary_double(1-discount) as number), 2))) as subtotal   from order_details   group by order_details.order_id;
+
+-- view orders_qry
+CREATE VIEW orders_qry AS
+select orders.order_id, orders.customer_id, orders.employee_id, orders.order_date, orders.required_date,     orders.shipped_date, orders.ship_via, orders.freight, orders.ship_name, orders.ship_address, orders.ship_city,     orders.ship_region, orders.ship_postal_code, orders.ship_country,     customers.company_name, customers.address, customers.city, customers.region, customers.postal_code, customers.country   from customers inner join orders on customers.customer_id = orders.customer_id;
+
+-- view product_sales_for_1997
+CREATE VIEW product_sales_for_1997 AS
+select categories.category_name, products.product_name,   sum((round(cast(order_details.unit_price*quantity*to_binary_double(1-discount) as number), 2))) as product_sales   from (categories inner join products on categories.category_id = products.category_id)     inner join (orders       inner join order_details on orders.order_id = order_details.order_id)     on products.product_id = order_details.product_id   where (((orders.shipped_date) between date '1997-01-01' and date '1997-12-31'))   group by categories.category_name, products.product_name;
+
+-- view products_above_average_price
+CREATE VIEW products_above_average_price AS
+select products.product_name, products.unit_price   from products   where products.unit_price>(select avg(unit_price) from products);
+
+-- view products_by_category
+CREATE VIEW products_by_category AS
+select categories.category_name, products.product_name, products.quantity_per_unit, products.units_in_stock, products.discontinued   from categories inner join products on categories.category_id = products.category_id   where products.discontinued <> 1;
+
+-- view quarterly_orders
+CREATE VIEW quarterly_orders AS
+select distinct customers.customer_id, customers.company_name, customers.city, customers.country   from customers right join orders on customers.customer_id = orders.customer_id   where orders.order_date between date '1997-01-01' and date '1997-12-31';
+
+-- view sales_by_category
+CREATE VIEW sales_by_category AS
+select categories.category_id, categories.category_name, products.product_name,     sum(order_details_extended.extended_price) as product_sales   from 	categories inner join       (products inner join         (orders inner join order_details_extended on orders.order_id = order_details_extended.order_id)       on products.product_id = order_details_extended.product_id)     on categories.category_id = products.category_id   where orders.order_date between date '1997-01-01' and date '1997-12-31'   group by categories.category_id, categories.category_name, products.product_name;
+
+-- view sales_totals_by_amount
+CREATE VIEW sales_totals_by_amount AS
+select order_subtotals.subtotal as sale_amount, orders.order_id, customers.company_name, orders.shipped_date   from 	customers inner join       (orders inner join order_subtotals on orders.order_id = order_subtotals.order_id)     on customers.customer_id = orders.customer_id   where (order_subtotals.subtotal > 2500) and (orders.shipped_date between date '1997-01-01' and date '1997-12-31');
+
+-- view summary_of_sales_by_quarter
+CREATE VIEW summary_of_sales_by_quarter AS
+select orders.shipped_date, orders.order_id, order_subtotals.subtotal   from orders inner join order_subtotals on orders.order_id = order_subtotals.order_id   where orders.shipped_date is not null;
+
+-- view summary_of_sales_by_year
+CREATE VIEW summary_of_sales_by_year AS
+select orders.shipped_date, orders.order_id, order_subtotals.subtotal   from orders inner join order_subtotals on orders.order_id = order_subtotals.order_id   where orders.shipped_date is not null;
+
+-- function cust_order_hist
+CREATE function cust_order_hist(customer_id char) return sys_refcursor as
+  c sys_refcursor\;
+begin
+  open c for
+    select p.product_name, sum(od.quantity) as total
+    from products p, order_details od, orders o, customers c2
+    where c2.customer_id = cust_order_hist.customer_id
+      and c2.customer_id = o.customer_id and o.order_id = od.order_id and od.product_id = p.product_id
+    group by p.product_name\;
+  return c\;
+end\;;
+
+-- function cust_orders_detail
+CREATE function cust_orders_detail(order_id integer) return sys_refcursor as
+  c sys_refcursor\;
+begin
+  open c for
+    select p.product_name, round(od.unit_price, 2) as unit_price, od.quantity,
+      od.discount * 100 as discount,
+      round(od.quantity * (1 - od.discount) * od.unit_price, 2) as extended_price
+    from products p join order_details od on od.product_id = p.product_id
+    where od.order_id = cust_orders_detail.order_id\;
+  return c\;
+end\;;
+
+-- function cust_orders_orders
+CREATE function cust_orders_orders(customer_id char) return sys_refcursor as
+  c sys_refcursor\;
+begin
+  open c for
+    select o.order_id, o.order_date, o.required_date, o.shipped_date
+    from orders o
+    where o.customer_id = cust_orders_orders.customer_id
+    order by o.order_id\;
+  return c\;
+end\;;
+
+-- function employee_sales_by_country
+CREATE function employee_sales_by_country(beginning_date timestamp, ending_date timestamp) return sys_refcursor as
+  c sys_refcursor\;
+begin
+  open c for
+    select e.country, e.last_name, e.first_name, o.shipped_date, o.order_id, s.subtotal as sale_amount
+    from employees e
+      join orders o on e.employee_id = o.employee_id
+      join order_subtotals s on o.order_id = s.order_id
+    where o.shipped_date between beginning_date and ending_date\;
+  return c\;
+end\;;
+
+-- function sales_by_category_for_year
+CREATE function sales_by_category_for_year(category_name varchar2, ord_year varchar2 default '1998') return sys_refcursor as
+  c sys_refcursor\;
+  y varchar2(4) := ord_year\;
+begin
+  if y not in ('1996', '1997', '1998') then
+    y := '1998'\;
+  end if\;
+  open c for
+    select p.product_name,
+      round(sum(od.quantity * (1 - od.discount) * od.unit_price), 0) as total_purchase
+    from order_details od, orders o, products p, categories cat
+    where od.order_id = o.order_id
+      and od.product_id = p.product_id
+      and p.category_id = cat.category_id
+      and cat.category_name = sales_by_category_for_year.category_name
+      and to_char(o.order_date, 'YYYY') = y
+    group by p.product_name
+    order by p.product_name\;
+  return c\;
+end\;;
+
+-- function sales_by_year
+CREATE function sales_by_year(beginning_date timestamp, ending_date timestamp) return sys_refcursor as
+  c sys_refcursor\;
+begin
+  open c for
+    select o.shipped_date, o.order_id, s.subtotal, to_char(o.shipped_date, 'YYYY') as year
+    from orders o join order_subtotals s on o.order_id = s.order_id
+    where o.shipped_date between beginning_date and ending_date\;
+  return c\;
+end\;;
+
+-- function ten_most_expensive_products
+CREATE function ten_most_expensive_products return sys_refcursor as
+  c sys_refcursor\;
+begin
+  open c for
+    select product_name as ten_most_expensive_products, unit_price
+    from products order by unit_price desc fetch first 10 rows only\;
+  return c\;
+end\;;

@@ -6,13 +6,13 @@ import (
 	"context"
 )
 
-// OrderDetail represents a row from 'northwind.order_details'.
+// OrderDetail represents a row from 'dbo.order_details'.
 type OrderDetail struct {
-	OrderID   int16   `json:"order_id"`   // order_id
-	ProductID int16   `json:"product_id"` // product_id
-	UnitPrice float32 `json:"unit_price"` // unit_price
-	Quantity  int16   `json:"quantity"`   // quantity
-	Discount  float32 `json:"discount"`   // discount
+	OrderID   int     `json:"OrderID"`   // OrderID
+	ProductID int     `json:"ProductID"` // ProductID
+	UnitPrice string  `json:"UnitPrice"` // UnitPrice
+	Quantity  int16   `json:"Quantity"`  // Quantity
+	Discount  float32 `json:"Discount"`  // Discount
 	// xo fields
 	_exists, _deleted bool
 }
@@ -37,8 +37,8 @@ func (od *OrderDetail) Insert(ctx context.Context, db DB) error {
 		return logerror(&ErrInsertFailed{ErrMarkedForDeletion})
 	}
 	// insert (manual)
-	const sqlstr = `INSERT INTO northwind.order_details (` +
-		`order_id, product_id, unit_price, quantity, discount` +
+	const sqlstr = `INSERT INTO dbo.order_details (` +
+		`OrderID, ProductID, UnitPrice, Quantity, Discount` +
 		`) VALUES (` +
 		`@p1, @p2, @p3, @p4, @p5` +
 		`)`
@@ -61,9 +61,9 @@ func (od *OrderDetail) Update(ctx context.Context, db DB) error {
 		return logerror(&ErrUpdateFailed{ErrMarkedForDeletion})
 	}
 	// update with primary key
-	const sqlstr = `UPDATE northwind.order_details SET ` +
-		`unit_price = @p1, quantity = @p2, discount = @p3 ` +
-		`WHERE order_id = @p4 AND product_id = @p5`
+	const sqlstr = `UPDATE dbo.order_details SET ` +
+		`UnitPrice = @p1, Quantity = @p2, Discount = @p3 ` +
+		`WHERE OrderID = @p4 AND ProductID = @p5`
 	// run
 	logf(sqlstr, od.UnitPrice, od.Quantity, od.Discount, od.OrderID, od.ProductID)
 	if _, err := db.ExecContext(ctx, sqlstr, od.UnitPrice, od.Quantity, od.Discount, od.OrderID, od.ProductID); err != nil {
@@ -87,19 +87,19 @@ func (od *OrderDetail) Upsert(ctx context.Context, db DB) error {
 		return logerror(&ErrUpsertFailed{ErrMarkedForDeletion})
 	}
 	// upsert
-	const sqlstr = `MERGE northwind.order_details AS t ` +
+	const sqlstr = `MERGE dbo.order_details AS t ` +
 		`USING (` +
-		`SELECT @p1 order_id, @p2 product_id, @p3 unit_price, @p4 quantity, @p5 discount ` +
+		`SELECT @p1 OrderID, @p2 ProductID, @p3 UnitPrice, @p4 Quantity, @p5 Discount ` +
 		`) AS s ` +
-		`ON s.order_id = t.order_id AND s.product_id = t.product_id ` +
+		`ON s.OrderID = t.OrderID AND s.ProductID = t.ProductID ` +
 		`WHEN MATCHED THEN ` +
 		`UPDATE SET ` +
-		`t.unit_price = s.unit_price, t.quantity = s.quantity, t.discount = s.discount ` +
+		`t.UnitPrice = s.UnitPrice, t.Quantity = s.Quantity, t.Discount = s.Discount ` +
 		`WHEN NOT MATCHED THEN ` +
 		`INSERT (` +
-		`order_id, product_id, unit_price, quantity, discount` +
+		`OrderID, ProductID, UnitPrice, Quantity, Discount` +
 		`) VALUES (` +
-		`s.order_id, s.product_id, s.unit_price, s.quantity, s.discount` +
+		`s.OrderID, s.ProductID, s.UnitPrice, s.Quantity, s.Discount` +
 		`);`
 	// run
 	logf(sqlstr, od.OrderID, od.ProductID, od.UnitPrice, od.Quantity, od.Discount)
@@ -120,8 +120,8 @@ func (od *OrderDetail) Delete(ctx context.Context, db DB) error {
 		return nil
 	}
 	// delete with composite primary key
-	const sqlstr = `DELETE FROM northwind.order_details ` +
-		`WHERE order_id = @p1 AND product_id = @p2`
+	const sqlstr = `DELETE FROM dbo.order_details ` +
+		`WHERE OrderID = @p1 AND ProductID = @p2`
 	// run
 	logf(sqlstr, od.OrderID, od.ProductID)
 	if _, err := db.ExecContext(ctx, sqlstr, od.OrderID, od.ProductID); err != nil {
@@ -132,15 +132,49 @@ func (od *OrderDetail) Delete(ctx context.Context, db DB) error {
 	return nil
 }
 
-// OrderDetailByOrderIDProductID retrieves a row from 'northwind.order_details' as a [OrderDetail].
+// OrderDetailsByOrderID retrieves a row from 'dbo.order_details' as a [OrderDetail].
 //
-// Generated from index 'order_details_pkey'.
-func OrderDetailByOrderIDProductID(ctx context.Context, db DB, orderID, productID int16) (*OrderDetail, error) {
+// Generated from index 'OrderID'.
+func OrderDetailsByOrderID(ctx context.Context, db DB, orderID int) ([]*OrderDetail, error) {
 	// query
 	const sqlstr = `SELECT ` +
-		`order_id, product_id, unit_price, quantity, discount ` +
-		`FROM northwind.order_details ` +
-		`WHERE order_id = @p1 AND product_id = @p2`
+		`OrderID, ProductID, UnitPrice, Quantity, Discount ` +
+		`FROM dbo.order_details ` +
+		`WHERE OrderID = @p1`
+	// run
+	logf(sqlstr, orderID)
+	rows, err := db.QueryContext(ctx, sqlstr, orderID)
+	if err != nil {
+		return nil, logerror(err)
+	}
+	defer rows.Close()
+	// process
+	var res []*OrderDetail
+	for rows.Next() {
+		od := OrderDetail{
+			_exists: true,
+		}
+		// scan
+		if err := rows.Scan(&od.OrderID, &od.ProductID, &od.UnitPrice, &od.Quantity, &od.Discount); err != nil {
+			return nil, logerror(err)
+		}
+		res = append(res, &od)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, logerror(err)
+	}
+	return res, nil
+}
+
+// OrderDetailByOrderIDProductID retrieves a row from 'dbo.order_details' as a [OrderDetail].
+//
+// Generated from index 'PK_Order_Details'.
+func OrderDetailByOrderIDProductID(ctx context.Context, db DB, orderID, productID int) (*OrderDetail, error) {
+	// query
+	const sqlstr = `SELECT ` +
+		`OrderID, ProductID, UnitPrice, Quantity, Discount ` +
+		`FROM dbo.order_details ` +
+		`WHERE OrderID = @p1 AND ProductID = @p2`
 	// run
 	logf(sqlstr, orderID, productID)
 	od := OrderDetail{
@@ -152,16 +186,50 @@ func OrderDetailByOrderIDProductID(ctx context.Context, db DB, orderID, productI
 	return &od, nil
 }
 
-// Order returns the Order associated with the [OrderDetail]'s (OrderID).
+// OrderDetailsByProductID retrieves a row from 'dbo.order_details' as a [OrderDetail].
 //
-// Generated from foreign key 'order_details_order_id_fkey'.
+// Generated from index 'ProductID'.
+func OrderDetailsByProductID(ctx context.Context, db DB, productID int) ([]*OrderDetail, error) {
+	// query
+	const sqlstr = `SELECT ` +
+		`OrderID, ProductID, UnitPrice, Quantity, Discount ` +
+		`FROM dbo.order_details ` +
+		`WHERE ProductID = @p1`
+	// run
+	logf(sqlstr, productID)
+	rows, err := db.QueryContext(ctx, sqlstr, productID)
+	if err != nil {
+		return nil, logerror(err)
+	}
+	defer rows.Close()
+	// process
+	var res []*OrderDetail
+	for rows.Next() {
+		od := OrderDetail{
+			_exists: true,
+		}
+		// scan
+		if err := rows.Scan(&od.OrderID, &od.ProductID, &od.UnitPrice, &od.Quantity, &od.Discount); err != nil {
+			return nil, logerror(err)
+		}
+		res = append(res, &od)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, logerror(err)
+	}
+	return res, nil
+}
+
+// Order returns the [Order] associated with the [OrderDetail]'s (OrderID).
+//
+// Generated from foreign key 'FK_Order_Details_Orders'.
 func (od *OrderDetail) Order(ctx context.Context, db DB) (*Order, error) {
 	return OrderByOrderID(ctx, db, od.OrderID)
 }
 
-// Product returns the Product associated with the [OrderDetail]'s (ProductID).
+// Product returns the [Product] associated with the [OrderDetail]'s (ProductID).
 //
-// Generated from foreign key 'order_details_product_id_fkey'.
+// Generated from foreign key 'FK_Order_Details_Products'.
 func (od *OrderDetail) Product(ctx context.Context, db DB) (*Product, error) {
 	return ProductByProductID(ctx, db, od.ProductID)
 }

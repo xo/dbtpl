@@ -50,17 +50,24 @@ func (e *Employee) Insert(ctx context.Context, db DB) error {
 	case e._deleted: // deleted
 		return logerror(&ErrInsertFailed{ErrMarkedForDeletion})
 	}
-	// insert (manual)
+	// insert (primary key generated and returned by database)
 	const sqlstr = `INSERT INTO employees (` +
-		`employee_id, last_name, first_name, title, title_of_courtesy, birth_date, hire_date, address, city, region, postal_code, country, home_phone, extension, photo, notes, reports_to, photo_path` +
+		`last_name, first_name, title, title_of_courtesy, birth_date, hire_date, address, city, region, postal_code, country, home_phone, extension, photo, notes, reports_to, photo_path` +
 		`) VALUES (` +
-		`$1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18` +
+		`$1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17` +
 		`)`
 	// run
-	logf(sqlstr, e.EmployeeID, e.LastName, e.FirstName, e.Title, e.TitleOfCourtesy, e.BirthDate, e.HireDate, e.Address, e.City, e.Region, e.PostalCode, e.Country, e.HomePhone, e.Extension, e.Photo, e.Notes, e.ReportsTo, e.PhotoPath)
-	if _, err := db.ExecContext(ctx, sqlstr, e.EmployeeID, e.LastName, e.FirstName, e.Title, e.TitleOfCourtesy, e.BirthDate, e.HireDate, e.Address, e.City, e.Region, e.PostalCode, e.Country, e.HomePhone, e.Extension, e.Photo, e.Notes, e.ReportsTo, e.PhotoPath); err != nil {
+	logf(sqlstr, e.LastName, e.FirstName, e.Title, e.TitleOfCourtesy, e.BirthDate, e.HireDate, e.Address, e.City, e.Region, e.PostalCode, e.Country, e.HomePhone, e.Extension, e.Photo, e.Notes, e.ReportsTo, e.PhotoPath)
+	res, err := db.ExecContext(ctx, sqlstr, e.LastName, e.FirstName, e.Title, e.TitleOfCourtesy, e.BirthDate, e.HireDate, e.Address, e.City, e.Region, e.PostalCode, e.Country, e.HomePhone, e.Extension, e.Photo, e.Notes, e.ReportsTo, e.PhotoPath)
+	if err != nil {
 		return logerror(err)
 	}
+	// retrieve id
+	id, err := res.LastInsertId()
+	if err != nil {
+		return logerror(err)
+	} // set primary key
+	e.EmployeeID = int(id)
 	// set exists
 	e._exists = true
 	return nil
@@ -142,7 +149,7 @@ func (e *Employee) Delete(ctx context.Context, db DB) error {
 
 // EmployeeByEmployeeID retrieves a row from 'employees' as a [Employee].
 //
-// Generated from index 'sqlite_autoindex_employees_1'.
+// Generated from index 'employees_employee_id_pkey'.
 func EmployeeByEmployeeID(ctx context.Context, db DB, employeeID int) (*Employee, error) {
 	// query
 	const sqlstr = `SELECT ` +
@@ -160,9 +167,80 @@ func EmployeeByEmployeeID(ctx context.Context, db DB, employeeID int) (*Employee
 	return &e, nil
 }
 
-// Employee returns the Employee associated with the [Employee]'s (ReportsTo).
+// EmployeesByLastName retrieves a row from 'employees' as a [Employee].
 //
-// Generated from foreign key 'employees_reports_to_fkey'.
+// Generated from index 'employees_last_name_idx'.
+func EmployeesByLastName(ctx context.Context, db DB, lastName string) ([]*Employee, error) {
+	// query
+	const sqlstr = `SELECT ` +
+		`employee_id, last_name, first_name, title, title_of_courtesy, birth_date, hire_date, address, city, region, postal_code, country, home_phone, extension, photo, notes, reports_to, photo_path ` +
+		`FROM employees ` +
+		`WHERE last_name = $1`
+	// run
+	logf(sqlstr, lastName)
+	rows, err := db.QueryContext(ctx, sqlstr, lastName)
+	if err != nil {
+		return nil, logerror(err)
+	}
+	defer rows.Close()
+	// process
+	var res []*Employee
+	for rows.Next() {
+		e := Employee{
+			_exists: true,
+		}
+		// scan
+		if err := rows.Scan(&e.EmployeeID, &e.LastName, &e.FirstName, &e.Title, &e.TitleOfCourtesy, &e.BirthDate, &e.HireDate, &e.Address, &e.City, &e.Region, &e.PostalCode, &e.Country, &e.HomePhone, &e.Extension, &e.Photo, &e.Notes, &e.ReportsTo, &e.PhotoPath); err != nil {
+			return nil, logerror(err)
+		}
+		res = append(res, &e)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, logerror(err)
+	}
+	return res, nil
+}
+
+// EmployeesByPostalCode retrieves a row from 'employees' as a [Employee].
+//
+// Generated from index 'employees_postal_code_idx'.
+func EmployeesByPostalCode(ctx context.Context, db DB, postalCode sql.NullString) ([]*Employee, error) {
+	// query
+	const sqlstr = `SELECT ` +
+		`employee_id, last_name, first_name, title, title_of_courtesy, birth_date, hire_date, address, city, region, postal_code, country, home_phone, extension, photo, notes, reports_to, photo_path ` +
+		`FROM employees ` +
+		`WHERE postal_code = $1`
+	// run
+	logf(sqlstr, postalCode)
+	rows, err := db.QueryContext(ctx, sqlstr, postalCode)
+	if err != nil {
+		return nil, logerror(err)
+	}
+	defer rows.Close()
+	// process
+	var res []*Employee
+	for rows.Next() {
+		e := Employee{
+			_exists: true,
+		}
+		// scan
+		if err := rows.Scan(&e.EmployeeID, &e.LastName, &e.FirstName, &e.Title, &e.TitleOfCourtesy, &e.BirthDate, &e.HireDate, &e.Address, &e.City, &e.Region, &e.PostalCode, &e.Country, &e.HomePhone, &e.Extension, &e.Photo, &e.Notes, &e.ReportsTo, &e.PhotoPath); err != nil {
+			return nil, logerror(err)
+		}
+		res = append(res, &e)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, logerror(err)
+	}
+	return res, nil
+}
+
+// Employee returns the [Employee] associated with the [Employee]'s (ReportsTo).
+//
+// Generated from foreign key 'fk_employees_0'.
 func (e *Employee) Employee(ctx context.Context, db DB) (*Employee, error) {
+	if !e.ReportsTo.Valid {
+		return nil, sql.ErrNoRows
+	}
 	return EmployeeByEmployeeID(ctx, db, int(e.ReportsTo.Int64))
 }

@@ -9,20 +9,20 @@ import (
 
 // Order represents a row from 'public.orders'.
 type Order struct {
-	OrderID        int             `json:"order_id"`         // order_id
-	CustomerID     sql.NullString  `json:"customer_id"`      // customer_id
-	EmployeeID     sql.NullInt64   `json:"employee_id"`      // employee_id
-	OrderDate      sql.NullTime    `json:"order_date"`       // order_date
-	RequiredDate   sql.NullTime    `json:"required_date"`    // required_date
-	ShippedDate    sql.NullTime    `json:"shipped_date"`     // shipped_date
-	ShipVia        sql.NullInt64   `json:"ship_via"`         // ship_via
-	Freight        sql.NullFloat64 `json:"freight"`          // freight
-	ShipName       sql.NullString  `json:"ship_name"`        // ship_name
-	ShipAddress    sql.NullString  `json:"ship_address"`     // ship_address
-	ShipCity       sql.NullString  `json:"ship_city"`        // ship_city
-	ShipRegion     sql.NullString  `json:"ship_region"`      // ship_region
-	ShipPostalCode sql.NullString  `json:"ship_postal_code"` // ship_postal_code
-	ShipCountry    sql.NullString  `json:"ship_country"`     // ship_country
+	OrderID        int            `json:"order_id"`         // order_id
+	CustomerID     sql.NullString `json:"customer_id"`      // customer_id
+	EmployeeID     sql.NullInt64  `json:"employee_id"`      // employee_id
+	OrderDate      sql.NullTime   `json:"order_date"`       // order_date
+	RequiredDate   sql.NullTime   `json:"required_date"`    // required_date
+	ShippedDate    sql.NullTime   `json:"shipped_date"`     // shipped_date
+	ShipVia        sql.NullInt64  `json:"ship_via"`         // ship_via
+	Freight        sql.NullString `json:"freight"`          // freight
+	ShipName       sql.NullString `json:"ship_name"`        // ship_name
+	ShipAddress    sql.NullString `json:"ship_address"`     // ship_address
+	ShipCity       sql.NullString `json:"ship_city"`        // ship_city
+	ShipRegion     sql.NullString `json:"ship_region"`      // ship_region
+	ShipPostalCode sql.NullString `json:"ship_postal_code"` // ship_postal_code
+	ShipCountry    sql.NullString `json:"ship_country"`     // ship_country
 	// xo fields
 	_exists, _deleted bool
 }
@@ -46,15 +46,15 @@ func (o *Order) Insert(ctx context.Context, db DB) error {
 	case o._deleted: // deleted
 		return logerror(&ErrInsertFailed{ErrMarkedForDeletion})
 	}
-	// insert (manual)
+	// insert (primary key generated and returned by database)
 	const sqlstr = `INSERT INTO public.orders (` +
-		`order_id, customer_id, employee_id, order_date, required_date, shipped_date, ship_via, freight, ship_name, ship_address, ship_city, ship_region, ship_postal_code, ship_country` +
+		`customer_id, employee_id, order_date, required_date, shipped_date, ship_via, freight, ship_name, ship_address, ship_city, ship_region, ship_postal_code, ship_country` +
 		`) VALUES (` +
-		`$1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14` +
-		`)`
+		`$1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13` +
+		`) RETURNING order_id`
 	// run
-	logf(sqlstr, o.OrderID, o.CustomerID, o.EmployeeID, o.OrderDate, o.RequiredDate, o.ShippedDate, o.ShipVia, o.Freight, o.ShipName, o.ShipAddress, o.ShipCity, o.ShipRegion, o.ShipPostalCode, o.ShipCountry)
-	if _, err := db.ExecContext(ctx, sqlstr, o.OrderID, o.CustomerID, o.EmployeeID, o.OrderDate, o.RequiredDate, o.ShippedDate, o.ShipVia, o.Freight, o.ShipName, o.ShipAddress, o.ShipCity, o.ShipRegion, o.ShipPostalCode, o.ShipCountry); err != nil {
+	logf(sqlstr, o.CustomerID, o.EmployeeID, o.OrderDate, o.RequiredDate, o.ShippedDate, o.ShipVia, o.Freight, o.ShipName, o.ShipAddress, o.ShipCity, o.ShipRegion, o.ShipPostalCode, o.ShipCountry)
+	if err := db.QueryRowContext(ctx, sqlstr, o.CustomerID, o.EmployeeID, o.OrderDate, o.RequiredDate, o.ShippedDate, o.ShipVia, o.Freight, o.ShipName, o.ShipAddress, o.ShipCity, o.ShipRegion, o.ShipPostalCode, o.ShipCountry).Scan(&o.OrderID); err != nil {
 		return logerror(err)
 	}
 	// set exists
@@ -136,9 +136,213 @@ func (o *Order) Delete(ctx context.Context, db DB) error {
 	return nil
 }
 
+// OrdersByCustomerID retrieves a row from 'public.orders' as a [Order].
+//
+// Generated from index 'orders_customer_id_idx'.
+func OrdersByCustomerID(ctx context.Context, db DB, customerID sql.NullString) ([]*Order, error) {
+	// query
+	const sqlstr = `SELECT ` +
+		`order_id, customer_id, employee_id, order_date, required_date, shipped_date, ship_via, freight, ship_name, ship_address, ship_city, ship_region, ship_postal_code, ship_country ` +
+		`FROM public.orders ` +
+		`WHERE customer_id = $1`
+	// run
+	logf(sqlstr, customerID)
+	rows, err := db.QueryContext(ctx, sqlstr, customerID)
+	if err != nil {
+		return nil, logerror(err)
+	}
+	defer rows.Close()
+	// process
+	var res []*Order
+	for rows.Next() {
+		o := Order{
+			_exists: true,
+		}
+		// scan
+		if err := rows.Scan(&o.OrderID, &o.CustomerID, &o.EmployeeID, &o.OrderDate, &o.RequiredDate, &o.ShippedDate, &o.ShipVia, &o.Freight, &o.ShipName, &o.ShipAddress, &o.ShipCity, &o.ShipRegion, &o.ShipPostalCode, &o.ShipCountry); err != nil {
+			return nil, logerror(err)
+		}
+		res = append(res, &o)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, logerror(err)
+	}
+	return res, nil
+}
+
+// OrdersByEmployeeID retrieves a row from 'public.orders' as a [Order].
+//
+// Generated from index 'orders_employee_id_idx'.
+func OrdersByEmployeeID(ctx context.Context, db DB, employeeID sql.NullInt64) ([]*Order, error) {
+	// query
+	const sqlstr = `SELECT ` +
+		`order_id, customer_id, employee_id, order_date, required_date, shipped_date, ship_via, freight, ship_name, ship_address, ship_city, ship_region, ship_postal_code, ship_country ` +
+		`FROM public.orders ` +
+		`WHERE employee_id = $1`
+	// run
+	logf(sqlstr, employeeID)
+	rows, err := db.QueryContext(ctx, sqlstr, employeeID)
+	if err != nil {
+		return nil, logerror(err)
+	}
+	defer rows.Close()
+	// process
+	var res []*Order
+	for rows.Next() {
+		o := Order{
+			_exists: true,
+		}
+		// scan
+		if err := rows.Scan(&o.OrderID, &o.CustomerID, &o.EmployeeID, &o.OrderDate, &o.RequiredDate, &o.ShippedDate, &o.ShipVia, &o.Freight, &o.ShipName, &o.ShipAddress, &o.ShipCity, &o.ShipRegion, &o.ShipPostalCode, &o.ShipCountry); err != nil {
+			return nil, logerror(err)
+		}
+		res = append(res, &o)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, logerror(err)
+	}
+	return res, nil
+}
+
+// OrdersByOrderDate retrieves a row from 'public.orders' as a [Order].
+//
+// Generated from index 'orders_order_date_idx'.
+func OrdersByOrderDate(ctx context.Context, db DB, orderDate sql.NullTime) ([]*Order, error) {
+	// query
+	const sqlstr = `SELECT ` +
+		`order_id, customer_id, employee_id, order_date, required_date, shipped_date, ship_via, freight, ship_name, ship_address, ship_city, ship_region, ship_postal_code, ship_country ` +
+		`FROM public.orders ` +
+		`WHERE order_date = $1`
+	// run
+	logf(sqlstr, orderDate)
+	rows, err := db.QueryContext(ctx, sqlstr, orderDate)
+	if err != nil {
+		return nil, logerror(err)
+	}
+	defer rows.Close()
+	// process
+	var res []*Order
+	for rows.Next() {
+		o := Order{
+			_exists: true,
+		}
+		// scan
+		if err := rows.Scan(&o.OrderID, &o.CustomerID, &o.EmployeeID, &o.OrderDate, &o.RequiredDate, &o.ShippedDate, &o.ShipVia, &o.Freight, &o.ShipName, &o.ShipAddress, &o.ShipCity, &o.ShipRegion, &o.ShipPostalCode, &o.ShipCountry); err != nil {
+			return nil, logerror(err)
+		}
+		res = append(res, &o)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, logerror(err)
+	}
+	return res, nil
+}
+
+// OrdersByShipPostalCode retrieves a row from 'public.orders' as a [Order].
+//
+// Generated from index 'orders_ship_postal_code_idx'.
+func OrdersByShipPostalCode(ctx context.Context, db DB, shipPostalCode sql.NullString) ([]*Order, error) {
+	// query
+	const sqlstr = `SELECT ` +
+		`order_id, customer_id, employee_id, order_date, required_date, shipped_date, ship_via, freight, ship_name, ship_address, ship_city, ship_region, ship_postal_code, ship_country ` +
+		`FROM public.orders ` +
+		`WHERE ship_postal_code = $1`
+	// run
+	logf(sqlstr, shipPostalCode)
+	rows, err := db.QueryContext(ctx, sqlstr, shipPostalCode)
+	if err != nil {
+		return nil, logerror(err)
+	}
+	defer rows.Close()
+	// process
+	var res []*Order
+	for rows.Next() {
+		o := Order{
+			_exists: true,
+		}
+		// scan
+		if err := rows.Scan(&o.OrderID, &o.CustomerID, &o.EmployeeID, &o.OrderDate, &o.RequiredDate, &o.ShippedDate, &o.ShipVia, &o.Freight, &o.ShipName, &o.ShipAddress, &o.ShipCity, &o.ShipRegion, &o.ShipPostalCode, &o.ShipCountry); err != nil {
+			return nil, logerror(err)
+		}
+		res = append(res, &o)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, logerror(err)
+	}
+	return res, nil
+}
+
+// OrdersByShippedDate retrieves a row from 'public.orders' as a [Order].
+//
+// Generated from index 'orders_shipped_date_idx'.
+func OrdersByShippedDate(ctx context.Context, db DB, shippedDate sql.NullTime) ([]*Order, error) {
+	// query
+	const sqlstr = `SELECT ` +
+		`order_id, customer_id, employee_id, order_date, required_date, shipped_date, ship_via, freight, ship_name, ship_address, ship_city, ship_region, ship_postal_code, ship_country ` +
+		`FROM public.orders ` +
+		`WHERE shipped_date = $1`
+	// run
+	logf(sqlstr, shippedDate)
+	rows, err := db.QueryContext(ctx, sqlstr, shippedDate)
+	if err != nil {
+		return nil, logerror(err)
+	}
+	defer rows.Close()
+	// process
+	var res []*Order
+	for rows.Next() {
+		o := Order{
+			_exists: true,
+		}
+		// scan
+		if err := rows.Scan(&o.OrderID, &o.CustomerID, &o.EmployeeID, &o.OrderDate, &o.RequiredDate, &o.ShippedDate, &o.ShipVia, &o.Freight, &o.ShipName, &o.ShipAddress, &o.ShipCity, &o.ShipRegion, &o.ShipPostalCode, &o.ShipCountry); err != nil {
+			return nil, logerror(err)
+		}
+		res = append(res, &o)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, logerror(err)
+	}
+	return res, nil
+}
+
+// OrdersByShipVia retrieves a row from 'public.orders' as a [Order].
+//
+// Generated from index 'orders_shippers_orders_idx'.
+func OrdersByShipVia(ctx context.Context, db DB, shipVia sql.NullInt64) ([]*Order, error) {
+	// query
+	const sqlstr = `SELECT ` +
+		`order_id, customer_id, employee_id, order_date, required_date, shipped_date, ship_via, freight, ship_name, ship_address, ship_city, ship_region, ship_postal_code, ship_country ` +
+		`FROM public.orders ` +
+		`WHERE ship_via = $1`
+	// run
+	logf(sqlstr, shipVia)
+	rows, err := db.QueryContext(ctx, sqlstr, shipVia)
+	if err != nil {
+		return nil, logerror(err)
+	}
+	defer rows.Close()
+	// process
+	var res []*Order
+	for rows.Next() {
+		o := Order{
+			_exists: true,
+		}
+		// scan
+		if err := rows.Scan(&o.OrderID, &o.CustomerID, &o.EmployeeID, &o.OrderDate, &o.RequiredDate, &o.ShippedDate, &o.ShipVia, &o.Freight, &o.ShipName, &o.ShipAddress, &o.ShipCity, &o.ShipRegion, &o.ShipPostalCode, &o.ShipCountry); err != nil {
+			return nil, logerror(err)
+		}
+		res = append(res, &o)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, logerror(err)
+	}
+	return res, nil
+}
+
 // OrderByOrderID retrieves a row from 'public.orders' as a [Order].
 //
-// Generated from index 'orders_pkey'.
+// Generated from index 'pk_orders'.
 func OrderByOrderID(ctx context.Context, db DB, orderID int) (*Order, error) {
 	// query
 	const sqlstr = `SELECT ` +
@@ -156,23 +360,32 @@ func OrderByOrderID(ctx context.Context, db DB, orderID int) (*Order, error) {
 	return &o, nil
 }
 
-// Customer returns the Customer associated with the [Order]'s (CustomerID).
+// Customer returns the [Customer] associated with the [Order]'s (CustomerID).
 //
-// Generated from foreign key 'orders_customer_id_fkey'.
+// Generated from foreign key 'fk_orders_customers'.
 func (o *Order) Customer(ctx context.Context, db DB) (*Customer, error) {
+	if !o.CustomerID.Valid {
+		return nil, sql.ErrNoRows
+	}
 	return CustomerByCustomerID(ctx, db, o.CustomerID.String)
 }
 
-// Employee returns the Employee associated with the [Order]'s (EmployeeID).
+// Employee returns the [Employee] associated with the [Order]'s (EmployeeID).
 //
-// Generated from foreign key 'orders_employee_id_fkey'.
+// Generated from foreign key 'fk_orders_employees'.
 func (o *Order) Employee(ctx context.Context, db DB) (*Employee, error) {
+	if !o.EmployeeID.Valid {
+		return nil, sql.ErrNoRows
+	}
 	return EmployeeByEmployeeID(ctx, db, int(o.EmployeeID.Int64))
 }
 
-// Shipper returns the Shipper associated with the [Order]'s (ShipVia).
+// Shipper returns the [Shipper] associated with the [Order]'s (ShipVia).
 //
-// Generated from foreign key 'orders_ship_via_fkey'.
+// Generated from foreign key 'fk_orders_shippers'.
 func (o *Order) Shipper(ctx context.Context, db DB) (*Shipper, error) {
+	if !o.ShipVia.Valid {
+		return nil, sql.ErrNoRows
+	}
 	return ShipperByShipperID(ctx, db, int(o.ShipVia.Int64))
 }

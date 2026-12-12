@@ -1,0 +1,28 @@
+package main
+
+import (
+	"context"
+	"database/sql"
+	"fmt"
+
+	_ "github.com/go-sql-driver/mysql"
+
+	models "github.com/xo/dbtpl/_examples/northwind/mariadb"
+)
+
+func init() {
+	register("mariadb", models.SetLogger, func(ctx context.Context, db *sql.DB) error {
+		p, err := models.ProductByProductID(ctx, db, 16)
+		if err != nil {
+			return err
+		}
+		fmt.Printf("product %d: %q\n", p.ProductID, p.ProductName)
+		// a category has a text LOB and a binary LOB
+		c, err := models.CategoryByCategoryID(ctx, db, 1)
+		if err != nil {
+			return err
+		}
+		fmt.Printf("category %d: %q, %q, a picture of %d bytes\n", c.CategoryID, c.CategoryName, c.Description.String, len(c.Picture))
+		return nil
+	})
+}

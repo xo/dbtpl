@@ -6,10 +6,10 @@ import (
 	"context"
 )
 
-// CustomerCustomerDemo represents a row from 'northwind.customer_customer_demo'.
+// CustomerCustomerDemo represents a row from 'dbo.CustomerCustomerDemo'.
 type CustomerCustomerDemo struct {
-	CustomerID     string `json:"customer_id"`      // customer_id
-	CustomerTypeID string `json:"customer_type_id"` // customer_type_id
+	CustomerID     string `json:"CustomerID"`     // CustomerID
+	CustomerTypeID string `json:"CustomerTypeID"` // CustomerTypeID
 	// xo fields
 	_exists, _deleted bool
 }
@@ -34,8 +34,8 @@ func (ccd *CustomerCustomerDemo) Insert(ctx context.Context, db DB) error {
 		return logerror(&ErrInsertFailed{ErrMarkedForDeletion})
 	}
 	// insert (manual)
-	const sqlstr = `INSERT INTO northwind.customer_customer_demo (` +
-		`customer_id, customer_type_id` +
+	const sqlstr = `INSERT INTO dbo.CustomerCustomerDemo (` +
+		`CustomerID, CustomerTypeID` +
 		`) VALUES (` +
 		`@p1, @p2` +
 		`)`
@@ -60,8 +60,8 @@ func (ccd *CustomerCustomerDemo) Delete(ctx context.Context, db DB) error {
 		return nil
 	}
 	// delete with composite primary key
-	const sqlstr = `DELETE FROM northwind.customer_customer_demo ` +
-		`WHERE customer_id = @p1 AND customer_type_id = @p2`
+	const sqlstr = `DELETE FROM dbo.CustomerCustomerDemo ` +
+		`WHERE CustomerID = @p1 AND CustomerTypeID = @p2`
 	// run
 	logf(sqlstr, ccd.CustomerID, ccd.CustomerTypeID)
 	if _, err := db.ExecContext(ctx, sqlstr, ccd.CustomerID, ccd.CustomerTypeID); err != nil {
@@ -72,15 +72,15 @@ func (ccd *CustomerCustomerDemo) Delete(ctx context.Context, db DB) error {
 	return nil
 }
 
-// CustomerCustomerDemoByCustomerIDCustomerTypeID retrieves a row from 'northwind.customer_customer_demo' as a [CustomerCustomerDemo].
+// CustomerCustomerDemoByCustomerIDCustomerTypeID retrieves a row from 'dbo.CustomerCustomerDemo' as a [CustomerCustomerDemo].
 //
-// Generated from index 'customer_customer_demo_pkey'.
+// Generated from index 'PK_CustomerCustomerDemo'.
 func CustomerCustomerDemoByCustomerIDCustomerTypeID(ctx context.Context, db DB, customerID, customerTypeID string) (*CustomerCustomerDemo, error) {
 	// query
 	const sqlstr = `SELECT ` +
-		`customer_id, customer_type_id ` +
-		`FROM northwind.customer_customer_demo ` +
-		`WHERE customer_id = @p1 AND customer_type_id = @p2`
+		`CustomerID, CustomerTypeID ` +
+		`FROM dbo.CustomerCustomerDemo ` +
+		`WHERE CustomerID = @p1 AND CustomerTypeID = @p2`
 	// run
 	logf(sqlstr, customerID, customerTypeID)
 	ccd := CustomerCustomerDemo{
@@ -92,16 +92,16 @@ func CustomerCustomerDemoByCustomerIDCustomerTypeID(ctx context.Context, db DB, 
 	return &ccd, nil
 }
 
-// Customer returns the Customer associated with the [CustomerCustomerDemo]'s (CustomerID).
+// CustomerDemographic returns the [CustomerDemographic] associated with the [CustomerCustomerDemo]'s (CustomerTypeID).
 //
-// Generated from foreign key 'customer_customer_demo_customer_id_fkey'.
-func (ccd *CustomerCustomerDemo) Customer(ctx context.Context, db DB) (*Customer, error) {
-	return CustomerByCustomerID(ctx, db, ccd.CustomerID)
-}
-
-// CustomerDemographic returns the CustomerDemographic associated with the [CustomerCustomerDemo]'s (CustomerTypeID).
-//
-// Generated from foreign key 'customer_customer_demo_customer_type_id_fkey'.
+// Generated from foreign key 'FK_CustomerCustomerDemo'.
 func (ccd *CustomerCustomerDemo) CustomerDemographic(ctx context.Context, db DB) (*CustomerDemographic, error) {
 	return CustomerDemographicByCustomerTypeID(ctx, db, ccd.CustomerTypeID)
+}
+
+// Customer returns the [Customer] associated with the [CustomerCustomerDemo]'s (CustomerID).
+//
+// Generated from foreign key 'FK_CustomerCustomerDemo_Customers'.
+func (ccd *CustomerCustomerDemo) Customer(ctx context.Context, db DB) (*Customer, error) {
+	return CustomerByCustomerID(ctx, db, ccd.CustomerID)
 }

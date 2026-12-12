@@ -1,8 +1,11 @@
 // Command northwind demonstrates using generated models for the northwind
 // sample database.
 //
-// Schema/data comes from the Yugabyte Database Git repository. See README.md
-// for more information.
+// The database is the northwind fixture of dbmeta, which dbrun builds. See
+// README.md for how to make it and run the example.
+//
+// Each database has a file that registers the code generated for it. The
+// file for SAP HANA builds only with the tag hdb, as its driver does.
 //
 //go:debug x509negativeserial=1
 package main
@@ -12,22 +15,10 @@ import (
 	"database/sql"
 	"flag"
 	"fmt"
+	"maps"
 	"os"
 	"os/user"
-
-	// drivers
-	_ "github.com/go-sql-driver/mysql"
-	_ "github.com/lib/pq"
-	_ "github.com/mattn/go-sqlite3"
-	_ "github.com/microsoft/go-mssqldb"
-	_ "github.com/sijms/go-ora/v2"
-
-	// models
-	"github.com/xo/dbtpl/_examples/northwind/mysql"
-	"github.com/xo/dbtpl/_examples/northwind/oracle"
-	"github.com/xo/dbtpl/_examples/northwind/postgres"
-	"github.com/xo/dbtpl/_examples/northwind/sqlite3"
-	"github.com/xo/dbtpl/_examples/northwind/sqlserver"
+	"slices"
 
 	"github.com/xo/dburl"
 	"github.com/xo/dburl/passfile"
@@ -35,53 +26,55 @@ import (
 
 func main() {
 	verbose := flag.Bool("v", false, "verbose")
+	typ := flag.String("type", "", "the database, such as postgres or mariadb")
 	dsn := flag.String("dsn", "", "dsn")
 	flag.Parse()
-	if err := run(context.Background(), *verbose, *dsn); err != nil {
+	if err := run(context.Background(), *verbose, *typ, *dsn); err != nil {
 		fmt.Fprintln(os.Stderr, "error:", err)
 		os.Exit(1)
 	}
 }
 
-func run(ctx context.Context, verbose bool, dsn string) error {
+// runner is the code generated for one database.
+type runner struct {
+	setLogger func(any)
+	run       func(context.Context, *sql.DB) error
+}
+
+// runners are the runners of the databases, by the name that gen.sh gives
+// each database.
+var runners = make(map[string]runner)
+
+// register registers the runner of a database.
+func register(typ string, setLogger func(any), f func(context.Context, *sql.DB) error) {
+	runners[typ] = runner{setLogger: setLogger, run: f}
+}
+
+func run(ctx context.Context, verbose bool, typ, dsn string) error {
+	// the type names the code, because MariaDB has the URL of MySQL
+	r, ok := runners[typ]
+	if !ok {
+		return fmt.Errorf("-type %q is not one of %q", typ, slices.Sorted(maps.Keys(runners)))
+	}
 	if verbose {
-		logger := func(s string, v ...any) {
+		r.setLogger(func(s string, v ...any) {
 			fmt.Printf("-------------------------------------\nQUERY: %s\n  VAL: %v\n\n", s, v)
-		}
-		mysql.SetLogger(logger)
-		oracle.SetLogger(logger)
-		postgres.SetLogger(logger)
-		sqlite3.SetLogger(logger)
-		sqlserver.SetLogger(logger)
+		})
 	}
 	v, err := user.Current()
 	if err != nil {
 		return err
 	}
-	// parse url
 	u, err := parse(dsn)
 	if err != nil {
 		return err
 	}
-	// open database
 	db, err := passfile.OpenURL(u, v.HomeDir, "dbtplpass")
 	if err != nil {
 		return err
 	}
-	var f func(context.Context, *sql.DB) error
-	switch u.Driver {
-	case "mysql":
-		f = runMysql
-	case "oracle":
-		f = runOracle
-	case "postgres":
-		f = runPostgres
-	case "sqlite3":
-		f = runSqlite3
-	case "sqlserver":
-		f = runSqlserver
-	}
-	return f(ctx, db)
+	defer db.Close()
+	return r.run(ctx, db)
 }
 
 func parse(dsn string) (*dburl.URL, error) {
@@ -89,15 +82,10 @@ func parse(dsn string) (*dburl.URL, error) {
 	if err != nil {
 		return nil, err
 	}
-	switch v.Driver {
+	switch v.Dialect {
 	case "mysql":
 		q := v.Query()
 		q.Set("parseTime", "true")
-		v.RawQuery = q.Encode()
-		return dburl.Parse(v.String())
-	case "sqlite3":
-		q := v.Query()
-		q.Set("_loc", "auto")
 		v.RawQuery = q.Encode()
 		return dburl.Parse(v.String())
 	}

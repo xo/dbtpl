@@ -7,19 +7,19 @@ import (
 	"database/sql"
 )
 
-// Customer represents a row from 'northwind.customers'.
+// Customer represents a row from 'dbo.Customers'.
 type Customer struct {
-	CustomerID   string         `json:"customer_id"`   // customer_id
-	CompanyName  string         `json:"company_name"`  // company_name
-	ContactName  sql.NullString `json:"contact_name"`  // contact_name
-	ContactTitle sql.NullString `json:"contact_title"` // contact_title
-	Address      sql.NullString `json:"address"`       // address
-	City         sql.NullString `json:"city"`          // city
-	Region       sql.NullString `json:"region"`        // region
-	PostalCode   sql.NullString `json:"postal_code"`   // postal_code
-	Country      sql.NullString `json:"country"`       // country
-	Phone        sql.NullString `json:"phone"`         // phone
-	Fax          sql.NullString `json:"fax"`           // fax
+	CustomerID   string         `json:"CustomerID"`   // CustomerID
+	CompanyName  string         `json:"CompanyName"`  // CompanyName
+	ContactName  sql.NullString `json:"ContactName"`  // ContactName
+	ContactTitle sql.NullString `json:"ContactTitle"` // ContactTitle
+	Address      sql.NullString `json:"Address"`      // Address
+	City         sql.NullString `json:"City"`         // City
+	Region       sql.NullString `json:"Region"`       // Region
+	PostalCode   sql.NullString `json:"PostalCode"`   // PostalCode
+	Country      sql.NullString `json:"Country"`      // Country
+	Phone        sql.NullString `json:"Phone"`        // Phone
+	Fax          sql.NullString `json:"Fax"`          // Fax
 	// xo fields
 	_exists, _deleted bool
 }
@@ -44,8 +44,8 @@ func (c *Customer) Insert(ctx context.Context, db DB) error {
 		return logerror(&ErrInsertFailed{ErrMarkedForDeletion})
 	}
 	// insert (manual)
-	const sqlstr = `INSERT INTO northwind.customers (` +
-		`customer_id, company_name, contact_name, contact_title, address, city, region, postal_code, country, phone, fax` +
+	const sqlstr = `INSERT INTO dbo.Customers (` +
+		`CustomerID, CompanyName, ContactName, ContactTitle, Address, City, Region, PostalCode, Country, Phone, Fax` +
 		`) VALUES (` +
 		`@p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10, @p11` +
 		`)`
@@ -68,9 +68,9 @@ func (c *Customer) Update(ctx context.Context, db DB) error {
 		return logerror(&ErrUpdateFailed{ErrMarkedForDeletion})
 	}
 	// update with primary key
-	const sqlstr = `UPDATE northwind.customers SET ` +
-		`company_name = @p1, contact_name = @p2, contact_title = @p3, address = @p4, city = @p5, region = @p6, postal_code = @p7, country = @p8, phone = @p9, fax = @p10 ` +
-		`WHERE customer_id = @p11`
+	const sqlstr = `UPDATE dbo.Customers SET ` +
+		`CompanyName = @p1, ContactName = @p2, ContactTitle = @p3, Address = @p4, City = @p5, Region = @p6, PostalCode = @p7, Country = @p8, Phone = @p9, Fax = @p10 ` +
+		`WHERE CustomerID = @p11`
 	// run
 	logf(sqlstr, c.CompanyName, c.ContactName, c.ContactTitle, c.Address, c.City, c.Region, c.PostalCode, c.Country, c.Phone, c.Fax, c.CustomerID)
 	if _, err := db.ExecContext(ctx, sqlstr, c.CompanyName, c.ContactName, c.ContactTitle, c.Address, c.City, c.Region, c.PostalCode, c.Country, c.Phone, c.Fax, c.CustomerID); err != nil {
@@ -94,19 +94,19 @@ func (c *Customer) Upsert(ctx context.Context, db DB) error {
 		return logerror(&ErrUpsertFailed{ErrMarkedForDeletion})
 	}
 	// upsert
-	const sqlstr = `MERGE northwind.customers AS t ` +
+	const sqlstr = `MERGE dbo.Customers AS t ` +
 		`USING (` +
-		`SELECT @p1 customer_id, @p2 company_name, @p3 contact_name, @p4 contact_title, @p5 address, @p6 city, @p7 region, @p8 postal_code, @p9 country, @p10 phone, @p11 fax ` +
+		`SELECT @p1 CustomerID, @p2 CompanyName, @p3 ContactName, @p4 ContactTitle, @p5 Address, @p6 City, @p7 Region, @p8 PostalCode, @p9 Country, @p10 Phone, @p11 Fax ` +
 		`) AS s ` +
-		`ON s.customer_id = t.customer_id ` +
+		`ON s.CustomerID = t.CustomerID ` +
 		`WHEN MATCHED THEN ` +
 		`UPDATE SET ` +
-		`t.company_name = s.company_name, t.contact_name = s.contact_name, t.contact_title = s.contact_title, t.address = s.address, t.city = s.city, t.region = s.region, t.postal_code = s.postal_code, t.country = s.country, t.phone = s.phone, t.fax = s.fax ` +
+		`t.CompanyName = s.CompanyName, t.ContactName = s.ContactName, t.ContactTitle = s.ContactTitle, t.Address = s.Address, t.City = s.City, t.Region = s.Region, t.PostalCode = s.PostalCode, t.Country = s.Country, t.Phone = s.Phone, t.Fax = s.Fax ` +
 		`WHEN NOT MATCHED THEN ` +
 		`INSERT (` +
-		`customer_id, company_name, contact_name, contact_title, address, city, region, postal_code, country, phone, fax` +
+		`CustomerID, CompanyName, ContactName, ContactTitle, Address, City, Region, PostalCode, Country, Phone, Fax` +
 		`) VALUES (` +
-		`s.customer_id, s.company_name, s.contact_name, s.contact_title, s.address, s.city, s.region, s.postal_code, s.country, s.phone, s.fax` +
+		`s.CustomerID, s.CompanyName, s.ContactName, s.ContactTitle, s.Address, s.City, s.Region, s.PostalCode, s.Country, s.Phone, s.Fax` +
 		`);`
 	// run
 	logf(sqlstr, c.CustomerID, c.CompanyName, c.ContactName, c.ContactTitle, c.Address, c.City, c.Region, c.PostalCode, c.Country, c.Phone, c.Fax)
@@ -127,8 +127,8 @@ func (c *Customer) Delete(ctx context.Context, db DB) error {
 		return nil
 	}
 	// delete with single primary key
-	const sqlstr = `DELETE FROM northwind.customers ` +
-		`WHERE customer_id = @p1`
+	const sqlstr = `DELETE FROM dbo.Customers ` +
+		`WHERE CustomerID = @p1`
 	// run
 	logf(sqlstr, c.CustomerID)
 	if _, err := db.ExecContext(ctx, sqlstr, c.CustomerID); err != nil {
@@ -139,15 +139,83 @@ func (c *Customer) Delete(ctx context.Context, db DB) error {
 	return nil
 }
 
-// CustomerByCustomerID retrieves a row from 'northwind.customers' as a [Customer].
+// CustomersByCity retrieves a row from 'dbo.Customers' as a [Customer].
 //
-// Generated from index 'customers_pkey'.
+// Generated from index 'City'.
+func CustomersByCity(ctx context.Context, db DB, city sql.NullString) ([]*Customer, error) {
+	// query
+	const sqlstr = `SELECT ` +
+		`CustomerID, CompanyName, ContactName, ContactTitle, Address, City, Region, PostalCode, Country, Phone, Fax ` +
+		`FROM dbo.Customers ` +
+		`WHERE City = @p1`
+	// run
+	logf(sqlstr, city)
+	rows, err := db.QueryContext(ctx, sqlstr, city)
+	if err != nil {
+		return nil, logerror(err)
+	}
+	defer rows.Close()
+	// process
+	var res []*Customer
+	for rows.Next() {
+		c := Customer{
+			_exists: true,
+		}
+		// scan
+		if err := rows.Scan(&c.CustomerID, &c.CompanyName, &c.ContactName, &c.ContactTitle, &c.Address, &c.City, &c.Region, &c.PostalCode, &c.Country, &c.Phone, &c.Fax); err != nil {
+			return nil, logerror(err)
+		}
+		res = append(res, &c)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, logerror(err)
+	}
+	return res, nil
+}
+
+// CustomersByCompanyName retrieves a row from 'dbo.Customers' as a [Customer].
+//
+// Generated from index 'CompanyName'.
+func CustomersByCompanyName(ctx context.Context, db DB, companyName string) ([]*Customer, error) {
+	// query
+	const sqlstr = `SELECT ` +
+		`CustomerID, CompanyName, ContactName, ContactTitle, Address, City, Region, PostalCode, Country, Phone, Fax ` +
+		`FROM dbo.Customers ` +
+		`WHERE CompanyName = @p1`
+	// run
+	logf(sqlstr, companyName)
+	rows, err := db.QueryContext(ctx, sqlstr, companyName)
+	if err != nil {
+		return nil, logerror(err)
+	}
+	defer rows.Close()
+	// process
+	var res []*Customer
+	for rows.Next() {
+		c := Customer{
+			_exists: true,
+		}
+		// scan
+		if err := rows.Scan(&c.CustomerID, &c.CompanyName, &c.ContactName, &c.ContactTitle, &c.Address, &c.City, &c.Region, &c.PostalCode, &c.Country, &c.Phone, &c.Fax); err != nil {
+			return nil, logerror(err)
+		}
+		res = append(res, &c)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, logerror(err)
+	}
+	return res, nil
+}
+
+// CustomerByCustomerID retrieves a row from 'dbo.Customers' as a [Customer].
+//
+// Generated from index 'PK_Customers'.
 func CustomerByCustomerID(ctx context.Context, db DB, customerID string) (*Customer, error) {
 	// query
 	const sqlstr = `SELECT ` +
-		`customer_id, company_name, contact_name, contact_title, address, city, region, postal_code, country, phone, fax ` +
-		`FROM northwind.customers ` +
-		`WHERE customer_id = @p1`
+		`CustomerID, CompanyName, ContactName, ContactTitle, Address, City, Region, PostalCode, Country, Phone, Fax ` +
+		`FROM dbo.Customers ` +
+		`WHERE CustomerID = @p1`
 	// run
 	logf(sqlstr, customerID)
 	c := Customer{
@@ -157,4 +225,72 @@ func CustomerByCustomerID(ctx context.Context, db DB, customerID string) (*Custo
 		return nil, logerror(err)
 	}
 	return &c, nil
+}
+
+// CustomersByPostalCode retrieves a row from 'dbo.Customers' as a [Customer].
+//
+// Generated from index 'PostalCode'.
+func CustomersByPostalCode(ctx context.Context, db DB, postalCode sql.NullString) ([]*Customer, error) {
+	// query
+	const sqlstr = `SELECT ` +
+		`CustomerID, CompanyName, ContactName, ContactTitle, Address, City, Region, PostalCode, Country, Phone, Fax ` +
+		`FROM dbo.Customers ` +
+		`WHERE PostalCode = @p1`
+	// run
+	logf(sqlstr, postalCode)
+	rows, err := db.QueryContext(ctx, sqlstr, postalCode)
+	if err != nil {
+		return nil, logerror(err)
+	}
+	defer rows.Close()
+	// process
+	var res []*Customer
+	for rows.Next() {
+		c := Customer{
+			_exists: true,
+		}
+		// scan
+		if err := rows.Scan(&c.CustomerID, &c.CompanyName, &c.ContactName, &c.ContactTitle, &c.Address, &c.City, &c.Region, &c.PostalCode, &c.Country, &c.Phone, &c.Fax); err != nil {
+			return nil, logerror(err)
+		}
+		res = append(res, &c)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, logerror(err)
+	}
+	return res, nil
+}
+
+// CustomersByRegion retrieves a row from 'dbo.Customers' as a [Customer].
+//
+// Generated from index 'Region'.
+func CustomersByRegion(ctx context.Context, db DB, region sql.NullString) ([]*Customer, error) {
+	// query
+	const sqlstr = `SELECT ` +
+		`CustomerID, CompanyName, ContactName, ContactTitle, Address, City, Region, PostalCode, Country, Phone, Fax ` +
+		`FROM dbo.Customers ` +
+		`WHERE Region = @p1`
+	// run
+	logf(sqlstr, region)
+	rows, err := db.QueryContext(ctx, sqlstr, region)
+	if err != nil {
+		return nil, logerror(err)
+	}
+	defer rows.Close()
+	// process
+	var res []*Customer
+	for rows.Next() {
+		c := Customer{
+			_exists: true,
+		}
+		// scan
+		if err := rows.Scan(&c.CustomerID, &c.CompanyName, &c.ContactName, &c.ContactTitle, &c.Address, &c.City, &c.Region, &c.PostalCode, &c.Country, &c.Phone, &c.Fax); err != nil {
+			return nil, logerror(err)
+		}
+		res = append(res, &c)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, logerror(err)
+	}
+	return res, nil
 }

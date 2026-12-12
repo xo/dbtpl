@@ -3,6 +3,138 @@
 schemas:
 - type: oracle
   name: northwind
+  procs:
+  - type: function
+    name: cust_order_hist
+    params:
+    - name: customer_id
+      datatype:
+        type: char
+    return:
+    - name: r0
+      datatype:
+        type: ref cursor
+    definition: |-
+      function cust_order_hist(customer_id char) return sys_refcursor as
+        c sys_refcursor;
+      begin
+        open c for
+          select p.product_name, sum(od.quantity) as total
+          from products p, order_details od, orders o, customers c2
+          where c2.customer_id = cust_order_hist.customer_id
+            and c2.customer_id = o.customer_id and o.order_id = od.order_id and od.product_id = p.product_id
+          group by p.product_name;
+        return c;
+      end;
+  - type: function
+    name: cust_orders_detail
+    params:
+    - name: order_id
+      datatype:
+        type: number
+    return:
+    - name: r0
+      datatype:
+        type: ref cursor
+    definition: "function cust_orders_detail(order_id integer) return sys_refcursor as\n  c sys_refcursor;\nbegin\n  open c for\n    select p.product_name, round(od.unit_price, 2) as unit_price, od.quantity,\n      od.discount * 100 as discount,\n      round(od.quantity * (1 - od.discount) * od.unit_price, 2) as extended_price\n    from products p join order_details od on od.product_id = p.product_id\n    where od.order_id = cust_orders_detail.order_id;\n  return c;\nend;"
+  - type: function
+    name: cust_orders_orders
+    params:
+    - name: customer_id
+      datatype:
+        type: char
+    return:
+    - name: r0
+      datatype:
+        type: ref cursor
+    definition: |-
+      function cust_orders_orders(customer_id char) return sys_refcursor as
+        c sys_refcursor;
+      begin
+        open c for
+          select o.order_id, o.order_date, o.required_date, o.shipped_date
+          from orders o
+          where o.customer_id = cust_orders_orders.customer_id
+          order by o.order_id;
+        return c;
+      end;
+  - type: function
+    name: employee_sales_by_country
+    params:
+    - name: beginning_date
+      datatype:
+        type: timestamp
+    - name: ending_date
+      datatype:
+        type: timestamp
+    return:
+    - name: r0
+      datatype:
+        type: ref cursor
+    definition: |-
+      function employee_sales_by_country(beginning_date timestamp, ending_date timestamp) return sys_refcursor as
+        c sys_refcursor;
+      begin
+        open c for
+          select e.country, e.last_name, e.first_name, o.shipped_date, o.order_id, s.subtotal as sale_amount
+          from employees e
+            join orders o on e.employee_id = o.employee_id
+            join order_subtotals s on o.order_id = s.order_id
+          where o.shipped_date between beginning_date and ending_date;
+        return c;
+      end;
+  - type: function
+    name: sales_by_category_for_year
+    params:
+    - name: category_name
+      datatype:
+        type: varchar2
+    - name: ord_year
+      datatype:
+        type: varchar2
+    return:
+    - name: r0
+      datatype:
+        type: ref cursor
+    definition: "function sales_by_category_for_year(category_name varchar2, ord_year varchar2 default '1998') return sys_refcursor as\n  c sys_refcursor;\n  y varchar2(4) := ord_year;\nbegin\n  if y not in ('1996', '1997', '1998') then\n    y := '1998';\n  end if;\n  open c for\n    select p.product_name,\n      round(sum(od.quantity * (1 - od.discount) * od.unit_price), 0) as total_purchase\n    from order_details od, orders o, products p, categories cat\n    where od.order_id = o.order_id\n      and od.product_id = p.product_id\n      and p.category_id = cat.category_id\n      and cat.category_name = sales_by_category_for_year.category_name\n      and to_char(o.order_date, 'YYYY') = y\n    group by p.product_name\n    order by p.product_name;\n  return c;\nend;"
+  - type: function
+    name: sales_by_year
+    params:
+    - name: beginning_date
+      datatype:
+        type: timestamp
+    - name: ending_date
+      datatype:
+        type: timestamp
+    return:
+    - name: r0
+      datatype:
+        type: ref cursor
+    definition: |-
+      function sales_by_year(beginning_date timestamp, ending_date timestamp) return sys_refcursor as
+        c sys_refcursor;
+      begin
+        open c for
+          select o.shipped_date, o.order_id, s.subtotal, to_char(o.shipped_date, 'YYYY') as year
+          from orders o join order_subtotals s on o.order_id = s.order_id
+          where o.shipped_date between beginning_date and ending_date;
+        return c;
+      end;
+  - type: function
+    name: ten_most_expensive_products
+    return:
+    - name: r0
+      datatype:
+        type: ref cursor
+    definition: |-
+      function ten_most_expensive_products return sys_refcursor as
+        c sys_refcursor;
+      begin
+        open c for
+          select product_name as ten_most_expensive_products, unit_price
+          from products order by unit_price desc fetch first 10 rows only;
+        return c;
+      end;
   tables:
   - type: table
     name: categories
@@ -11,9 +143,10 @@ schemas:
       datatype:
         type: number
       is_primary: true
+      is_sequence: true
     - name: category_name
       datatype:
-        type: nvarchar2
+        type: varchar2
         prec: 15
     - name: description
       datatype:
@@ -28,83 +161,90 @@ schemas:
       datatype:
         type: number
       is_primary: true
+      is_sequence: true
     indexes:
-    - name: categories_pkey
+    - name: categories_category_name_idx
+      fields:
+      - name: category_name
+        datatype:
+          type: varchar2
+          prec: 15
+    - name: pk_categories
       fields:
       - name: category_id
         datatype:
           type: number
         is_primary: true
+        is_sequence: true
       is_unique: true
       is_primary: true
-    manual: true
   - type: table
     name: customer_customer_demo
     columns:
     - name: customer_id
       datatype:
-        type: nchar
-        prec: 255
+        type: char
+        prec: 5
       is_primary: true
     - name: customer_type_id
       datatype:
-        type: nchar
-        prec: 255
+        type: char
+        prec: 10
       is_primary: true
     primary_keys:
     - name: customer_id
       datatype:
-        type: nchar
-        prec: 255
+        type: char
+        prec: 5
       is_primary: true
     - name: customer_type_id
       datatype:
-        type: nchar
-        prec: 255
+        type: char
+        prec: 10
       is_primary: true
     indexes:
-    - name: customer_customer_demo_pkey
+    - name: pk_customer_customer_demo
       fields:
       - name: customer_id
         datatype:
-          type: nchar
-          prec: 255
+          type: char
+          prec: 5
         is_primary: true
       - name: customer_type_id
         datatype:
-          type: nchar
-          prec: 255
+          type: char
+          prec: 10
         is_primary: true
       is_unique: true
       is_primary: true
     foreign_keys:
-    - name: customer_customer_demo_customer_id_fkey
-      column:
-      - name: customer_id
-        datatype:
-          type: nchar
-          prec: 255
-        is_primary: true
-      ref_table: customers
-      ref_column:
-      - name: customer_id
-        datatype:
-          type: nchar
-          prec: 255
-        is_primary: true
-    - name: customer_customer_demo_customer_type_id_fkey
+    - name: fk_customer_customer_demo
       column:
       - name: customer_type_id
         datatype:
-          type: nchar
-          prec: 255
+          type: char
+          prec: 10
         is_primary: true
       ref_table: customer_demographics
       ref_column:
       - name: customer_type_id
         datatype:
-          type: nchar
-          prec: 255
+          type: char
+          prec: 10
+        is_primary: true
+    - name: fk_customer_customer_demo_customers
+      column:
+      - name: customer_id
+        datatype:
+          type: char
+          prec: 5
+        is_primary: true
+      ref_table: customers
+      ref_column:
+      - name: customer_id
+        datatype:
+          type: char
+          prec: 5
         is_primary: true
     manual: true
   - type: table
@@ -112,8 +252,8 @@ schemas:
     columns:
     - name: customer_type_id
       datatype:
-        type: nchar
-        prec: 255
+        type: char
+        prec: 10
       is_primary: true
     - name: customer_desc
       datatype:
@@ -122,16 +262,16 @@ schemas:
     primary_keys:
     - name: customer_type_id
       datatype:
-        type: nchar
-        prec: 255
+        type: char
+        prec: 10
       is_primary: true
     indexes:
-    - name: customer_demographics_pkey
+    - name: pk_customer_demographics
       fields:
       - name: customer_type_id
         datatype:
-          type: nchar
-          prec: 255
+          type: char
+          prec: 10
         is_primary: true
       is_unique: true
       is_primary: true
@@ -141,71 +281,98 @@ schemas:
     columns:
     - name: customer_id
       datatype:
-        type: nchar
-        prec: 255
+        type: char
+        prec: 5
       is_primary: true
     - name: company_name
       datatype:
-        type: nvarchar2
+        type: varchar2
         prec: 40
     - name: contact_name
       datatype:
-        type: nvarchar2
+        type: varchar2
         prec: 30
         nullable: true
     - name: contact_title
       datatype:
-        type: nvarchar2
+        type: varchar2
         prec: 30
         nullable: true
     - name: address
       datatype:
-        type: nvarchar2
+        type: varchar2
         prec: 60
         nullable: true
     - name: city
       datatype:
-        type: nvarchar2
+        type: varchar2
         prec: 15
         nullable: true
     - name: region
       datatype:
-        type: nvarchar2
+        type: varchar2
         prec: 15
         nullable: true
     - name: postal_code
       datatype:
-        type: nvarchar2
+        type: varchar2
         prec: 10
         nullable: true
     - name: country
       datatype:
-        type: nvarchar2
+        type: varchar2
         prec: 15
         nullable: true
     - name: phone
       datatype:
-        type: nvarchar2
+        type: varchar2
         prec: 24
         nullable: true
     - name: fax
       datatype:
-        type: nvarchar2
+        type: varchar2
         prec: 24
         nullable: true
     primary_keys:
     - name: customer_id
       datatype:
-        type: nchar
-        prec: 255
+        type: char
+        prec: 5
       is_primary: true
     indexes:
-    - name: customers_pkey
+    - name: customers_city_idx
+      fields:
+      - name: city
+        datatype:
+          type: varchar2
+          prec: 15
+          nullable: true
+    - name: customers_company_name_idx
+      fields:
+      - name: company_name
+        datatype:
+          type: varchar2
+          prec: 40
+    - name: customers_postal_code_idx
+      fields:
+      - name: postal_code
+        datatype:
+          type: varchar2
+          prec: 10
+          nullable: true
+    - name: customers_region_idx
+      fields:
+      - name: region
+        datatype:
+          type: varchar2
+          prec: 15
+          nullable: true
+    - name: pk_customers
       fields:
       - name: customer_id
         datatype:
-          type: nchar
-          prec: 255
+          type: char
+          prec: 5
         is_primary: true
       is_unique: true
       is_primary: true
@@ -219,7 +386,7 @@ schemas:
       is_primary: true
     - name: territory_id
       datatype:
-        type: nvarchar2
+        type: varchar2
         prec: 20
       is_primary: true
     primary_keys:
@@ -229,11 +396,11 @@ schemas:
       is_primary: true
     - name: territory_id
       datatype:
-        type: nvarchar2
+        type: varchar2
         prec: 20
       is_primary: true
     indexes:
-    - name: employee_territories_pkey
+    - name: pk_employee_territories
       fields:
       - name: employee_id
         datatype:
@@ -241,13 +408,13 @@ schemas:
         is_primary: true
       - name: territory_id
         datatype:
-          type: nvarchar2
+          type: varchar2
           prec: 20
         is_primary: true
       is_unique: true
       is_primary: true
     foreign_keys:
-    - name: employee_territories_employee_id_fkey
+    - name: fk_employee_territories_employees
       column:
       - name: employee_id
         datatype:
@@ -259,18 +426,19 @@ schemas:
         datatype:
           type: number
         is_primary: true
-    - name: employee_territories_territory_id_fkey
+        is_sequence: true
+    - name: fk_employee_territories_territories
       column:
       - name: territory_id
         datatype:
-          type: nvarchar2
+          type: varchar2
           prec: 20
         is_primary: true
       ref_table: territories
       ref_column:
       - name: territory_id
         datatype:
-          type: nvarchar2
+          type: varchar2
           prec: 20
         is_primary: true
     manual: true
@@ -281,65 +449,68 @@ schemas:
       datatype:
         type: number
       is_primary: true
+      is_sequence: true
     - name: last_name
       datatype:
-        type: nvarchar2
+        type: varchar2
         prec: 20
     - name: first_name
       datatype:
-        type: nvarchar2
+        type: varchar2
         prec: 10
     - name: title
       datatype:
-        type: nvarchar2
+        type: varchar2
         prec: 30
         nullable: true
     - name: title_of_courtesy
       datatype:
-        type: nvarchar2
+        type: varchar2
         prec: 25
         nullable: true
     - name: birth_date
       datatype:
-        type: date
+        type: timestamp
+        prec: 6
         nullable: true
     - name: hire_date
       datatype:
-        type: date
+        type: timestamp
+        prec: 6
         nullable: true
     - name: address
       datatype:
-        type: nvarchar2
+        type: varchar2
         prec: 60
         nullable: true
     - name: city
       datatype:
-        type: nvarchar2
+        type: varchar2
         prec: 15
         nullable: true
     - name: region
       datatype:
-        type: nvarchar2
+        type: varchar2
         prec: 15
         nullable: true
     - name: postal_code
       datatype:
-        type: nvarchar2
+        type: varchar2
         prec: 10
         nullable: true
     - name: country
       datatype:
-        type: nvarchar2
+        type: varchar2
         prec: 15
         nullable: true
     - name: home_phone
       datatype:
-        type: nvarchar2
+        type: varchar2
         prec: 24
         nullable: true
     - name: extension
       datatype:
-        type: nvarchar2
+        type: varchar2
         prec: 4
         nullable: true
     - name: photo
@@ -356,7 +527,7 @@ schemas:
         nullable: true
     - name: photo_path
       datatype:
-        type: nvarchar2
+        type: varchar2
         prec: 255
         nullable: true
     primary_keys:
@@ -364,17 +535,32 @@ schemas:
       datatype:
         type: number
       is_primary: true
+      is_sequence: true
     indexes:
-    - name: employees_pkey
+    - name: employees_last_name_idx
+      fields:
+      - name: last_name
+        datatype:
+          type: varchar2
+          prec: 20
+    - name: employees_postal_code_idx
+      fields:
+      - name: postal_code
+        datatype:
+          type: varchar2
+          prec: 10
+          nullable: true
+    - name: pk_employees
       fields:
       - name: employee_id
         datatype:
           type: number
         is_primary: true
+        is_sequence: true
       is_unique: true
       is_primary: true
     foreign_keys:
-    - name: employees_reports_to_fkey
+    - name: fk_employees_employees
       column:
       - name: reports_to
         datatype:
@@ -386,7 +572,7 @@ schemas:
         datatype:
           type: number
         is_primary: true
-    manual: true
+        is_sequence: true
   - type: table
     name: order_details
     columns:
@@ -400,13 +586,19 @@ schemas:
       is_primary: true
     - name: unit_price
       datatype:
-        type: float
+        type: number
+        prec: 19
+        scale: 4
+      default: "0"
     - name: quantity
       datatype:
         type: number
+        prec: 5
+      default: "1"
     - name: discount
       datatype:
-        type: float
+        type: binary_float
+      default: "0"
     primary_keys:
     - name: order_id
       datatype:
@@ -417,7 +609,20 @@ schemas:
         type: number
       is_primary: true
     indexes:
-    - name: order_details_pkey
+    - name: order_details_order_id_idx
+      fields:
+      - name: order_id
+        datatype:
+          type: number
+        is_primary: true
+      is_primary: true
+    - name: order_details_product_id_idx
+      fields:
+      - name: product_id
+        datatype:
+          type: number
+        is_primary: true
+    - name: pk_order_details
       fields:
       - name: order_id
         datatype:
@@ -430,7 +635,7 @@ schemas:
       is_unique: true
       is_primary: true
     foreign_keys:
-    - name: order_details_order_id_fkey
+    - name: fk_order_details_orders
       column:
       - name: order_id
         datatype:
@@ -442,7 +647,8 @@ schemas:
         datatype:
           type: number
         is_primary: true
-    - name: order_details_product_id_fkey
+        is_sequence: true
+    - name: fk_order_details_products
       column:
       - name: product_id
         datatype:
@@ -454,6 +660,7 @@ schemas:
         datatype:
           type: number
         is_primary: true
+        is_sequence: true
     manual: true
   - type: table
     name: orders
@@ -462,10 +669,11 @@ schemas:
       datatype:
         type: number
       is_primary: true
+      is_sequence: true
     - name: customer_id
       datatype:
-        type: nchar
-        prec: 255
+        type: char
+        prec: 5
         nullable: true
     - name: employee_id
       datatype:
@@ -473,15 +681,18 @@ schemas:
         nullable: true
     - name: order_date
       datatype:
-        type: date
+        type: timestamp
+        prec: 6
         nullable: true
     - name: required_date
       datatype:
-        type: date
+        type: timestamp
+        prec: 6
         nullable: true
     - name: shipped_date
       datatype:
-        type: date
+        type: timestamp
+        prec: 6
         nullable: true
     - name: ship_via
       datatype:
@@ -489,36 +700,39 @@ schemas:
         nullable: true
     - name: freight
       datatype:
-        type: float
+        type: number
+        prec: 19
+        scale: 4
         nullable: true
+      default: "0"
     - name: ship_name
       datatype:
-        type: nvarchar2
+        type: varchar2
         prec: 40
         nullable: true
     - name: ship_address
       datatype:
-        type: nvarchar2
+        type: varchar2
         prec: 60
         nullable: true
     - name: ship_city
       datatype:
-        type: nvarchar2
+        type: varchar2
         prec: 15
         nullable: true
     - name: ship_region
       datatype:
-        type: nvarchar2
+        type: varchar2
         prec: 15
         nullable: true
     - name: ship_postal_code
       datatype:
-        type: nvarchar2
+        type: varchar2
         prec: 10
         nullable: true
     - name: ship_country
       datatype:
-        type: nvarchar2
+        type: varchar2
         prec: 15
         nullable: true
     primary_keys:
@@ -526,31 +740,73 @@ schemas:
       datatype:
         type: number
       is_primary: true
+      is_sequence: true
     indexes:
-    - name: orders_pkey
+    - name: orders_customer_id_idx
+      fields:
+      - name: customer_id
+        datatype:
+          type: char
+          prec: 5
+          nullable: true
+    - name: orders_employee_id_idx
+      fields:
+      - name: employee_id
+        datatype:
+          type: number
+          nullable: true
+    - name: orders_order_date_idx
+      fields:
+      - name: order_date
+        datatype:
+          type: timestamp
+          prec: 6
+          nullable: true
+    - name: orders_ship_postal_code_idx
+      fields:
+      - name: ship_postal_code
+        datatype:
+          type: varchar2
+          prec: 10
+          nullable: true
+    - name: orders_shipped_date_idx
+      fields:
+      - name: shipped_date
+        datatype:
+          type: timestamp
+          prec: 6
+          nullable: true
+    - name: orders_shippers_orders_idx
+      fields:
+      - name: ship_via
+        datatype:
+          type: number
+          nullable: true
+    - name: pk_orders
       fields:
       - name: order_id
         datatype:
           type: number
         is_primary: true
+        is_sequence: true
       is_unique: true
       is_primary: true
     foreign_keys:
-    - name: orders_customer_id_fkey
+    - name: fk_orders_customers
       column:
       - name: customer_id
         datatype:
-          type: nchar
-          prec: 255
+          type: char
+          prec: 5
           nullable: true
       ref_table: customers
       ref_column:
       - name: customer_id
         datatype:
-          type: nchar
-          prec: 255
+          type: char
+          prec: 5
         is_primary: true
-    - name: orders_employee_id_fkey
+    - name: fk_orders_employees
       column:
       - name: employee_id
         datatype:
@@ -562,7 +818,8 @@ schemas:
         datatype:
           type: number
         is_primary: true
-    - name: orders_ship_via_fkey
+        is_sequence: true
+    - name: fk_orders_shippers
       column:
       - name: ship_via
         datatype:
@@ -574,7 +831,7 @@ schemas:
         datatype:
           type: number
         is_primary: true
-    manual: true
+        is_sequence: true
   - type: table
     name: products
     columns:
@@ -582,9 +839,10 @@ schemas:
       datatype:
         type: number
       is_primary: true
+      is_sequence: true
     - name: product_name
       datatype:
-        type: nvarchar2
+        type: varchar2
         prec: 40
     - name: supplier_id
       datatype:
@@ -596,44 +854,75 @@ schemas:
         nullable: true
     - name: quantity_per_unit
       datatype:
-        type: nvarchar2
+        type: varchar2
         prec: 20
         nullable: true
     - name: unit_price
       datatype:
-        type: float
+        type: number
+        prec: 19
+        scale: 4
         nullable: true
+      default: "0"
     - name: units_in_stock
       datatype:
         type: number
+        prec: 5
         nullable: true
+      default: "0"
     - name: units_on_order
       datatype:
         type: number
+        prec: 5
         nullable: true
+      default: "0"
     - name: reorder_level
       datatype:
         type: number
+        prec: 5
         nullable: true
+      default: "0"
     - name: discontinued
       datatype:
         type: number
+        prec: 5
+      default: "0"
     primary_keys:
     - name: product_id
       datatype:
         type: number
       is_primary: true
+      is_sequence: true
     indexes:
-    - name: products_pkey
+    - name: pk_products
       fields:
       - name: product_id
         datatype:
           type: number
         is_primary: true
+        is_sequence: true
       is_unique: true
       is_primary: true
+    - name: products_categories_products_idx
+      fields:
+      - name: category_id
+        datatype:
+          type: number
+          nullable: true
+    - name: products_product_name_idx
+      fields:
+      - name: product_name
+        datatype:
+          type: varchar2
+          prec: 40
+    - name: products_supplier_id_idx
+      fields:
+      - name: supplier_id
+        datatype:
+          type: number
+          nullable: true
     foreign_keys:
-    - name: products_category_id_fkey
+    - name: fk_products_categories
       column:
       - name: category_id
         datatype:
@@ -645,7 +934,8 @@ schemas:
         datatype:
           type: number
         is_primary: true
-    - name: products_suplier_id_fkey
+        is_sequence: true
+    - name: fk_products_suppliers
       column:
       - name: supplier_id
         datatype:
@@ -657,7 +947,7 @@ schemas:
         datatype:
           type: number
         is_primary: true
-    manual: true
+        is_sequence: true
   - type: table
     name: region
     columns:
@@ -667,15 +957,15 @@ schemas:
       is_primary: true
     - name: region_description
       datatype:
-        type: nchar
-        prec: 255
+        type: char
+        prec: 50
     primary_keys:
     - name: region_id
       datatype:
         type: number
       is_primary: true
     indexes:
-    - name: regions_pkey
+    - name: pk_region
       fields:
       - name: region_id
         datatype:
@@ -685,19 +975,46 @@ schemas:
       is_primary: true
     manual: true
   - type: table
+    name: sales_by_country
+    columns:
+    - name: country
+      datatype:
+        type: varchar2
+        prec: 15
+        nullable: true
+    - name: orders
+      datatype:
+        type: number
+        nullable: true
+    - name: sales
+      datatype:
+        type: binary_float
+        nullable: true
+    indexes:
+    - name: sales_by_country_country_idx
+      fields:
+      - name: country
+        datatype:
+          type: varchar2
+          prec: 15
+          nullable: true
+      is_unique: true
+    manual: true
+  - type: table
     name: shippers
     columns:
     - name: shipper_id
       datatype:
         type: number
       is_primary: true
+      is_sequence: true
     - name: company_name
       datatype:
-        type: nvarchar2
+        type: varchar2
         prec: 40
     - name: phone
       datatype:
-        type: nvarchar2
+        type: varchar2
         prec: 24
         nullable: true
     primary_keys:
@@ -705,16 +1022,17 @@ schemas:
       datatype:
         type: number
       is_primary: true
+      is_sequence: true
     indexes:
-    - name: shippers_pkey
+    - name: pk_shippers
       fields:
       - name: shipper_id
         datatype:
           type: number
         is_primary: true
+        is_sequence: true
       is_unique: true
       is_primary: true
-    manual: true
   - type: table
     name: suppliers
     columns:
@@ -722,56 +1040,57 @@ schemas:
       datatype:
         type: number
       is_primary: true
+      is_sequence: true
     - name: company_name
       datatype:
-        type: nvarchar2
+        type: varchar2
         prec: 40
     - name: contact_name
       datatype:
-        type: nvarchar2
+        type: varchar2
         prec: 30
         nullable: true
     - name: contact_title
       datatype:
-        type: nvarchar2
+        type: varchar2
         prec: 30
         nullable: true
     - name: address
       datatype:
-        type: nvarchar2
+        type: varchar2
         prec: 60
         nullable: true
     - name: city
       datatype:
-        type: nvarchar2
+        type: varchar2
         prec: 15
         nullable: true
     - name: region
       datatype:
-        type: nvarchar2
+        type: varchar2
         prec: 15
         nullable: true
     - name: postal_code
       datatype:
-        type: nvarchar2
+        type: varchar2
         prec: 10
         nullable: true
     - name: country
       datatype:
-        type: nvarchar2
+        type: varchar2
         prec: 15
         nullable: true
     - name: phone
       datatype:
-        type: nvarchar2
+        type: varchar2
         prec: 24
         nullable: true
     - name: fax
       datatype:
-        type: nvarchar2
+        type: varchar2
         prec: 24
         nullable: true
-    - name: homepage
+    - name: home_page
       datatype:
         type: clob
         nullable: true
@@ -780,49 +1099,63 @@ schemas:
       datatype:
         type: number
       is_primary: true
+      is_sequence: true
     indexes:
-    - name: suppliers_pkey
+    - name: pk_suppliers
       fields:
       - name: supplier_id
         datatype:
           type: number
         is_primary: true
+        is_sequence: true
       is_unique: true
       is_primary: true
-    manual: true
+    - name: suppliers_company_name_idx
+      fields:
+      - name: company_name
+        datatype:
+          type: varchar2
+          prec: 40
+    - name: suppliers_postal_code_idx
+      fields:
+      - name: postal_code
+        datatype:
+          type: varchar2
+          prec: 10
+          nullable: true
   - type: table
     name: territories
     columns:
     - name: territory_id
       datatype:
-        type: nvarchar2
+        type: varchar2
         prec: 20
       is_primary: true
     - name: territory_description
       datatype:
-        type: nchar
-        prec: 255
+        type: char
+        prec: 50
     - name: region_id
       datatype:
         type: number
     primary_keys:
     - name: territory_id
       datatype:
-        type: nvarchar2
+        type: varchar2
         prec: 20
       is_primary: true
     indexes:
-    - name: territories_pkey
+    - name: pk_territories
       fields:
       - name: territory_id
         datatype:
-          type: nvarchar2
+          type: varchar2
           prec: 20
         is_primary: true
       is_unique: true
       is_primary: true
     foreign_keys:
-    - name: territories_region_id_fkey
+    - name: fk_territories_region
       column:
       - name: region_id
         datatype:
@@ -834,40 +1167,552 @@ schemas:
           type: number
         is_primary: true
     manual: true
-  - type: table
-    name: us_states
+  views:
+  - type: view
+    name: alphabetical_list_of_products
     columns:
-    - name: state_id
+    - name: product_id
       datatype:
         type: number
-      is_primary: true
-    - name: state_name
+    - name: product_name
       datatype:
-        type: nvarchar2
-        prec: 100
-        nullable: true
-    - name: state_abbr
-      datatype:
-        type: nvarchar2
-        prec: 2
-        nullable: true
-    - name: state_region
-      datatype:
-        type: nvarchar2
-        prec: 50
-        nullable: true
-    primary_keys:
-    - name: state_id
+        type: varchar2
+        prec: 40
+    - name: supplier_id
       datatype:
         type: number
-      is_primary: true
-    indexes:
-    - name: us_states_pkey
-      fields:
-      - name: state_id
-        datatype:
-          type: number
-        is_primary: true
-      is_unique: true
-      is_primary: true
+        nullable: true
+    - name: category_id
+      datatype:
+        type: number
+        nullable: true
+    - name: quantity_per_unit
+      datatype:
+        type: varchar2
+        prec: 20
+        nullable: true
+    - name: unit_price
+      datatype:
+        type: number
+        prec: 19
+        scale: 4
+        nullable: true
+    - name: units_in_stock
+      datatype:
+        type: number
+        prec: 5
+        nullable: true
+    - name: units_on_order
+      datatype:
+        type: number
+        prec: 5
+        nullable: true
+    - name: reorder_level
+      datatype:
+        type: number
+        prec: 5
+        nullable: true
+    - name: discontinued
+      datatype:
+        type: number
+        prec: 5
+    - name: category_name
+      datatype:
+        type: varchar2
+        prec: 15
     manual: true
+    definition: |
+      select products."PRODUCT_ID",products."PRODUCT_NAME",products."SUPPLIER_ID",products."CATEGORY_ID",products."QUANTITY_PER_UNIT",products."UNIT_PRICE",products."UNITS_IN_STOCK",products."UNITS_ON_ORDER",products."REORDER_LEVEL",products."DISCONTINUED", categories.category_name   from categories inner join products on categories.category_id = products.category_id   where (((products.discontinued)=0))
+  - type: view
+    name: category_sales_for_1997
+    columns:
+    - name: category_name
+      datatype:
+        type: varchar2
+        prec: 15
+    - name: category_sales
+      datatype:
+        type: number
+        nullable: true
+    manual: true
+    definition: |
+      select product_sales_for_1997.category_name, sum(product_sales_for_1997.product_sales) as category_sales   from product_sales_for_1997   group by product_sales_for_1997.category_name
+  - type: view
+    name: current_product_list
+    columns:
+    - name: product_id
+      datatype:
+        type: number
+    - name: product_name
+      datatype:
+        type: varchar2
+        prec: 40
+    manual: true
+    definition: |
+      select product_list.product_id, product_list.product_name   from products product_list   where (((product_list.discontinued)=0))
+  - type: view
+    name: customer_and_suppliers_by_city
+    columns:
+    - name: city
+      datatype:
+        type: varchar2
+        prec: 15
+        nullable: true
+    - name: company_name
+      datatype:
+        type: varchar2
+        prec: 40
+        nullable: true
+    - name: contact_name
+      datatype:
+        type: varchar2
+        prec: 30
+        nullable: true
+    - name: relationship
+      datatype:
+        type: char
+        prec: 9
+        nullable: true
+    manual: true
+    definition: |
+      select city, company_name, contact_name, 'Customers' as relationship   from customers   union select city, company_name, contact_name, 'Suppliers'   from suppliers
+  - type: view
+    name: invoices
+    columns:
+    - name: ship_name
+      datatype:
+        type: varchar2
+        prec: 40
+        nullable: true
+    - name: ship_address
+      datatype:
+        type: varchar2
+        prec: 60
+        nullable: true
+    - name: ship_city
+      datatype:
+        type: varchar2
+        prec: 15
+        nullable: true
+    - name: ship_region
+      datatype:
+        type: varchar2
+        prec: 15
+        nullable: true
+    - name: ship_postal_code
+      datatype:
+        type: varchar2
+        prec: 10
+        nullable: true
+    - name: ship_country
+      datatype:
+        type: varchar2
+        prec: 15
+        nullable: true
+    - name: customer_id
+      datatype:
+        type: char
+        prec: 5
+        nullable: true
+    - name: customer_name
+      datatype:
+        type: varchar2
+        prec: 40
+    - name: address
+      datatype:
+        type: varchar2
+        prec: 60
+        nullable: true
+    - name: city
+      datatype:
+        type: varchar2
+        prec: 15
+        nullable: true
+    - name: region
+      datatype:
+        type: varchar2
+        prec: 15
+        nullable: true
+    - name: postal_code
+      datatype:
+        type: varchar2
+        prec: 10
+        nullable: true
+    - name: country
+      datatype:
+        type: varchar2
+        prec: 15
+        nullable: true
+    - name: salesperson
+      datatype:
+        type: varchar2
+        prec: 31
+        nullable: true
+    - name: order_id
+      datatype:
+        type: number
+    - name: order_date
+      datatype:
+        type: timestamp
+        prec: 6
+        nullable: true
+    - name: required_date
+      datatype:
+        type: timestamp
+        prec: 6
+        nullable: true
+    - name: shipped_date
+      datatype:
+        type: timestamp
+        prec: 6
+        nullable: true
+    - name: shipper_name
+      datatype:
+        type: varchar2
+        prec: 40
+    - name: product_id
+      datatype:
+        type: number
+    - name: product_name
+      datatype:
+        type: varchar2
+        prec: 40
+    - name: unit_price
+      datatype:
+        type: number
+        prec: 19
+        scale: 4
+    - name: quantity
+      datatype:
+        type: number
+        prec: 5
+    - name: discount
+      datatype:
+        type: binary_float
+    - name: extended_price
+      datatype:
+        type: number
+        nullable: true
+    - name: freight
+      datatype:
+        type: number
+        prec: 19
+        scale: 4
+        nullable: true
+    manual: true
+    definition: |
+      select orders.ship_name, orders.ship_address, orders.ship_city, orders.ship_region, orders.ship_postal_code,     orders.ship_country, orders.customer_id, customers.company_name as customer_name, customers.address, customers.city,     customers.region, customers.postal_code, customers.country,     (first_name || ' ' || last_name) as salesperson,     orders.order_id, orders.order_date, orders.required_date, orders.shipped_date, shippers.company_name as shipper_name,     order_details.product_id, products.product_name, order_details.unit_price, order_details.quantity,     order_details.discount,     ((round(cast(order_details.unit_price*quantity*to_binary_double(1-discount) as number), 2))) as extended_price, orders.freight   from 	shippers inner join       (products inner join         (           (employees inner join             (customers inner join orders on customers.customer_id = orders.customer_id)           on employees.employee_id = orders.employee_id)         inner join order_details on orders.order_id = order_details.order_id)       on products.product_id = order_details.product_id)     on shippers.shipper_id = orders.ship_via
+  - type: view
+    name: order_details_extended
+    columns:
+    - name: order_id
+      datatype:
+        type: number
+    - name: product_id
+      datatype:
+        type: number
+    - name: product_name
+      datatype:
+        type: varchar2
+        prec: 40
+    - name: unit_price
+      datatype:
+        type: number
+        prec: 19
+        scale: 4
+    - name: quantity
+      datatype:
+        type: number
+        prec: 5
+    - name: discount
+      datatype:
+        type: binary_float
+    - name: extended_price
+      datatype:
+        type: number
+        nullable: true
+    manual: true
+    definition: |
+      select order_details.order_id, order_details.product_id, products.product_name,     order_details.unit_price, order_details.quantity, order_details.discount,     ((round(cast(order_details.unit_price*quantity*to_binary_double(1-discount) as number), 2))) as extended_price   from products inner join order_details on products.product_id = order_details.product_id
+  - type: view
+    name: order_subtotals
+    columns:
+    - name: order_id
+      datatype:
+        type: number
+    - name: subtotal
+      datatype:
+        type: number
+        nullable: true
+    manual: true
+    definition: |
+      select order_details.order_id, sum((round(cast(order_details.unit_price*quantity*to_binary_double(1-discount) as number), 2))) as subtotal   from order_details   group by order_details.order_id
+  - type: view
+    name: orders_qry
+    columns:
+    - name: order_id
+      datatype:
+        type: number
+    - name: customer_id
+      datatype:
+        type: char
+        prec: 5
+        nullable: true
+    - name: employee_id
+      datatype:
+        type: number
+        nullable: true
+    - name: order_date
+      datatype:
+        type: timestamp
+        prec: 6
+        nullable: true
+    - name: required_date
+      datatype:
+        type: timestamp
+        prec: 6
+        nullable: true
+    - name: shipped_date
+      datatype:
+        type: timestamp
+        prec: 6
+        nullable: true
+    - name: ship_via
+      datatype:
+        type: number
+        nullable: true
+    - name: freight
+      datatype:
+        type: number
+        prec: 19
+        scale: 4
+        nullable: true
+    - name: ship_name
+      datatype:
+        type: varchar2
+        prec: 40
+        nullable: true
+    - name: ship_address
+      datatype:
+        type: varchar2
+        prec: 60
+        nullable: true
+    - name: ship_city
+      datatype:
+        type: varchar2
+        prec: 15
+        nullable: true
+    - name: ship_region
+      datatype:
+        type: varchar2
+        prec: 15
+        nullable: true
+    - name: ship_postal_code
+      datatype:
+        type: varchar2
+        prec: 10
+        nullable: true
+    - name: ship_country
+      datatype:
+        type: varchar2
+        prec: 15
+        nullable: true
+    - name: company_name
+      datatype:
+        type: varchar2
+        prec: 40
+    - name: address
+      datatype:
+        type: varchar2
+        prec: 60
+        nullable: true
+    - name: city
+      datatype:
+        type: varchar2
+        prec: 15
+        nullable: true
+    - name: region
+      datatype:
+        type: varchar2
+        prec: 15
+        nullable: true
+    - name: postal_code
+      datatype:
+        type: varchar2
+        prec: 10
+        nullable: true
+    - name: country
+      datatype:
+        type: varchar2
+        prec: 15
+        nullable: true
+    manual: true
+    definition: |
+      select orders.order_id, orders.customer_id, orders.employee_id, orders.order_date, orders.required_date,     orders.shipped_date, orders.ship_via, orders.freight, orders.ship_name, orders.ship_address, orders.ship_city,     orders.ship_region, orders.ship_postal_code, orders.ship_country,     customers.company_name, customers.address, customers.city, customers.region, customers.postal_code, customers.country   from customers inner join orders on customers.customer_id = orders.customer_id
+  - type: view
+    name: product_sales_for_1997
+    columns:
+    - name: category_name
+      datatype:
+        type: varchar2
+        prec: 15
+    - name: product_name
+      datatype:
+        type: varchar2
+        prec: 40
+    - name: product_sales
+      datatype:
+        type: number
+        nullable: true
+    manual: true
+    definition: |
+      select categories.category_name, products.product_name,   sum((round(cast(order_details.unit_price*quantity*to_binary_double(1-discount) as number), 2))) as product_sales   from (categories inner join products on categories.category_id = products.category_id)     inner join (orders       inner join order_details on orders.order_id = order_details.order_id)     on products.product_id = order_details.product_id   where (((orders.shipped_date) between date '1997-01-01' and date '1997-12-31'))   group by categories.category_name, products.product_name
+  - type: view
+    name: products_above_average_price
+    columns:
+    - name: product_name
+      datatype:
+        type: varchar2
+        prec: 40
+    - name: unit_price
+      datatype:
+        type: number
+        prec: 19
+        scale: 4
+        nullable: true
+    manual: true
+    definition: |
+      select products.product_name, products.unit_price   from products   where products.unit_price>(select avg(unit_price) from products)
+  - type: view
+    name: products_by_category
+    columns:
+    - name: category_name
+      datatype:
+        type: varchar2
+        prec: 15
+    - name: product_name
+      datatype:
+        type: varchar2
+        prec: 40
+    - name: quantity_per_unit
+      datatype:
+        type: varchar2
+        prec: 20
+        nullable: true
+    - name: units_in_stock
+      datatype:
+        type: number
+        prec: 5
+        nullable: true
+    - name: discontinued
+      datatype:
+        type: number
+        prec: 5
+    manual: true
+    definition: |
+      select categories.category_name, products.product_name, products.quantity_per_unit, products.units_in_stock, products.discontinued   from categories inner join products on categories.category_id = products.category_id   where products.discontinued <> 1
+  - type: view
+    name: quarterly_orders
+    columns:
+    - name: customer_id
+      datatype:
+        type: char
+        prec: 5
+        nullable: true
+    - name: company_name
+      datatype:
+        type: varchar2
+        prec: 40
+        nullable: true
+    - name: city
+      datatype:
+        type: varchar2
+        prec: 15
+        nullable: true
+    - name: country
+      datatype:
+        type: varchar2
+        prec: 15
+        nullable: true
+    manual: true
+    definition: |
+      select distinct customers.customer_id, customers.company_name, customers.city, customers.country   from customers right join orders on customers.customer_id = orders.customer_id   where orders.order_date between date '1997-01-01' and date '1997-12-31'
+  - type: view
+    name: sales_by_category
+    columns:
+    - name: category_id
+      datatype:
+        type: number
+    - name: category_name
+      datatype:
+        type: varchar2
+        prec: 15
+    - name: product_name
+      datatype:
+        type: varchar2
+        prec: 40
+    - name: product_sales
+      datatype:
+        type: number
+        nullable: true
+    manual: true
+    definition: |
+      select categories.category_id, categories.category_name, products.product_name,     sum(order_details_extended.extended_price) as product_sales   from 	categories inner join       (products inner join         (orders inner join order_details_extended on orders.order_id = order_details_extended.order_id)       on products.product_id = order_details_extended.product_id)     on categories.category_id = products.category_id   where orders.order_date between date '1997-01-01' and date '1997-12-31'   group by categories.category_id, categories.category_name, products.product_name
+  - type: view
+    name: sales_totals_by_amount
+    columns:
+    - name: sale_amount
+      datatype:
+        type: number
+        nullable: true
+    - name: order_id
+      datatype:
+        type: number
+    - name: company_name
+      datatype:
+        type: varchar2
+        prec: 40
+    - name: shipped_date
+      datatype:
+        type: timestamp
+        prec: 6
+        nullable: true
+    manual: true
+    definition: |
+      select order_subtotals.subtotal as sale_amount, orders.order_id, customers.company_name, orders.shipped_date   from 	customers inner join       (orders inner join order_subtotals on orders.order_id = order_subtotals.order_id)     on customers.customer_id = orders.customer_id   where (order_subtotals.subtotal > 2500) and (orders.shipped_date between date '1997-01-01' and date '1997-12-31')
+  - type: view
+    name: summary_of_sales_by_quarter
+    columns:
+    - name: shipped_date
+      datatype:
+        type: timestamp
+        prec: 6
+        nullable: true
+    - name: order_id
+      datatype:
+        type: number
+    - name: subtotal
+      datatype:
+        type: number
+        nullable: true
+    manual: true
+    definition: |
+      select orders.shipped_date, orders.order_id, order_subtotals.subtotal   from orders inner join order_subtotals on orders.order_id = order_subtotals.order_id   where orders.shipped_date is not null
+  - type: view
+    name: summary_of_sales_by_year
+    columns:
+    - name: shipped_date
+      datatype:
+        type: timestamp
+        prec: 6
+        nullable: true
+    - name: order_id
+      datatype:
+        type: number
+    - name: subtotal
+      datatype:
+        type: number
+        nullable: true
+    manual: true
+    definition: |
+      select orders.shipped_date, orders.order_id, order_subtotals.subtotal   from orders inner join order_subtotals on orders.order_id = order_subtotals.order_id   where orders.shipped_date is not null

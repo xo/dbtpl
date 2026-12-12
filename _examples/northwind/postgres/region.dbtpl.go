@@ -125,7 +125,7 @@ func (r *Region) Delete(ctx context.Context, db DB) error {
 
 // RegionByRegionID retrieves a row from 'public.region' as a [Region].
 //
-// Generated from index 'region_pkey'.
+// Generated from index 'pk_region'.
 func RegionByRegionID(ctx context.Context, db DB, regionID int) (*Region, error) {
 	// query
 	const sqlstr = `SELECT ` +

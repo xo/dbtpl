@@ -10,7 +10,7 @@ import (
 type Territory struct {
 	TerritoryID          string `json:"territory_id"`          // territory_id
 	TerritoryDescription string `json:"territory_description"` // territory_description
-	RegionID             int16  `json:"region_id"`             // region_id
+	RegionID             int    `json:"region_id"`             // region_id
 	// xo fields
 	_exists, _deleted bool
 }
@@ -123,10 +123,30 @@ func (t *Territory) Delete(ctx context.Context, db DB) error {
 	return nil
 }
 
+// TerritoryByTerritoryID retrieves a row from 'northwind.territories' as a [Territory].
+//
+// Generated from index 'PRIMARY'.
+func TerritoryByTerritoryID(ctx context.Context, db DB, territoryID string) (*Territory, error) {
+	// query
+	const sqlstr = `SELECT ` +
+		`territory_id, territory_description, region_id ` +
+		`FROM northwind.territories ` +
+		`WHERE territory_id = ?`
+	// run
+	logf(sqlstr, territoryID)
+	t := Territory{
+		_exists: true,
+	}
+	if err := db.QueryRowContext(ctx, sqlstr, territoryID).Scan(&t.TerritoryID, &t.TerritoryDescription, &t.RegionID); err != nil {
+		return nil, logerror(err)
+	}
+	return &t, nil
+}
+
 // TerritoriesByRegionID retrieves a row from 'northwind.territories' as a [Territory].
 //
-// Generated from index 'region_id'.
-func TerritoriesByRegionID(ctx context.Context, db DB, regionID int16) ([]*Territory, error) {
+// Generated from index 'fk_territories_region'.
+func TerritoriesByRegionID(ctx context.Context, db DB, regionID int) ([]*Territory, error) {
 	// query
 	const sqlstr = `SELECT ` +
 		`territory_id, territory_description, region_id ` +
@@ -157,29 +177,9 @@ func TerritoriesByRegionID(ctx context.Context, db DB, regionID int16) ([]*Terri
 	return res, nil
 }
 
-// TerritoryByTerritoryID retrieves a row from 'northwind.territories' as a [Territory].
+// Region returns the [Region] associated with the [Territory]'s (RegionID).
 //
-// Generated from index 'territories_territory_id_pkey'.
-func TerritoryByTerritoryID(ctx context.Context, db DB, territoryID string) (*Territory, error) {
-	// query
-	const sqlstr = `SELECT ` +
-		`territory_id, territory_description, region_id ` +
-		`FROM northwind.territories ` +
-		`WHERE territory_id = ?`
-	// run
-	logf(sqlstr, territoryID)
-	t := Territory{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, territoryID).Scan(&t.TerritoryID, &t.TerritoryDescription, &t.RegionID); err != nil {
-		return nil, logerror(err)
-	}
-	return &t, nil
-}
-
-// Region returns the Region associated with the [Territory]'s (RegionID).
-//
-// Generated from foreign key 'territories_ibfk_1'.
+// Generated from foreign key 'fk_territories_region'.
 func (t *Territory) Region(ctx context.Context, db DB) (*Region, error) {
 	return RegionByRegionID(ctx, db, t.RegionID)
 }

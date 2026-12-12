@@ -7,11 +7,11 @@ import (
 	"database/sql"
 )
 
-// Shipper represents a row from 'northwind.shippers'.
+// Shipper represents a row from 'dbo.Shippers'.
 type Shipper struct {
-	ShipperID   int16          `json:"shipper_id"`   // shipper_id
-	CompanyName string         `json:"company_name"` // company_name
-	Phone       sql.NullString `json:"phone"`        // phone
+	ShipperID   int            `json:"ShipperID"`   // ShipperID
+	CompanyName string         `json:"CompanyName"` // CompanyName
+	Phone       sql.NullString `json:"Phone"`       // Phone
 	// xo fields
 	_exists, _deleted bool
 }
@@ -35,17 +35,32 @@ func (s *Shipper) Insert(ctx context.Context, db DB) error {
 	case s._deleted: // deleted
 		return logerror(&ErrInsertFailed{ErrMarkedForDeletion})
 	}
-	// insert (manual)
-	const sqlstr = `INSERT INTO northwind.shippers (` +
-		`shipper_id, company_name, phone` +
+	// insert (primary key generated and returned by database)
+	const sqlstr = `INSERT INTO dbo.Shippers (` +
+		`CompanyName, Phone` +
 		`) VALUES (` +
-		`@p1, @p2, @p3` +
-		`)`
+		`@p1, @p2` +
+		`); SELECT ID = CONVERT(BIGINT, SCOPE_IDENTITY())`
 	// run
-	logf(sqlstr, s.ShipperID, s.CompanyName, s.Phone)
-	if _, err := db.ExecContext(ctx, sqlstr, s.ShipperID, s.CompanyName, s.Phone); err != nil {
+	logf(sqlstr, s.CompanyName, s.Phone)
+	rows, err := db.QueryContext(ctx, sqlstr, s.CompanyName, s.Phone)
+	if err != nil {
 		return logerror(err)
 	}
+	defer rows.Close()
+	// retrieve id, which is null when the insert failed; the error of the
+	// insert comes after it
+	var sid sql.NullInt64
+	for rows.Next() {
+		if err := rows.Scan(&sid); err != nil {
+			return logerror(err)
+		}
+	}
+	if err := rows.Err(); err != nil {
+		return logerror(err)
+	}
+	id := sid.Int64 // set primary key
+	s.ShipperID = int(id)
 	// set exists
 	s._exists = true
 	return nil
@@ -60,9 +75,9 @@ func (s *Shipper) Update(ctx context.Context, db DB) error {
 		return logerror(&ErrUpdateFailed{ErrMarkedForDeletion})
 	}
 	// update with primary key
-	const sqlstr = `UPDATE northwind.shippers SET ` +
-		`company_name = @p1, phone = @p2 ` +
-		`WHERE shipper_id = @p3`
+	const sqlstr = `UPDATE dbo.Shippers SET ` +
+		`CompanyName = @p1, Phone = @p2 ` +
+		`WHERE ShipperID = @p3`
 	// run
 	logf(sqlstr, s.CompanyName, s.Phone, s.ShipperID)
 	if _, err := db.ExecContext(ctx, sqlstr, s.CompanyName, s.Phone, s.ShipperID); err != nil {
@@ -86,19 +101,19 @@ func (s *Shipper) Upsert(ctx context.Context, db DB) error {
 		return logerror(&ErrUpsertFailed{ErrMarkedForDeletion})
 	}
 	// upsert
-	const sqlstr = `MERGE northwind.shippers AS t ` +
+	const sqlstr = `MERGE dbo.Shippers AS t ` +
 		`USING (` +
-		`SELECT @p1 shipper_id, @p2 company_name, @p3 phone ` +
+		`SELECT @p1 ShipperID, @p2 CompanyName, @p3 Phone ` +
 		`) AS s ` +
-		`ON s.shipper_id = t.shipper_id ` +
+		`ON s.ShipperID = t.ShipperID ` +
 		`WHEN MATCHED THEN ` +
 		`UPDATE SET ` +
-		`t.company_name = s.company_name, t.phone = s.phone ` +
+		`t.CompanyName = s.CompanyName, t.Phone = s.Phone ` +
 		`WHEN NOT MATCHED THEN ` +
 		`INSERT (` +
-		`shipper_id, company_name, phone` +
+		`CompanyName, Phone` +
 		`) VALUES (` +
-		`s.shipper_id, s.company_name, s.phone` +
+		`s.CompanyName, s.Phone` +
 		`);`
 	// run
 	logf(sqlstr, s.ShipperID, s.CompanyName, s.Phone)
@@ -119,8 +134,8 @@ func (s *Shipper) Delete(ctx context.Context, db DB) error {
 		return nil
 	}
 	// delete with single primary key
-	const sqlstr = `DELETE FROM northwind.shippers ` +
-		`WHERE shipper_id = @p1`
+	const sqlstr = `DELETE FROM dbo.Shippers ` +
+		`WHERE ShipperID = @p1`
 	// run
 	logf(sqlstr, s.ShipperID)
 	if _, err := db.ExecContext(ctx, sqlstr, s.ShipperID); err != nil {
@@ -131,15 +146,15 @@ func (s *Shipper) Delete(ctx context.Context, db DB) error {
 	return nil
 }
 
-// ShipperByShipperID retrieves a row from 'northwind.shippers' as a [Shipper].
+// ShipperByShipperID retrieves a row from 'dbo.Shippers' as a [Shipper].
 //
-// Generated from index 'shippers_pkey'.
-func ShipperByShipperID(ctx context.Context, db DB, shipperID int16) (*Shipper, error) {
+// Generated from index 'PK_Shippers'.
+func ShipperByShipperID(ctx context.Context, db DB, shipperID int) (*Shipper, error) {
 	// query
 	const sqlstr = `SELECT ` +
-		`shipper_id, company_name, phone ` +
-		`FROM northwind.shippers ` +
-		`WHERE shipper_id = @p1`
+		`ShipperID, CompanyName, Phone ` +
+		`FROM dbo.Shippers ` +
+		`WHERE ShipperID = @p1`
 	// run
 	logf(sqlstr, shipperID)
 	s := Shipper{

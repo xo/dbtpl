@@ -94,11 +94,11 @@ func (c *Customer) Upsert(ctx context.Context, db DB) error {
 		return logerror(&ErrUpsertFailed{ErrMarkedForDeletion})
 	}
 	// upsert
-	const sqlstr = `MERGE northwind.customerst ` +
+	const sqlstr = `MERGE INTO northwind.customers t ` +
 		`USING (` +
 		`SELECT :1 customer_id, :2 company_name, :3 contact_name, :4 contact_title, :5 address, :6 city, :7 region, :8 postal_code, :9 country, :10 phone, :11 fax ` +
 		`FROM DUAL ) s ` +
-		`ON s.customer_id = t.customer_id ` +
+		`ON (s.customer_id = t.customer_id) ` +
 		`WHEN MATCHED THEN ` +
 		`UPDATE SET ` +
 		`t.company_name = s.company_name, t.contact_name = s.contact_name, t.contact_title = s.contact_title, t.address = s.address, t.city = s.city, t.region = s.region, t.postal_code = s.postal_code, t.country = s.country, t.phone = s.phone, t.fax = s.fax ` +
@@ -107,7 +107,7 @@ func (c *Customer) Upsert(ctx context.Context, db DB) error {
 		`customer_id, company_name, contact_name, contact_title, address, city, region, postal_code, country, phone, fax` +
 		`) VALUES (` +
 		`s.customer_id, s.company_name, s.contact_name, s.contact_title, s.address, s.city, s.region, s.postal_code, s.country, s.phone, s.fax` +
-		`);`
+		`)`
 	// run
 	logf(sqlstr, c.CustomerID, c.CompanyName, c.ContactName, c.ContactTitle, c.Address, c.City, c.Region, c.PostalCode, c.Country, c.Phone, c.Fax)
 	if _, err := db.ExecContext(ctx, sqlstr, c.CustomerID, c.CompanyName, c.ContactName, c.ContactTitle, c.Address, c.City, c.Region, c.PostalCode, c.Country, c.Phone, c.Fax); err != nil {
@@ -139,9 +139,145 @@ func (c *Customer) Delete(ctx context.Context, db DB) error {
 	return nil
 }
 
+// CustomersByCity retrieves a row from 'northwind.customers' as a [Customer].
+//
+// Generated from index 'customers_city_idx'.
+func CustomersByCity(ctx context.Context, db DB, city sql.NullString) ([]*Customer, error) {
+	// query
+	const sqlstr = `SELECT ` +
+		`customer_id, company_name, contact_name, contact_title, address, city, region, postal_code, country, phone, fax ` +
+		`FROM northwind.customers ` +
+		`WHERE city = :1`
+	// run
+	logf(sqlstr, city)
+	rows, err := db.QueryContext(ctx, sqlstr, city)
+	if err != nil {
+		return nil, logerror(err)
+	}
+	defer rows.Close()
+	// process
+	var res []*Customer
+	for rows.Next() {
+		c := Customer{
+			_exists: true,
+		}
+		// scan
+		if err := rows.Scan(&c.CustomerID, &c.CompanyName, &c.ContactName, &c.ContactTitle, &c.Address, &c.City, &c.Region, &c.PostalCode, &c.Country, &c.Phone, &c.Fax); err != nil {
+			return nil, logerror(err)
+		}
+		res = append(res, &c)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, logerror(err)
+	}
+	return res, nil
+}
+
+// CustomersByCompanyName retrieves a row from 'northwind.customers' as a [Customer].
+//
+// Generated from index 'customers_company_name_idx'.
+func CustomersByCompanyName(ctx context.Context, db DB, companyName string) ([]*Customer, error) {
+	// query
+	const sqlstr = `SELECT ` +
+		`customer_id, company_name, contact_name, contact_title, address, city, region, postal_code, country, phone, fax ` +
+		`FROM northwind.customers ` +
+		`WHERE company_name = :1`
+	// run
+	logf(sqlstr, companyName)
+	rows, err := db.QueryContext(ctx, sqlstr, companyName)
+	if err != nil {
+		return nil, logerror(err)
+	}
+	defer rows.Close()
+	// process
+	var res []*Customer
+	for rows.Next() {
+		c := Customer{
+			_exists: true,
+		}
+		// scan
+		if err := rows.Scan(&c.CustomerID, &c.CompanyName, &c.ContactName, &c.ContactTitle, &c.Address, &c.City, &c.Region, &c.PostalCode, &c.Country, &c.Phone, &c.Fax); err != nil {
+			return nil, logerror(err)
+		}
+		res = append(res, &c)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, logerror(err)
+	}
+	return res, nil
+}
+
+// CustomersByPostalCode retrieves a row from 'northwind.customers' as a [Customer].
+//
+// Generated from index 'customers_postal_code_idx'.
+func CustomersByPostalCode(ctx context.Context, db DB, postalCode sql.NullString) ([]*Customer, error) {
+	// query
+	const sqlstr = `SELECT ` +
+		`customer_id, company_name, contact_name, contact_title, address, city, region, postal_code, country, phone, fax ` +
+		`FROM northwind.customers ` +
+		`WHERE postal_code = :1`
+	// run
+	logf(sqlstr, postalCode)
+	rows, err := db.QueryContext(ctx, sqlstr, postalCode)
+	if err != nil {
+		return nil, logerror(err)
+	}
+	defer rows.Close()
+	// process
+	var res []*Customer
+	for rows.Next() {
+		c := Customer{
+			_exists: true,
+		}
+		// scan
+		if err := rows.Scan(&c.CustomerID, &c.CompanyName, &c.ContactName, &c.ContactTitle, &c.Address, &c.City, &c.Region, &c.PostalCode, &c.Country, &c.Phone, &c.Fax); err != nil {
+			return nil, logerror(err)
+		}
+		res = append(res, &c)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, logerror(err)
+	}
+	return res, nil
+}
+
+// CustomersByRegion retrieves a row from 'northwind.customers' as a [Customer].
+//
+// Generated from index 'customers_region_idx'.
+func CustomersByRegion(ctx context.Context, db DB, region sql.NullString) ([]*Customer, error) {
+	// query
+	const sqlstr = `SELECT ` +
+		`customer_id, company_name, contact_name, contact_title, address, city, region, postal_code, country, phone, fax ` +
+		`FROM northwind.customers ` +
+		`WHERE region = :1`
+	// run
+	logf(sqlstr, region)
+	rows, err := db.QueryContext(ctx, sqlstr, region)
+	if err != nil {
+		return nil, logerror(err)
+	}
+	defer rows.Close()
+	// process
+	var res []*Customer
+	for rows.Next() {
+		c := Customer{
+			_exists: true,
+		}
+		// scan
+		if err := rows.Scan(&c.CustomerID, &c.CompanyName, &c.ContactName, &c.ContactTitle, &c.Address, &c.City, &c.Region, &c.PostalCode, &c.Country, &c.Phone, &c.Fax); err != nil {
+			return nil, logerror(err)
+		}
+		res = append(res, &c)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, logerror(err)
+	}
+	return res, nil
+}
+
 // CustomerByCustomerID retrieves a row from 'northwind.customers' as a [Customer].
 //
-// Generated from index 'customers_pkey'.
+// Generated from index 'pk_customers'.
 func CustomerByCustomerID(ctx context.Context, db DB, customerID string) (*Customer, error) {
 	// query
 	const sqlstr = `SELECT ` +

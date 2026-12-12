@@ -35,17 +35,24 @@ func (s *Shipper) Insert(ctx context.Context, db DB) error {
 	case s._deleted: // deleted
 		return logerror(&ErrInsertFailed{ErrMarkedForDeletion})
 	}
-	// insert (manual)
+	// insert (primary key generated and returned by database)
 	const sqlstr = `INSERT INTO shippers (` +
-		`shipper_id, company_name, phone` +
+		`company_name, phone` +
 		`) VALUES (` +
-		`$1, $2, $3` +
+		`$1, $2` +
 		`)`
 	// run
-	logf(sqlstr, s.ShipperID, s.CompanyName, s.Phone)
-	if _, err := db.ExecContext(ctx, sqlstr, s.ShipperID, s.CompanyName, s.Phone); err != nil {
+	logf(sqlstr, s.CompanyName, s.Phone)
+	res, err := db.ExecContext(ctx, sqlstr, s.CompanyName, s.Phone)
+	if err != nil {
 		return logerror(err)
 	}
+	// retrieve id
+	id, err := res.LastInsertId()
+	if err != nil {
+		return logerror(err)
+	} // set primary key
+	s.ShipperID = int(id)
 	// set exists
 	s._exists = true
 	return nil
@@ -127,7 +134,7 @@ func (s *Shipper) Delete(ctx context.Context, db DB) error {
 
 // ShipperByShipperID retrieves a row from 'shippers' as a [Shipper].
 //
-// Generated from index 'sqlite_autoindex_shippers_1'.
+// Generated from index 'shippers_shipper_id_pkey'.
 func ShipperByShipperID(ctx context.Context, db DB, shipperID int) (*Shipper, error) {
 	// query
 	const sqlstr = `SELECT ` +

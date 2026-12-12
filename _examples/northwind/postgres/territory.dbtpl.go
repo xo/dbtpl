@@ -126,7 +126,7 @@ func (t *Territory) Delete(ctx context.Context, db DB) error {
 
 // TerritoryByTerritoryID retrieves a row from 'public.territories' as a [Territory].
 //
-// Generated from index 'territories_pkey'.
+// Generated from index 'pk_territories'.
 func TerritoryByTerritoryID(ctx context.Context, db DB, territoryID string) (*Territory, error) {
 	// query
 	const sqlstr = `SELECT ` +
@@ -144,9 +144,9 @@ func TerritoryByTerritoryID(ctx context.Context, db DB, territoryID string) (*Te
 	return &t, nil
 }
 
-// Region returns the Region associated with the [Territory]'s (RegionID).
+// Region returns the [Region] associated with the [Territory]'s (RegionID).
 //
-// Generated from foreign key 'territories_region_id_fkey'.
+// Generated from foreign key 'fk_territories_region'.
 func (t *Territory) Region(ctx context.Context, db DB) (*Region, error) {
 	return RegionByRegionID(ctx, db, t.RegionID)
 }

@@ -7,10 +7,10 @@ import (
 	"database/sql"
 )
 
-// CustomerDemographic represents a row from 'northwind.customer_demographics'.
+// CustomerDemographic represents a row from 'dbo.CustomerDemographics'.
 type CustomerDemographic struct {
-	CustomerTypeID string         `json:"customer_type_id"` // customer_type_id
-	CustomerDesc   sql.NullString `json:"customer_desc"`    // customer_desc
+	CustomerTypeID string         `json:"CustomerTypeID"` // CustomerTypeID
+	CustomerDesc   sql.NullString `json:"CustomerDesc"`   // CustomerDesc
 	// xo fields
 	_exists, _deleted bool
 }
@@ -35,8 +35,8 @@ func (cd *CustomerDemographic) Insert(ctx context.Context, db DB) error {
 		return logerror(&ErrInsertFailed{ErrMarkedForDeletion})
 	}
 	// insert (manual)
-	const sqlstr = `INSERT INTO northwind.customer_demographics (` +
-		`customer_type_id, customer_desc` +
+	const sqlstr = `INSERT INTO dbo.CustomerDemographics (` +
+		`CustomerTypeID, CustomerDesc` +
 		`) VALUES (` +
 		`@p1, @p2` +
 		`)`
@@ -59,9 +59,9 @@ func (cd *CustomerDemographic) Update(ctx context.Context, db DB) error {
 		return logerror(&ErrUpdateFailed{ErrMarkedForDeletion})
 	}
 	// update with primary key
-	const sqlstr = `UPDATE northwind.customer_demographics SET ` +
-		`customer_desc = @p1 ` +
-		`WHERE customer_type_id = @p2`
+	const sqlstr = `UPDATE dbo.CustomerDemographics SET ` +
+		`CustomerDesc = @p1 ` +
+		`WHERE CustomerTypeID = @p2`
 	// run
 	logf(sqlstr, cd.CustomerDesc, cd.CustomerTypeID)
 	if _, err := db.ExecContext(ctx, sqlstr, cd.CustomerDesc, cd.CustomerTypeID); err != nil {
@@ -85,19 +85,19 @@ func (cd *CustomerDemographic) Upsert(ctx context.Context, db DB) error {
 		return logerror(&ErrUpsertFailed{ErrMarkedForDeletion})
 	}
 	// upsert
-	const sqlstr = `MERGE northwind.customer_demographics AS t ` +
+	const sqlstr = `MERGE dbo.CustomerDemographics AS t ` +
 		`USING (` +
-		`SELECT @p1 customer_type_id, @p2 customer_desc ` +
+		`SELECT @p1 CustomerTypeID, @p2 CustomerDesc ` +
 		`) AS s ` +
-		`ON s.customer_type_id = t.customer_type_id ` +
+		`ON s.CustomerTypeID = t.CustomerTypeID ` +
 		`WHEN MATCHED THEN ` +
 		`UPDATE SET ` +
-		`t.customer_desc = s.customer_desc ` +
+		`t.CustomerDesc = s.CustomerDesc ` +
 		`WHEN NOT MATCHED THEN ` +
 		`INSERT (` +
-		`customer_type_id, customer_desc` +
+		`CustomerTypeID, CustomerDesc` +
 		`) VALUES (` +
-		`s.customer_type_id, s.customer_desc` +
+		`s.CustomerTypeID, s.CustomerDesc` +
 		`);`
 	// run
 	logf(sqlstr, cd.CustomerTypeID, cd.CustomerDesc)
@@ -118,8 +118,8 @@ func (cd *CustomerDemographic) Delete(ctx context.Context, db DB) error {
 		return nil
 	}
 	// delete with single primary key
-	const sqlstr = `DELETE FROM northwind.customer_demographics ` +
-		`WHERE customer_type_id = @p1`
+	const sqlstr = `DELETE FROM dbo.CustomerDemographics ` +
+		`WHERE CustomerTypeID = @p1`
 	// run
 	logf(sqlstr, cd.CustomerTypeID)
 	if _, err := db.ExecContext(ctx, sqlstr, cd.CustomerTypeID); err != nil {
@@ -130,15 +130,15 @@ func (cd *CustomerDemographic) Delete(ctx context.Context, db DB) error {
 	return nil
 }
 
-// CustomerDemographicByCustomerTypeID retrieves a row from 'northwind.customer_demographics' as a [CustomerDemographic].
+// CustomerDemographicByCustomerTypeID retrieves a row from 'dbo.CustomerDemographics' as a [CustomerDemographic].
 //
-// Generated from index 'customer_demographics_pkey'.
+// Generated from index 'PK_CustomerDemographics'.
 func CustomerDemographicByCustomerTypeID(ctx context.Context, db DB, customerTypeID string) (*CustomerDemographic, error) {
 	// query
 	const sqlstr = `SELECT ` +
-		`customer_type_id, customer_desc ` +
-		`FROM northwind.customer_demographics ` +
-		`WHERE customer_type_id = @p1`
+		`CustomerTypeID, CustomerDesc ` +
+		`FROM dbo.CustomerDemographics ` +
+		`WHERE CustomerTypeID = @p1`
 	// run
 	logf(sqlstr, customerTypeID)
 	cd := CustomerDemographic{

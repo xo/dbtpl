@@ -85,11 +85,11 @@ func (cd *CustomerDemographic) Upsert(ctx context.Context, db DB) error {
 		return logerror(&ErrUpsertFailed{ErrMarkedForDeletion})
 	}
 	// upsert
-	const sqlstr = `MERGE northwind.customer_demographicst ` +
+	const sqlstr = `MERGE INTO northwind.customer_demographics t ` +
 		`USING (` +
 		`SELECT :1 customer_type_id, :2 customer_desc ` +
 		`FROM DUAL ) s ` +
-		`ON s.customer_type_id = t.customer_type_id ` +
+		`ON (s.customer_type_id = t.customer_type_id) ` +
 		`WHEN MATCHED THEN ` +
 		`UPDATE SET ` +
 		`t.customer_desc = s.customer_desc ` +
@@ -98,7 +98,7 @@ func (cd *CustomerDemographic) Upsert(ctx context.Context, db DB) error {
 		`customer_type_id, customer_desc` +
 		`) VALUES (` +
 		`s.customer_type_id, s.customer_desc` +
-		`);`
+		`)`
 	// run
 	logf(sqlstr, cd.CustomerTypeID, cd.CustomerDesc)
 	if _, err := db.ExecContext(ctx, sqlstr, cd.CustomerTypeID, cd.CustomerDesc); err != nil {
@@ -132,7 +132,7 @@ func (cd *CustomerDemographic) Delete(ctx context.Context, db DB) error {
 
 // CustomerDemographicByCustomerTypeID retrieves a row from 'northwind.customer_demographics' as a [CustomerDemographic].
 //
-// Generated from index 'customer_demographics_pkey'.
+// Generated from index 'pk_customer_demographics'.
 func CustomerDemographicByCustomerTypeID(ctx context.Context, db DB, customerTypeID string) (*CustomerDemographic, error) {
 	// query
 	const sqlstr = `SELECT ` +

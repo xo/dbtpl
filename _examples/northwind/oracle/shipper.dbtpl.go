@@ -35,17 +35,19 @@ func (s *Shipper) Insert(ctx context.Context, db DB) error {
 	case s._deleted: // deleted
 		return logerror(&ErrInsertFailed{ErrMarkedForDeletion})
 	}
-	// insert (manual)
+	// insert (primary key generated and returned by database)
 	const sqlstr = `INSERT INTO northwind.shippers (` +
-		`shipper_id, company_name, phone` +
+		`company_name, phone` +
 		`) VALUES (` +
-		`:1, :2, :3` +
-		`)`
+		`:1, :2` +
+		`) RETURNING shipper_id INTO :3`
 	// run
-	logf(sqlstr, s.ShipperID, s.CompanyName, s.Phone)
-	if _, err := db.ExecContext(ctx, sqlstr, s.ShipperID, s.CompanyName, s.Phone); err != nil {
+	logf(sqlstr, s.CompanyName, s.Phone)
+	var id int64
+	if _, err := db.ExecContext(ctx, sqlstr, s.CompanyName, s.Phone, sql.Out{Dest: &id}); err != nil {
 		return logerror(err)
-	}
+	} // set primary key
+	s.ShipperID = int(id)
 	// set exists
 	s._exists = true
 	return nil
@@ -86,20 +88,20 @@ func (s *Shipper) Upsert(ctx context.Context, db DB) error {
 		return logerror(&ErrUpsertFailed{ErrMarkedForDeletion})
 	}
 	// upsert
-	const sqlstr = `MERGE northwind.shipperst ` +
+	const sqlstr = `MERGE INTO northwind.shippers t ` +
 		`USING (` +
 		`SELECT :1 shipper_id, :2 company_name, :3 phone ` +
 		`FROM DUAL ) s ` +
-		`ON s.shipper_id = t.shipper_id ` +
+		`ON (s.shipper_id = t.shipper_id) ` +
 		`WHEN MATCHED THEN ` +
 		`UPDATE SET ` +
 		`t.company_name = s.company_name, t.phone = s.phone ` +
 		`WHEN NOT MATCHED THEN ` +
 		`INSERT (` +
-		`shipper_id, company_name, phone` +
+		`company_name, phone` +
 		`) VALUES (` +
-		`s.shipper_id, s.company_name, s.phone` +
-		`);`
+		`s.company_name, s.phone` +
+		`)`
 	// run
 	logf(sqlstr, s.ShipperID, s.CompanyName, s.Phone)
 	if _, err := db.ExecContext(ctx, sqlstr, s.ShipperID, s.CompanyName, s.Phone); err != nil {
@@ -133,7 +135,7 @@ func (s *Shipper) Delete(ctx context.Context, db DB) error {
 
 // ShipperByShipperID retrieves a row from 'northwind.shippers' as a [Shipper].
 //
-// Generated from index 'shippers_pkey'.
+// Generated from index 'pk_shippers'.
 func ShipperByShipperID(ctx context.Context, db DB, shipperID int) (*Shipper, error) {
 	// query
 	const sqlstr = `SELECT ` +
