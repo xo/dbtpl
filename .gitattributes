@@ -1,3 +1,4 @@
+* text=auto eol=lf
 _examples/**/*.xo.* linguist-generated
 **/*.go.tpl linguist-language=go
 **/*.yaml.tpl linguist-language=yaml

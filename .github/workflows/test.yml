@@ -1,15 +1,25 @@
+# Builds dbtpl with every default driver, and runs the checks that AGENTS.md
+# lists. The tests need no database server.
 on: [push, pull_request]
 name: Test
 jobs:
   test:
-    name: Build
+    name: Test
     runs-on: ubuntu-latest
     steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
     - name: Install Go
       uses: actions/setup-go@v5
       with:
-        go-version: stable
-    - name: Checkout code
-      uses: actions/checkout@v3
+        go-version-file: go.mod
     - name: Build
       run: go build ./...
+    - name: Vet
+      run: go vet ./...
+    - name: Test
+      run: go test ./...
+    - name: Lint
+      uses: golangci/golangci-lint-action@v8
+      with:
+        version: v2.15.0
