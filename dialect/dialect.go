@@ -73,6 +73,12 @@ const (
 	UpsertOnDuplicateKey Upsert = "on-duplicate-key"
 	// UpsertMerge is a MERGE statement.
 	UpsertMerge Upsert = "merge"
+	// UpsertUpdateOrInsert is UPDATE OR INSERT ... MATCHING (key), which
+	// Firebird reads (D024).
+	UpsertUpdateOrInsert Upsert = "update-or-insert"
+	// UpsertWithPrimaryKey is UPSERT ... WITH PRIMARY KEY, which SAP HANA
+	// reads (D024).
+	UpsertWithPrimaryKey Upsert = "upsert-with-primary-key"
 )
 
 // Tier says how far the generator is known to work against a database.
@@ -234,8 +240,8 @@ func sqlite(tier Tier) Profile {
 		QuoteOpen:  `"`,
 		QuoteClose: `"`,
 		Func:       "SELECT %s(%s)",
-		// dbmeta reads only the main schema of SQLite, and a temporary view
-		// is in the temp schema, so query mode asks the driver instead.
+		// A view of SQLite gives no more than the driver does, so query mode
+		// asks the driver (D005).
 		Tier:     tier,
 		Numbered: true,
 	}
@@ -262,7 +268,7 @@ func generic(insert Insert, upsert Upsert, open, closed string, view bool) Profi
 // its own, which database/sql cannot convert to a float64, and its Decimal
 // scans it.
 func hana() Profile {
-	p := generic(InsertNone, UpsertMerge, `"`, `"`, true)
+	p := generic(InsertNone, UpsertWithPrimaryKey, `"`, `"`, true)
 	// a function that returns a value is called from the table DUMMY
 	p.Func = "SELECT %s(%s) FROM DUMMY"
 	p.Import = "hdb github.com/SAP/go-hdb/driver"
@@ -353,7 +359,7 @@ var profiles = map[dbmeta.Dialect]Profile{
 	dbmeta.Oracle: oracle(),
 	// Every other product writes standard SQL.
 	dbmeta.DuckDB:     duckdb(),
-	dbmeta.Firebird:   generic(InsertReturning, UpsertMerge, `"`, `"`, true),
+	dbmeta.Firebird:   generic(InsertReturning, UpsertUpdateOrInsert, `"`, `"`, true),
 	dbmeta.Spanner:    generic(InsertThenReturn, UpsertNone, "`", "`", true),
 	dbmeta.HANA:       hana(),
 	dbmeta.Vertica:    generic(InsertNone, UpsertMerge, `"`, `"`, true),

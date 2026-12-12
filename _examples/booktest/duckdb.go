@@ -128,8 +128,12 @@ func runDuckdb(ctx context.Context, db *sql.DB) error {
 	for _, ab := range res {
 		fmt.Printf("Book %d: %q, Author: %q, ISBN: %q Tags: %q\n", ab.BookID, ab.BookTitle, ab.AuthorName, ab.BookISBN, ab.BookTags)
 	}
-	// say_hello is a macro on DuckDB, which has no types, so dbtpl writes no
-	// func for it
+	// call say_hello, a macro, which takes and returns any value
+	str, err := models.SayHello(ctx, db, "john")
+	if err != nil {
+		return err
+	}
+	fmt.Printf("SayHello response: %q\n", str)
 	// get book 4 and delete
 	b5, err := models.BookByBookID(ctx, db, 4)
 	if err != nil {

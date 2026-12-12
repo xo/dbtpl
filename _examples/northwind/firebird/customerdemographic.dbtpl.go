@@ -85,20 +85,12 @@ func (cd *CustomerDemographic) Upsert(ctx context.Context, db DB) error {
 		return logerror(&ErrUpsertFailed{ErrMarkedForDeletion})
 	}
 	// upsert
-	const sqlstr = `MERGE INTO customer_demographics AS t ` +
-		`USING (` +
-		`SELECT ? customer_type_id, ? customer_desc ` +
-		`) AS s ` +
-		`ON s.customer_type_id = t.customer_type_id ` +
-		`WHEN MATCHED THEN ` +
-		`UPDATE SET ` +
-		`t.customer_desc = s.customer_desc ` +
-		`WHEN NOT MATCHED THEN ` +
-		`INSERT (` +
+	const sqlstr = `UPDATE OR INSERT INTO customer_demographics (` +
 		`customer_type_id, customer_desc` +
 		`) VALUES (` +
-		`s.customer_type_id, s.customer_desc` +
-		`);`
+		`?, ?` +
+		`)` +
+		` MATCHING (customer_type_id)`
 	// run
 	logf(sqlstr, cd.CustomerTypeID, cd.CustomerDesc)
 	if _, err := db.ExecContext(ctx, sqlstr, cd.CustomerTypeID, cd.CustomerDesc); err != nil {

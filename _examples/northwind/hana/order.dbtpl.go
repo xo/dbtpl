@@ -101,20 +101,12 @@ func (o *Order) Upsert(ctx context.Context, db DB) error {
 		return logerror(&ErrUpsertFailed{ErrMarkedForDeletion})
 	}
 	// upsert
-	const sqlstr = `MERGE INTO northwind.orders AS t ` +
-		`USING (` +
-		`SELECT ? order_id, ? customer_id, ? employee_id, ? order_date, ? required_date, ? shipped_date, ? ship_via, ? freight, ? ship_name, ? ship_address, ? ship_city, ? ship_region, ? ship_postal_code, ? ship_country ` +
-		`) AS s ` +
-		`ON s.order_id = t.order_id ` +
-		`WHEN MATCHED THEN ` +
-		`UPDATE SET ` +
-		`t.customer_id = s.customer_id, t.employee_id = s.employee_id, t.order_date = s.order_date, t.required_date = s.required_date, t.shipped_date = s.shipped_date, t.ship_via = s.ship_via, t.freight = s.freight, t.ship_name = s.ship_name, t.ship_address = s.ship_address, t.ship_city = s.ship_city, t.ship_region = s.ship_region, t.ship_postal_code = s.ship_postal_code, t.ship_country = s.ship_country ` +
-		`WHEN NOT MATCHED THEN ` +
-		`INSERT (` +
-		`customer_id, employee_id, order_date, required_date, shipped_date, ship_via, freight, ship_name, ship_address, ship_city, ship_region, ship_postal_code, ship_country` +
+	const sqlstr = `UPSERT northwind.orders (` +
+		`order_id, customer_id, employee_id, order_date, required_date, shipped_date, ship_via, freight, ship_name, ship_address, ship_city, ship_region, ship_postal_code, ship_country` +
 		`) VALUES (` +
-		`s.customer_id, s.employee_id, s.order_date, s.required_date, s.shipped_date, s.ship_via, s.freight, s.ship_name, s.ship_address, s.ship_city, s.ship_region, s.ship_postal_code, s.ship_country` +
-		`);`
+		`?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?` +
+		`)` +
+		` WITH PRIMARY KEY`
 	// run
 	logf(sqlstr, o.OrderID, o.CustomerID, o.EmployeeID, o.OrderDate, o.RequiredDate, o.ShippedDate, o.ShipVia, o.Freight, o.ShipName, o.ShipAddress, o.ShipCity, o.ShipRegion, o.ShipPostalCode, o.ShipCountry)
 	if _, err := db.ExecContext(ctx, sqlstr, o.OrderID, o.CustomerID, o.EmployeeID, o.OrderDate, o.RequiredDate, o.ShippedDate, o.ShipVia, o.Freight, o.ShipName, o.ShipAddress, o.ShipCity, o.ShipRegion, o.ShipPostalCode, o.ShipCountry); err != nil {

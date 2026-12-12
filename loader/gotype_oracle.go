@@ -79,4 +79,4 @@ func OracleGoType(d xo.Type, schema, itype, utype string) (string, string, error
 }
 
 // orLenRE is a regexp that matches lengths.
-var orLenRE = regexp.MustCompile(`\([0-9]+\)`)
+var orLenRE = regexp.MustCompile(`\([^)]*\)`)

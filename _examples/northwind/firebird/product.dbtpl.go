@@ -93,20 +93,12 @@ func (p *Product) Upsert(ctx context.Context, db DB) error {
 		return logerror(&ErrUpsertFailed{ErrMarkedForDeletion})
 	}
 	// upsert
-	const sqlstr = `MERGE INTO products AS t ` +
-		`USING (` +
-		`SELECT ? product_id, ? product_name, ? supplier_id, ? category_id, ? quantity_per_unit, ? unit_price, ? units_in_stock, ? units_on_order, ? reorder_level, ? discontinued ` +
-		`) AS s ` +
-		`ON s.product_id = t.product_id ` +
-		`WHEN MATCHED THEN ` +
-		`UPDATE SET ` +
-		`t.product_name = s.product_name, t.supplier_id = s.supplier_id, t.category_id = s.category_id, t.quantity_per_unit = s.quantity_per_unit, t.unit_price = s.unit_price, t.units_in_stock = s.units_in_stock, t.units_on_order = s.units_on_order, t.reorder_level = s.reorder_level, t.discontinued = s.discontinued ` +
-		`WHEN NOT MATCHED THEN ` +
-		`INSERT (` +
-		`product_name, supplier_id, category_id, quantity_per_unit, unit_price, units_in_stock, units_on_order, reorder_level, discontinued` +
+	const sqlstr = `UPDATE OR INSERT INTO products (` +
+		`product_id, product_name, supplier_id, category_id, quantity_per_unit, unit_price, units_in_stock, units_on_order, reorder_level, discontinued` +
 		`) VALUES (` +
-		`s.product_name, s.supplier_id, s.category_id, s.quantity_per_unit, s.unit_price, s.units_in_stock, s.units_on_order, s.reorder_level, s.discontinued` +
-		`);`
+		`?, ?, ?, ?, ?, ?, ?, ?, ?, ?` +
+		`)` +
+		` MATCHING (product_id)`
 	// run
 	logf(sqlstr, p.ProductID, p.ProductName, p.SupplierID, p.CategoryID, p.QuantityPerUnit, p.UnitPrice, p.UnitsInStock, p.UnitsOnOrder, p.ReorderLevel, p.Discontinued)
 	if _, err := db.ExecContext(ctx, sqlstr, p.ProductID, p.ProductName, p.SupplierID, p.CategoryID, p.QuantityPerUnit, p.UnitPrice, p.UnitsInStock, p.UnitsOnOrder, p.ReorderLevel, p.Discontinued); err != nil {

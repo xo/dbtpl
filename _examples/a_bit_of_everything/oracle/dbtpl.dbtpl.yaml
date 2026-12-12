@@ -379,10 +379,10 @@ schemas:
         nullable: true
     - name: a_vector
       datatype:
-        type: vector
+        type: vector(3, float32)
     - name: a_vector_nullable
       datatype:
-        type: vector
+        type: vector(3, float32)
         nullable: true
     - name: a_xmltype
       datatype:
@@ -933,10 +933,10 @@ schemas:
         nullable: true
     - name: a_vector
       datatype:
-        type: vector
+        type: vector(3, float32)
     - name: a_vector_nullable
       datatype:
-        type: vector
+        type: vector(3, float32)
         nullable: true
     - name: a_xmltype
       datatype:

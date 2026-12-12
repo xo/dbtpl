@@ -289,8 +289,9 @@ func fieldName(n int, name string) (string, error) {
 
 // introspectView makes a view of the query, reads its columns and drops it.
 func introspectView(ctx context.Context, query []string) (_ []*loader.Column, err error) {
-	// determine prefix
-	prefix := "_xo_"
+	// determine prefix, which starts with a letter, because Firebird takes
+	// no other first character in a name that is not quoted
+	prefix := "xo_"
 	if loader.Profile(ctx).Family == dialect.Oracle {
 		prefix = "XO$"
 	}

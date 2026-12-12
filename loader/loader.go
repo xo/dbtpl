@@ -447,6 +447,13 @@ func Procs(ctx context.Context) ([]*Proc, error) {
 			kind = "function"
 		case "proc", "procedure", "p":
 			kind = "procedure"
+		case "macro":
+			// a scalar macro of DuckDB, which has no types, so its result
+			// and its parameters are of the type ANY (D025)
+			kind = "function"
+			if !f.ResultType.Valid || f.ResultType.V == "" {
+				f.ResultType = sql.Null[string]{V: "any", Valid: true}
+			}
 		default:
 			// Aggregates and window functions cannot be called on their own.
 			continue
@@ -454,6 +461,9 @@ func Procs(ctx context.Context) ([]*Proc, error) {
 		id := routineID(f.ID, f.Name)
 		// the body, which is what the createdb template wraps in a statement
 		def := cmp.Or(f.Prosrc.V, f.Source.V, f.Definition.V, sources[sourceKey{f.Name, kind}])
+		if strings.EqualFold(f.Kind, "macro") {
+			def = macroDef(f.Name, id, def, params)
+		}
 		p := Proc{
 			ProcID:   id,
 			ProcName: name(ctx, f.Name),
@@ -481,6 +491,14 @@ func Procs(ctx context.Context) ([]*Proc, error) {
 			continue
 		}
 		switch {
+		case strings.EqualFold(f.ResultType.V, "table"),
+			kind == "function" && (!f.ResultType.Valid || f.ResultType.V == ""):
+			// A function that returns a table whose columns dbmeta does not
+			// give, as an Oracle pipelined function or an inline table
+			// function of SQL Server, has no Go type to return, so no func is
+			// written for it (docs/BACKLOG.md). A function that returns
+			// nothing has the result type void.
+			continue
 		case f.ResultType.Valid && f.ResultType.V != "":
 			p.ReturnType = f.ResultType.V
 		default:
@@ -489,6 +507,23 @@ func Procs(ctx context.Context) ([]*Proc, error) {
 		v = append(v, &p)
 	}
 	return v, nil
+}
+
+// macroDef returns the statement that makes a DuckDB macro, whose body
+// dbmeta gives with no signature.
+func macroDef(name, id, body string, params []dbmeta.RoutineParameter) string {
+	var in []dbmeta.RoutineParameter
+	for _, p := range params {
+		if routineID(p.RoutineID, p.Routine) == id {
+			in = append(in, p)
+		}
+	}
+	slices.SortFunc(in, func(a, b dbmeta.RoutineParameter) int { return cmp.Compare(a.Ordinal, b.Ordinal) })
+	names := make([]string, len(in))
+	for i, p := range in {
+		names[i] = p.Name.V
+	}
+	return "CREATE MACRO " + name + "(" + strings.Join(names, ", ") + ") AS " + body
 }
 
 // sourceKey names a stored object by its name and its type, such as
@@ -538,7 +573,9 @@ func ProcParams(ctx context.Context, id string) ([]*ProcParam, error) {
 	slices.SortFunc(params, func(a, b dbmeta.RoutineParameter) int { return cmp.Compare(a.Ordinal, b.Ordinal) })
 	v := make([]*ProcParam, len(params))
 	for i, p := range params {
-		v[i] = &ProcParam{ParamName: paramName(ctx, p.Name.V), ParamType: p.DataType}
+		// a parameter with no type, as that of a DuckDB macro, takes any
+		// value (D025)
+		v[i] = &ProcParam{ParamName: paramName(ctx, p.Name.V), ParamType: cmp.Or(p.DataType, "any")}
 	}
 	return v, nil
 }
@@ -649,8 +686,7 @@ func TableColumns(ctx context.Context, table string) ([]*Column, error) {
 			// A length of max has no number for the type mapping to read.
 			typ = strings.NewReplacer("(max)", "", "(MAX)", "").Replace(typ)
 		}
-		// Oracle writes a default with the space that followed it.
-		def := strings.TrimSpace(r.Default.V)
+		def := r.Default.V
 		if _, err := strconv.ParseFloat(def, 64); r.Default.Valid && r.DefaultIsLiteral.V && err != nil {
 			// MySQL gives a string default as the value, which a statement
 			// must quote.
@@ -686,12 +722,6 @@ func columns(ctx context.Context, table string) ([]dbmeta.Column, error) {
 // the precision * is written 0.
 func oracleType(typ string) string {
 	t := strings.ToLower(typ)
-	// A type reached through a public synonym, as XMLTYPE is from a table,
-	// comes with the owner PUBLIC. PUBLIC owns no types, only synonyms, so
-	// the name alone is the type.
-	if n, ok := strings.CutPrefix(t, `"public".`); ok {
-		t = strings.Trim(n, `"`)
-	}
 	t = strings.NewReplacer(" char)", ")", " byte)", ")", "number(*,", "number(0,").Replace(t)
 	if t == "number" {
 		return "number(0,0)"

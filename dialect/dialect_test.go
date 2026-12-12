@@ -27,6 +27,7 @@ func TestEveryProfileIsWhole(t *testing.T) {
 	}
 	upserts := []dialect.Upsert{
 		dialect.UpsertNone, dialect.UpsertOnConflict, dialect.UpsertOnDuplicateKey, dialect.UpsertMerge,
+		dialect.UpsertUpdateOrInsert, dialect.UpsertWithPrimaryKey,
 	}
 	ds := dialect.Dialects()
 	if len(ds) < 30 {

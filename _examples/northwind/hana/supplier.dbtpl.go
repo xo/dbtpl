@@ -97,20 +97,12 @@ func (s *Supplier) Upsert(ctx context.Context, db DB) error {
 		return logerror(&ErrUpsertFailed{ErrMarkedForDeletion})
 	}
 	// upsert
-	const sqlstr = `MERGE INTO northwind.suppliers AS t ` +
-		`USING (` +
-		`SELECT ? supplier_id, ? company_name, ? contact_name, ? contact_title, ? address, ? city, ? region, ? postal_code, ? country, ? phone, ? fax, ? home_page ` +
-		`) AS s ` +
-		`ON s.supplier_id = t.supplier_id ` +
-		`WHEN MATCHED THEN ` +
-		`UPDATE SET ` +
-		`t.company_name = s.company_name, t.contact_name = s.contact_name, t.contact_title = s.contact_title, t.address = s.address, t.city = s.city, t.region = s.region, t.postal_code = s.postal_code, t.country = s.country, t.phone = s.phone, t.fax = s.fax, t.home_page = s.home_page ` +
-		`WHEN NOT MATCHED THEN ` +
-		`INSERT (` +
-		`company_name, contact_name, contact_title, address, city, region, postal_code, country, phone, fax, home_page` +
+	const sqlstr = `UPSERT northwind.suppliers (` +
+		`supplier_id, company_name, contact_name, contact_title, address, city, region, postal_code, country, phone, fax, home_page` +
 		`) VALUES (` +
-		`s.company_name, s.contact_name, s.contact_title, s.address, s.city, s.region, s.postal_code, s.country, s.phone, s.fax, s.home_page` +
-		`);`
+		`?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?` +
+		`)` +
+		` WITH PRIMARY KEY`
 	// run
 	logf(sqlstr, s.SupplierID, s.CompanyName, s.ContactName, s.ContactTitle, s.Address, s.City, s.Region, s.PostalCode, s.Country, s.Phone, s.Fax, s.HomePage)
 	if _, err := db.ExecContext(ctx, sqlstr, s.SupplierID, s.CompanyName, s.ContactName, s.ContactTitle, s.Address, s.City, s.Region, s.PostalCode, s.Country, s.Phone, s.Fax, s.HomePage); err != nil {

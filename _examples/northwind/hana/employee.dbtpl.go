@@ -103,20 +103,12 @@ func (e *Employee) Upsert(ctx context.Context, db DB) error {
 		return logerror(&ErrUpsertFailed{ErrMarkedForDeletion})
 	}
 	// upsert
-	const sqlstr = `MERGE INTO northwind.employees AS t ` +
-		`USING (` +
-		`SELECT ? employee_id, ? last_name, ? first_name, ? title, ? title_of_courtesy, ? birth_date, ? hire_date, ? address, ? city, ? region, ? postal_code, ? country, ? home_phone, ? extension, ? photo, ? notes, ? reports_to, ? photo_path ` +
-		`) AS s ` +
-		`ON s.employee_id = t.employee_id ` +
-		`WHEN MATCHED THEN ` +
-		`UPDATE SET ` +
-		`t.last_name = s.last_name, t.first_name = s.first_name, t.title = s.title, t.title_of_courtesy = s.title_of_courtesy, t.birth_date = s.birth_date, t.hire_date = s.hire_date, t.address = s.address, t.city = s.city, t.region = s.region, t.postal_code = s.postal_code, t.country = s.country, t.home_phone = s.home_phone, t.extension = s.extension, t.photo = s.photo, t.notes = s.notes, t.reports_to = s.reports_to, t.photo_path = s.photo_path ` +
-		`WHEN NOT MATCHED THEN ` +
-		`INSERT (` +
-		`last_name, first_name, title, title_of_courtesy, birth_date, hire_date, address, city, region, postal_code, country, home_phone, extension, photo, notes, reports_to, photo_path` +
+	const sqlstr = `UPSERT northwind.employees (` +
+		`employee_id, last_name, first_name, title, title_of_courtesy, birth_date, hire_date, address, city, region, postal_code, country, home_phone, extension, photo, notes, reports_to, photo_path` +
 		`) VALUES (` +
-		`s.last_name, s.first_name, s.title, s.title_of_courtesy, s.birth_date, s.hire_date, s.address, s.city, s.region, s.postal_code, s.country, s.home_phone, s.extension, s.photo, s.notes, s.reports_to, s.photo_path` +
-		`);`
+		`?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?` +
+		`)` +
+		` WITH PRIMARY KEY`
 	// run
 	logf(sqlstr, e.EmployeeID, e.LastName, e.FirstName, e.Title, e.TitleOfCourtesy, e.BirthDate, e.HireDate, e.Address, e.City, e.Region, e.PostalCode, e.Country, e.HomePhone, e.Extension, e.Photo, e.Notes, e.ReportsTo, e.PhotoPath)
 	if _, err := db.ExecContext(ctx, sqlstr, e.EmployeeID, e.LastName, e.FirstName, e.Title, e.TitleOfCourtesy, e.BirthDate, e.HireDate, e.Address, e.City, e.Region, e.PostalCode, e.Country, e.HomePhone, e.Extension, e.Photo, e.Notes, e.ReportsTo, e.PhotoPath); err != nil {

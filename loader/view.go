@@ -69,14 +69,38 @@ func ViewCreate(ctx context.Context, id string, query []string) (sql.Result, err
 	case p.TempView != "":
 		stmt = "CREATE " + p.TempView + " VIEW " + id + " AS " + q
 	default:
-		stmt = "CREATE VIEW " + id + " AS " + q
+		stmt = "CREATE VIEW " + viewName(ctx, id) + " AS " + q
 	}
 	return exec.ExecContext(ctx, stmt)
 }
 
+// viewSchema returns the schema that a view that is not temporary is made in,
+// or the empty string for the schema of the user. Where the profile qualifies
+// names, the view is made in the schema that dbtpl reads. On SAP HANA the
+// schema of the user can be SYSTEM, which dbmeta does not read.
+func viewSchema(ctx context.Context) string {
+	p := Profile(ctx)
+	if !p.Qualify || p.TempView != "" || p.Family == dialect.Oracle {
+		return ""
+	}
+	_, _, schema, _ := get(ctx)
+	return schema
+}
+
+// viewName returns the name of the view id, with its schema.
+func viewName(ctx context.Context, id string) string {
+	if s := viewSchema(ctx); s != "" {
+		return s + "." + id
+	}
+	return id
+}
+
 // ViewSchema returns the schema that holds the view named id. A temporary view
-// is in a schema of its own on PostgreSQL and SQLite, which dbmeta names.
+// is in a schema of its own on PostgreSQL, which dbmeta names.
 func ViewSchema(ctx context.Context, id string) (string, error) {
+	if s := viewSchema(ctx); s != "" {
+		return s, nil
+	}
 	if Profile(ctx).TempView == "" {
 		return "", nil
 	}
@@ -111,7 +135,7 @@ func ViewDrop(ctx context.Context, id string) (sql.Result, error) {
 	if Profile(ctx).Family == dialect.Oracle {
 		return exec.ExecContext(ctx, "DROP TABLE "+id)
 	}
-	return exec.ExecContext(ctx, "DROP VIEW "+id)
+	return exec.ExecContext(ctx, "DROP VIEW "+viewName(ctx, id))
 }
 
 // ViewStrip removes from a query what a view of it cannot hold, and returns the
@@ -172,25 +196,96 @@ var sqliteFuncs = map[string]string{
 	"total":             "real",
 }
 
-// sqliteFuncRE matches a call of a function in the list of a SELECT and its
-// name after AS, which can be left out, as in count(*) AS n.
-var sqliteFuncRE = regexp.MustCompile(`(?i)\b(\w+)\s*\([^()]*\)\s+(?:AS\s+)?"?(\w+)"?`)
-
 // sqliteFuncType returns the type of a column of a query that is a call of a
 // function in sqliteFuncs, or the empty string. SQLite gives such a column no
 // type, even in a table made from the query. A column with no AS is named by
 // its expression, as count(*), and a column with AS is found in the query.
-// A call that holds another call, as length(max(title)), is not found.
+// The outer call decides the type, as length in length(max(title)).
 func sqliteFuncType(name string, query []string) string {
 	if fn, _, ok := strings.Cut(name, "("); ok {
 		return sqliteFuncs[strings.ToLower(strings.TrimSpace(fn))]
 	}
-	for _, m := range sqliteFuncRE.FindAllStringSubmatch(strings.Join(query, "\n"), -1) {
-		if strings.EqualFold(m[2], name) {
-			return sqliteFuncs[strings.ToLower(m[1])]
+	for _, c := range sqliteCalls(strings.Join(query, "\n")) {
+		if strings.EqualFold(c.alias, name) {
+			return sqliteFuncs[strings.ToLower(c.fn)]
 		}
 	}
 	return ""
+}
+
+// sqliteCall is a call of a function in a query, and the name after it.
+type sqliteCall struct {
+	fn, alias string
+}
+
+// sqliteCalls returns each outer call of a function in a query that has a
+// name after it, with or without AS, as count(*) AS n or avg(x) mean. A call
+// inside another call is not returned, because the outer call decides the
+// type of the column.
+func sqliteCalls(query string) []sqliteCall {
+	var calls []sqliteCall
+	for i := 0; i < len(query); {
+		start := i
+		for i < len(query) && isWordByte(query[i]) {
+			i++
+		}
+		if i == start {
+			i++
+			continue
+		}
+		fn := query[start:i]
+		j := i
+		for j < len(query) && (query[j] == ' ' || query[j] == '\t' || query[j] == '\n') {
+			j++
+		}
+		if j >= len(query) || query[j] != '(' {
+			continue
+		}
+		// skip to the parenthesis that closes the call
+		depth := 0
+		for ; j < len(query); j++ {
+			if query[j] == '(' {
+				depth++
+			} else if query[j] == ')' {
+				depth--
+				if depth == 0 {
+					break
+				}
+			}
+		}
+		if j >= len(query) {
+			break
+		}
+		i = j + 1
+		// the name after the call, with or without AS
+		rest := strings.Fields(query[i:])
+		if len(rest) > 1 && strings.EqualFold(rest[0], "AS") {
+			rest = rest[1:]
+		}
+		if len(rest) == 0 {
+			continue
+		}
+		alias := strings.Trim(strings.TrimRight(rest[0], ","), `"`)
+		if alias != "" && isWord(alias) {
+			calls = append(calls, sqliteCall{fn: fn, alias: alias})
+		}
+	}
+	return calls
+}
+
+// isWordByte reports whether b can be part of a name.
+func isWordByte(b byte) bool {
+	return b == '_' || '0' <= b && b <= '9' || 'a' <= b && b <= 'z' || 'A' <= b && b <= 'Z'
+}
+
+// isWord reports whether s is a name.
+func isWord(s string) bool {
+	for i := range len(s) {
+		if !isWordByte(s[i]) {
+			return false
+		}
+	}
+	return true
 }
 
 // describe returns the columns of a query as the driver describes them.

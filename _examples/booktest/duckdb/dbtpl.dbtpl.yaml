@@ -10,6 +10,19 @@ schemas:
       const_value: 1
     - name: NONFICTION
       const_value: 2
+  procs:
+  - type: function
+    name: say_hello
+    params:
+    - name: name
+      datatype:
+        type: any
+    return:
+    - name: r0
+      datatype:
+        type: any
+    definition: |
+      CREATE MACRO say_hello(name) AS ('hello ' || "name")
   tables:
   - type: table
     name: authors

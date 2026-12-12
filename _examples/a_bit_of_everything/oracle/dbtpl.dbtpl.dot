@@ -68,8 +68,8 @@ digraph a_bit_of_everything {
 		<tr><td align="left" PORT="a_varchar_nullable">a_varchar_nullable: varchar2</td></tr>
 		<tr><td align="left" PORT="a_varchar2">a_varchar2: varchar2</td></tr>
 		<tr><td align="left" PORT="a_varchar2_nullable">a_varchar2_nullable: varchar2</td></tr>
-		<tr><td align="left" PORT="a_vector">a_vector: vector</td></tr>
-		<tr><td align="left" PORT="a_vector_nullable">a_vector_nullable: vector</td></tr>
+		<tr><td align="left" PORT="a_vector">a_vector: vector(3, float32)</td></tr>
+		<tr><td align="left" PORT="a_vector_nullable">a_vector_nullable: vector(3, float32)</td></tr>
 		<tr><td align="left" PORT="a_xmltype">a_xmltype: xmltype</td></tr>
 		<tr><td align="left" PORT="a_xmltype_nullable">a_xmltype_nullable: xmltype</td></tr>
 		</table>> ]

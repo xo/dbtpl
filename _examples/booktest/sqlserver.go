@@ -122,6 +122,8 @@ func runSqlserver(ctx context.Context, db *sql.DB) error {
 	for _, ab := range res {
 		fmt.Printf("Book %d: %q, Author: %q, ISBN: %q Tags: %q\n", ab.BookID, ab.BookTitle, ab.AuthorName, ab.BookISBN, ab.BookTags)
 	}
+	// books_by_author is an inline table function, whose columns dbmeta does
+	// not give, so dbtpl writes no func for it
 	// call say_hello(varchar)
 	str, err := models.SayHello(ctx, db, "john")
 	if err != nil {

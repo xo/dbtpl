@@ -1771,9 +1771,27 @@ func (f *Funcs) sqlstr_upsert(v any) []string {
 			return append(lines, f.sqlstr_upsert_mysql(x)...)
 		case dialect.UpsertMerge:
 			return f.sqlstr_upsert_sqlserver_oracle(x)
+		case dialect.UpsertUpdateOrInsert:
+			// Firebird: UPDATE OR INSERT INTO t (..) VALUES (..) MATCHING (key)
+			lines[0] = "UPDATE OR " + lines[0]
+			return append(lines, " MATCHING ("+f.keyNames(x)+")")
+		case dialect.UpsertWithPrimaryKey:
+			// SAP HANA: UPSERT t (..) VALUES (..) WITH PRIMARY KEY
+			lines[0] = "UPSERT " + strings.TrimPrefix(lines[0], "INSERT INTO ")
+			return append(lines, " WITH PRIMARY KEY")
 		}
 	}
 	return []string{fmt.Sprintf("[[ UNSUPPORTED TYPE 21 %s: %T ]]", f.driver, v)}
+}
+
+// keyNames returns the names of the columns of the primary key of a table,
+// joined with commas.
+func (f *Funcs) keyNames(t Table) string {
+	var names []string
+	for _, z := range t.PrimaryKeys {
+		names = append(names, f.colname(z))
+	}
+	return strings.Join(names, ", ")
 }
 
 // sqlstr_upsert_postgres_sqlite builds an uspert query for postgres and sqlite
@@ -1873,10 +1891,10 @@ func (f *Funcs) sqlstr_upsert_sqlserver_oracle(v any) []string {
 			insertVals = append(insertVals, "s."+field.SQLName)
 		}
 		// SQL Server needs a semicolon at the end of a MERGE, and Oracle
-		// refuses one
-		end := ");"
-		if f.driver == "oracle" {
-			end = ")"
+		// refuses one, as a driver of another database can
+		end := ")"
+		if f.driver == "sqlserver" {
+			end = ");"
 		}
 		// when matched then update...
 		lines = append(lines,

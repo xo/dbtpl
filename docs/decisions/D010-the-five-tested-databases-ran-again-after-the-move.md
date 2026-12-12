@@ -36,8 +36,7 @@ The runs found five faults in the move to dbmeta. All five are fixed.
    now joins those lines, so the CREATE script holds the routine again.
 
 A sixth difference is not a fault. Oracle writes a column default with a
-trailing space, and dbmeta gives the value as Oracle writes it. The loader
-trims it. The Oracle CREATE script now holds the defaults of its columns,
+trailing space. From dbmeta v0.55.7, dbmeta trims it (dbmeta D321). The Oracle CREATE script now holds the defaults of its columns,
 which the old query left out.
 
 ## What changed in the output
@@ -48,3 +47,13 @@ such as `datetime2(7)` for SQL Server, where the old query gave the internal
 one. The serial columns of PostgreSQL are found through
 `Column.OwnedSequence`, which dbmeta v0.55.0 added, and the output did not
 change.
+
+These also changed in the output of the booktest example. None of them
+breaks the generated code:
+
+- The SQLite schema is named `main`, where it was named for the file.
+- SQLite names a foreign key that has no name `fk_<table>_<n>`, from dbmeta.
+- MySQL names the index of the primary key `PRIMARY`, so the methods sort in
+  a different order.
+- MySQL 8 and later write `INT` for `INT(11)`, and drop `DEFAULT ''` on a
+  `TEXT` column. This is the server and not dbtpl.

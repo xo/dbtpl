@@ -66,7 +66,7 @@ WHERE b.year > %%year int%%`
 // with a CAST, which the driver gives no type, and two calls of a function
 // with AS and no CAST, which SQLite gives no type at all.
 const generateCountQuery = `SELECT count(*), CAST(count(*) AS INTEGER) AS n,
-  CAST(sum(year) AS REAL) AS total, avg(year) AS mean, length(title) longest
+  CAST(sum(year) AS REAL) AS total, avg(year) AS mean, length(max(title)) longest
 FROM books`
 
 // generatePageQuery is a query of the generation test with parameters where

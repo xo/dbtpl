@@ -1,7 +1,7 @@
 # About
 
 The booktest example generates code for a small schema of authors and books,
-and for one query, on seven databases. Then a program uses the code to
+and for one query, on nine databases. Then a program uses the code to
 insert, update, upsert, read and delete rows (D019).
 
 The maintainers also use the example to compare the code that dbtpl writes
@@ -10,11 +10,13 @@ for each database, and before and after a change to a template.
 | Database             | Generated code          |
 | -------------------- | ----------------------- |
 | DuckDB               | [duckdb](duckdb/)       |
+| Firebird             | [firebird](firebird/)   |
 | MariaDB              | [mariadb](mariadb/)     |
 | Microsoft SQL Server | [sqlserver](sqlserver/) |
 | MySQL                | [mysql](mysql/)         |
 | Oracle               | [oracle](oracle/)       |
 | PostgreSQL           | [postgres](postgres/)   |
+| SAP HANA             | [hana](hana/)           |
 | SQLite3              | [sqlite3](sqlite3/)     |
 
 ## Running the example
@@ -26,15 +28,21 @@ fixture again, `-b` builds dbtpl first, and `-d` picks the databases:
 
 ```sh
 export DBMETA_OWNER_NAME=dbtpl
-dbrun start mysql mariadb sqlserver oracle
+dbrun start firebird hana mysql mariadb sqlserver oracle
 ./gen.sh -a -b
 ```
 
 `gen.sh` takes the URL of each server from `dbrun dsn`. On PostgreSQL, MySQL,
 MariaDB and SQL Server the fixture is the database `booktest`. On Oracle it is
-the user `booktest`, which has the password of the administrator. On SQLite
-and DuckDB it is the file `booktest.db` or `booktest.duckdb`, beside the file
-of `dbrun`.
+the user `booktest`, which has the password of the administrator. On SAP HANA
+it is the schema `booktest`. On SQLite and DuckDB it is the file `booktest.db`
+or `booktest.duckdb`, beside the file of `dbrun`.
+
+Firebird has no schemas, so its fixture is the tables `authors` and `books` in
+the database that the northwind fixture also uses. `gen.sh` reads only the
+objects of booktest there, with `-i`, and the northwind `gen.sh` leaves them
+out with `-e`. The driver of SAP HANA is linked only with the build tag `hdb`,
+so `gen.sh` builds the program with it.
 
 `gen.sh` runs the program after it generates the code of every database,
 because the program links all of it. Each run needs the fixture built again,
@@ -50,10 +58,17 @@ PostgreSQL file.
 
 - The tags of a book are an array on PostgreSQL and DuckDB, and text on the
   others. DuckDB reads an array as `[]any` (D018).
-- `say_hello` is a function on PostgreSQL, MySQL, MariaDB and Oracle, and a
-  procedure on SQL Server. On DuckDB it is a macro, which has no types, so
-  dbtpl writes no func for it. SQLite has none.
+- `say_hello` is a function on PostgreSQL, MySQL, MariaDB, Oracle, SAP HANA
+  and Firebird, and a procedure on SQL Server. On DuckDB it is a macro, which takes and returns
+  `any` (D025). SQLite has none.
 - On Oracle the time a book is available is a `TIMESTAMP WITH TIME ZONE`,
   which reads as `oracle.TimestampTZ` and keeps the time zone (D018).
+- `books_by_author` returns a table of the books of one author, on SQL Server
+  and Oracle. dbmeta does not give its columns on either, so dbtpl writes no
+  func for it (docs/BACKLOG.md).
+- On Firebird the column `year` is `"YEAR"`, because `YEAR` is a reserved
+  word. dbtpl does not quote it, so the program fails on Firebird (D026).
+- SAP HANA returns no key from an INSERT, so the program reads the author
+  back by its name (D022).
 
 [dbmeta]: https://github.com/xo/dbmeta

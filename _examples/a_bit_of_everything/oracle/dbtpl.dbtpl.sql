@@ -66,8 +66,8 @@ CREATE TABLE a_bit_of_everything (
   a_varchar_nullable VARCHAR2(255),
   a_varchar2 VARCHAR2(255) NOT NULL,
   a_varchar2_nullable VARCHAR2(255),
-  a_vector VECTOR NOT NULL,
-  a_vector_nullable VECTOR,
+  a_vector VECTOR(3, FLOAT32) NOT NULL,
+  a_vector_nullable VECTOR(3, FLOAT32),
   a_xmltype XMLTYPE NOT NULL,
   a_xmltype_nullable XMLTYPE
 );

@@ -13,6 +13,12 @@
 #   -d  the databases, in quotes (default: every database of the fixture)
 #   -v  verbose output from dbtpl and from the example
 #   -D  debug output from dbtpl
+#
+# The driver of SAP HANA is linked only with the build tag hdb, so -b builds
+# dbtpl with it, and gen.sh builds the example with it.
+#
+# Firebird has no schemas, and the fixture shares the database with the
+# northwind fixture, so dbtpl reads only the tables and functions of booktest.
 
 SRC=$(realpath $(cd -P "$(dirname "${BASH_SOURCE[0]}")" && pwd))
 
@@ -20,7 +26,7 @@ TEST=$(basename $SRC)
 
 APPLY=0
 BUILD=0
-DATABASES="duckdb mariadb mysql oracle postgres sqlite3 sqlserver"
+DATABASES="duckdb firebird hana mariadb mysql oracle postgres sqlite3 sqlserver"
 ARGS=()
 
 OPTIND=1
@@ -42,7 +48,7 @@ fi
 if [ "$BUILD" = "1" ]; then
   pushd $SRC/../../ &> /dev/null
   (set -x;
-    go build
+    go build -tags hdb
   )
   popd &> /dev/null
 fi
@@ -67,6 +73,7 @@ dsn() {
     sqlite3)   echo "moderncsqlite:$(dirname ${url#sqlite3:})/$TEST.db" ;;
     duckdb)    echo "duckdb:$(dirname ${url#duckdb:})/$TEST.duckdb" ;;
     oracle)    echo "$url" | sed -e "s|^oracle://[^:]*:|oracle://$TEST:|" ;;
+    firebird|hana) echo "$url" ;;
   esac
 }
 
@@ -78,6 +85,15 @@ for TYPE in $DATABASES; do
     echo "$TYPE has no URL. Start it with: dbrun start $TYPE"
     exit 1
   fi
+  SCHEMA=()
+  QUERY=()
+  case $TYPE in
+    hana)
+      SCHEMA=(-s $TEST)
+      QUERY=(-s $TEST)
+      ;;
+    firebird) SCHEMA=(-i authors -i books -i say_hello -i books_by_author) ;;
+  esac
   mkdir -p $TYPE
   rm -f $TYPE/*.dbtpl.*
   echo "------------------------------------------------------"
@@ -88,12 +104,12 @@ for TYPE in $DATABASES; do
     )
   fi
   (set -ex;
-    $DBTPLBIN schema $DB -o $TYPE             ${ARGS[@]} --go-initialism ISBN
-    $DBTPLBIN schema $DB -o $TYPE -t createdb ${ARGS[@]} --createdb-fmt=""
-    $DBTPLBIN schema $DB -o $TYPE -t json     ${ARGS[@]}
-    $DBTPLBIN schema $DB -o $TYPE -t yaml     ${ARGS[@]}
-    $DBTPLBIN schema $DB -o $TYPE -t dot      ${ARGS[@]}
-    $DBTPLBIN query $DB ${ARGS[@]} < sql/${TYPE}_query.sql \
+    $DBTPLBIN schema $DB -o $TYPE ${SCHEMA[@]}             ${ARGS[@]} --go-initialism ISBN
+    $DBTPLBIN schema $DB -o $TYPE ${SCHEMA[@]} -t createdb ${ARGS[@]} --createdb-fmt=""
+    $DBTPLBIN schema $DB -o $TYPE ${SCHEMA[@]} -t json     ${ARGS[@]}
+    $DBTPLBIN schema $DB -o $TYPE ${SCHEMA[@]} -t yaml     ${ARGS[@]}
+    $DBTPLBIN schema $DB -o $TYPE ${SCHEMA[@]} -t dot      ${ARGS[@]}
+    $DBTPLBIN query $DB ${QUERY[@]} ${ARGS[@]} < sql/${TYPE}_query.sql \
       --go-initialism ISBN \
       -o $TYPE \
       -M \
@@ -101,23 +117,28 @@ for TYPE in $DATABASES; do
       -2 \
       -T AuthorBookResult \
       --type-comment='{{ . }} is the result of a search.'
-    go build ./$TYPE
+    go build -tags hdb ./$TYPE
   ) || exit 1
 done
 
 # the program links the code of every database, so it builds after all of it
 # is generated
 (set -x;
-  go build
+  go build -tags hdb
 ) || exit 1
 
 for TYPE in $DATABASES; do
   DB=$(dsn $TYPE)
+  # the fixture of SAP HANA is the schema booktest, and the user has another
+  PREFIX=
+  if [ "$TYPE" = "hana" ]; then
+    PREFIX=$TEST.
+  fi
   echo "------------------------------------------------------"
   echo "$TYPE: $DB"
   (set -ex;
     ./$TEST -type $TYPE -dsn $DB ${ARGS[@]}
-    usql -c 'select * from books;' $DB
+    usql -c "select * from ${PREFIX}books;" $DB
   )
 done
 

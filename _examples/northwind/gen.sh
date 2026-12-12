@@ -82,6 +82,8 @@ for TYPE in $DATABASES; do
   SCHEMA=()
   case $TYPE in
     oracle|hana) SCHEMA=(-s $TEST) ;;
+    # Firebird has no schemas, and the booktest fixture shares the database
+    firebird) SCHEMA=(-e authors -e books -e say_hello -e books_by_author) ;;
   esac
   mkdir -p $TYPE
   rm -f $TYPE/*.dbtpl.*

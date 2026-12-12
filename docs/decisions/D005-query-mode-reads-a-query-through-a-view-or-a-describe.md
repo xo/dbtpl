@@ -29,6 +29,12 @@ SQLite takes this path. dbmeta reads only the `main` schema of SQLite, and a
 temporary view lives in `temp`, so the view gave no columns. The output for
 the booktest example is the same as it was before the move.
 
+From v0.55.7, dbmeta reads the `temp` schema of SQLite when it is asked for
+it. SQLite still takes this path, because a view gives no more. SQLite says
+that each column of a view can be NULL, even a column of a `NOT NULL` column
+of a table. It gives no type for an expression, other than a `CAST`. The
+table that `sqliteTypes` makes from the query gives the same types.
+
 ## Why not ask dbmeta
 
 The models that were asked about the overhaul agreed that the shape of a

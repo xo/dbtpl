@@ -22,8 +22,8 @@ Two things on DuckDB differ from the other tested databases:
    one that the database fills (D019).
 2. An array is `[]any`, which is what the driver reads and writes (D018).
 
-`say_hello` is a macro on DuckDB, with no types, so dbtpl writes no func for
-it and the program does not call it.
+`say_hello` is a macro on DuckDB, with no types. From D025 dbtpl writes a
+func for it that takes and returns `any`, and the program calls it.
 
 ## What changes
 

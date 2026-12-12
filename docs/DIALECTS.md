@@ -53,9 +53,9 @@ its SQL differs. Redshift speaks the PostgreSQL protocol and has no
 | `returning-into` | `INSERT ... RETURNING key INTO :n`, with an output parameter. |
 | none | `INSERT`, and no key is read back. |
 
-With none, `Insert` still writes the row. When the database makes the key, the
-key field of the struct stays zero, and the caller reads the row again to
-learn it.
+With none, `Insert` still writes the row. When the database makes the key,
+`Insert` reads the key again by a unique index of the table. When the table
+has no such index, the key field of the struct stays zero (D022).
 
 ## The upsert modes
 
@@ -64,6 +64,8 @@ learn it.
 | `on-conflict` | `INSERT ... ON CONFLICT (key) DO UPDATE SET ...` |
 | `on-duplicate-key` | `INSERT ... ON DUPLICATE KEY UPDATE ...` |
 | `merge` | `MERGE INTO t USING (...) AS s ON ... WHEN MATCHED ... WHEN NOT MATCHED ...` |
+| `update-or-insert` | `UPDATE OR INSERT INTO t (...) VALUES (...) MATCHING (key)`, on Firebird |
+| `upsert-with-primary-key` | `UPSERT t (...) VALUES (...) WITH PRIMARY KEY`, on SAP HANA |
 | none | No `Upsert` method is generated. |
 
 A product that cannot upsert has no `Upsert` method, so that a program that

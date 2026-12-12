@@ -30,6 +30,8 @@ func init() {
 		"UpsertNone":           reflect.ValueOf(dialect.UpsertNone),
 		"UpsertOnConflict":     reflect.ValueOf(dialect.UpsertOnConflict),
 		"UpsertOnDuplicateKey": reflect.ValueOf(dialect.UpsertOnDuplicateKey),
+		"UpsertUpdateOrInsert": reflect.ValueOf(dialect.UpsertUpdateOrInsert),
+		"UpsertWithPrimaryKey": reflect.ValueOf(dialect.UpsertWithPrimaryKey),
 
 		// type definitions
 		"DriverType": reflect.ValueOf((*dialect.DriverType)(nil)),

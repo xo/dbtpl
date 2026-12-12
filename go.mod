@@ -16,7 +16,7 @@ require (
 	github.com/vertica/vertica-sql-go v1.4.0
 	github.com/xo/cassandra v0.3.0
 	github.com/xo/dbimp v0.26.2
-	github.com/xo/dbmeta v0.55.6
+	github.com/xo/dbmeta v0.55.7
 	github.com/xo/dburl v0.60.0
 	github.com/xo/oracle v0.4.4
 	github.com/xo/ox v0.9.2

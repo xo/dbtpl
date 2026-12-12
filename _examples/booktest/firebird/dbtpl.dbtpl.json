@@ -1,0 +1,258 @@
+{
+  "schemas": [
+    {
+      "type": "firebirdsql",
+      "procs": [
+        {
+          "type": "function",
+          "name": "say_hello",
+          "params": [
+            {
+              "name": "name",
+              "datatype": {
+                "type": "varchar",
+                "prec": 255
+              }
+            }
+          ],
+          "return": [
+            {
+              "name": "r0",
+              "datatype": {
+                "type": "varchar",
+                "prec": 255
+              }
+            }
+          ],
+          "definition": "BEGIN\n  RETURN 'hello ' || name;\nEND"
+        }
+      ],
+      "tables": [
+        {
+          "type": "table",
+          "name": "authors",
+          "columns": [
+            {
+              "name": "author_id",
+              "datatype": {
+                "type": "integer"
+              },
+              "is_primary": true,
+              "is_sequence": true
+            },
+            {
+              "name": "name",
+              "datatype": {
+                "type": "varchar",
+                "prec": 255
+              },
+              "default": "DEFAULT ''"
+            }
+          ],
+          "primary_keys": [
+            {
+              "name": "author_id",
+              "datatype": {
+                "type": "integer"
+              },
+              "is_primary": true,
+              "is_sequence": true
+            }
+          ],
+          "indexes": [
+            {
+              "name": "authors_name_idx",
+              "fields": [
+                {
+                  "name": "name",
+                  "datatype": {
+                    "type": "varchar",
+                    "prec": 255
+                  },
+                  "default": "DEFAULT ''"
+                }
+              ]
+            },
+            {
+              "name": "authors_pkey",
+              "fields": [
+                {
+                  "name": "author_id",
+                  "datatype": {
+                    "type": "integer"
+                  },
+                  "is_primary": true,
+                  "is_sequence": true
+                }
+              ],
+              "is_unique": true,
+              "is_primary": true
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "name": "books",
+          "columns": [
+            {
+              "name": "book_id",
+              "datatype": {
+                "type": "integer"
+              },
+              "is_primary": true,
+              "is_sequence": true
+            },
+            {
+              "name": "author_id",
+              "datatype": {
+                "type": "integer"
+              }
+            },
+            {
+              "name": "isbn",
+              "datatype": {
+                "type": "varchar",
+                "prec": 255
+              },
+              "default": "DEFAULT ''"
+            },
+            {
+              "name": "title",
+              "datatype": {
+                "type": "varchar",
+                "prec": 255
+              },
+              "default": "DEFAULT ''"
+            },
+            {
+              "name": "year",
+              "datatype": {
+                "type": "integer"
+              },
+              "default": "DEFAULT 2000"
+            },
+            {
+              "name": "available",
+              "datatype": {
+                "type": "timestamp"
+              },
+              "default": "DEFAULT CURRENT_TIMESTAMP"
+            },
+            {
+              "name": "description",
+              "datatype": {
+                "type": "varchar",
+                "prec": 4000
+              },
+              "default": "DEFAULT ''"
+            },
+            {
+              "name": "tags",
+              "datatype": {
+                "type": "varchar",
+                "prec": 4000
+              },
+              "default": "DEFAULT ''"
+            }
+          ],
+          "primary_keys": [
+            {
+              "name": "book_id",
+              "datatype": {
+                "type": "integer"
+              },
+              "is_primary": true,
+              "is_sequence": true
+            }
+          ],
+          "indexes": [
+            {
+              "name": "books_author_id_fkey",
+              "fields": [
+                {
+                  "name": "author_id",
+                  "datatype": {
+                    "type": "integer"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "books_isbn_key",
+              "fields": [
+                {
+                  "name": "isbn",
+                  "datatype": {
+                    "type": "varchar",
+                    "prec": 255
+                  },
+                  "default": "DEFAULT ''"
+                }
+              ],
+              "is_unique": true
+            },
+            {
+              "name": "books_pkey",
+              "fields": [
+                {
+                  "name": "book_id",
+                  "datatype": {
+                    "type": "integer"
+                  },
+                  "is_primary": true,
+                  "is_sequence": true
+                }
+              ],
+              "is_unique": true,
+              "is_primary": true
+            },
+            {
+              "name": "books_title_idx",
+              "fields": [
+                {
+                  "name": "title",
+                  "datatype": {
+                    "type": "varchar",
+                    "prec": 255
+                  },
+                  "default": "DEFAULT ''"
+                },
+                {
+                  "name": "year",
+                  "datatype": {
+                    "type": "integer"
+                  },
+                  "default": "DEFAULT 2000"
+                }
+              ]
+            }
+          ],
+          "foreign_keys": [
+            {
+              "name": "books_author_id_fkey",
+              "column": [
+                {
+                  "name": "author_id",
+                  "datatype": {
+                    "type": "integer"
+                  }
+                }
+              ],
+              "ref_table": "authors",
+              "ref_column": [
+                {
+                  "name": "author_id",
+                  "datatype": {
+                    "type": "integer"
+                  },
+                  "is_primary": true,
+                  "is_sequence": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -89,20 +89,12 @@ func (od *OrderDetail) Upsert(ctx context.Context, db DB) error {
 		return logerror(&ErrUpsertFailed{ErrMarkedForDeletion})
 	}
 	// upsert
-	const sqlstr = `MERGE INTO northwind.order_details AS t ` +
-		`USING (` +
-		`SELECT ? order_id, ? product_id, ? unit_price, ? quantity, ? discount ` +
-		`) AS s ` +
-		`ON s.order_id = t.order_id AND s.product_id = t.product_id ` +
-		`WHEN MATCHED THEN ` +
-		`UPDATE SET ` +
-		`t.unit_price = s.unit_price, t.quantity = s.quantity, t.discount = s.discount ` +
-		`WHEN NOT MATCHED THEN ` +
-		`INSERT (` +
+	const sqlstr = `UPSERT northwind.order_details (` +
 		`order_id, product_id, unit_price, quantity, discount` +
 		`) VALUES (` +
-		`s.order_id, s.product_id, s.unit_price, s.quantity, s.discount` +
-		`);`
+		`?, ?, ?, ?, ?` +
+		`)` +
+		` WITH PRIMARY KEY`
 	// run
 	logf(sqlstr, od.OrderID, od.ProductID, od.UnitPrice, od.Quantity, od.Discount)
 	if _, err := db.ExecContext(ctx, sqlstr, od.OrderID, od.ProductID, od.UnitPrice, od.Quantity, od.Discount); err != nil {

@@ -116,8 +116,8 @@ func TestOracleType(t *testing.T) {
 		{"DATE", "date"},
 		{"NUMBER(*,0)", "number(0,0)"},
 		{"NUMBER(*,2)", "number(0,2)"},
-		// a type that a table reaches through a public synonym
-		{`"PUBLIC"."XMLTYPE"`, "xmltype"},
+		{"XMLTYPE", "xmltype"},
+		{"VECTOR(3, FLOAT32)", "vector(3, float32)"},
 		{`"HR"."ADDRESS_T"`, `"hr"."address_t"`},
 	}
 	for _, test := range tests {
@@ -200,6 +200,7 @@ func TestOracleGoType(t *testing.T) {
 		{"interval year(2) to month", false, "any"},
 		{"json", true, "sql.NullString"},
 		{"vector", false, "any"},
+		{"vector(3, float32)", false, "any"},
 		{"xmltype", false, "string"},
 		{"urowid", false, "string"},
 	}
@@ -398,11 +399,14 @@ func TestDriverTypes(t *testing.T) {
 		{"hdb", "NVARCHAR", true, "sql.NullString"},
 		{"oracle", "TIMESTAMP WITH TIME ZONE", false, "oracle.TimestampTZ"},
 		{"oracle", "timestamp(6) with time zone", true, "sql.Null[oracle.TimestampTZ]"},
+		{"oracle", "vector(3, float32)", false, "oracle.Vector"},
+		{"oracle", "vector(*, *, sparse)", true, "oracle.Vector"},
 		{"oracle", "timestamp with local time zone", false, "oracle.TimestampTZ"},
 		{"oracle", "timestamp(6)", false, "time.Time"},
 		{"oracle", "VECTOR", true, "oracle.Vector"},
 		{"duckdb", "varchar[]", false, "[]any"},
 		{"duckdb", "varchar", false, "string"},
+		{"duckdb", "any", true, "any"},
 		{"postgres", "numeric", false, "float64"},
 	} {
 		ctx := context.WithValue(context.Background(), xo.DriverKey, test.driver)
@@ -428,7 +432,7 @@ func TestSqliteFuncType(t *testing.T) {
 	t.Parallel()
 	query := []string{
 		"SELECT count(*), count(*) AS n, avg(year) mean, sum(year) AS s,",
-		`  LENGTH(title) AS "len", title`,
+		`  LENGTH(title) AS "len", title, length(max(title)) longest, max(length(title)) AS m`,
 		"FROM books",
 	}
 	for _, test := range []struct {
@@ -441,9 +445,26 @@ func TestSqliteFuncType(t *testing.T) {
 		{"len", "integer"},
 		{"title", ""},
 		{"max(year)", ""},
+		{"longest", "integer"},
+		{"m", ""},
 	} {
 		if got := sqliteFuncType(test.name, query); got != test.want {
 			t.Errorf("%s: got %q, want %q", test.name, got, test.want)
 		}
+	}
+}
+
+// TestMacroDef checks the statement that makes a DuckDB macro, from its body
+// and its parameters in order.
+func TestMacroDef(t *testing.T) {
+	t.Parallel()
+	params := []dbmeta.RoutineParameter{
+		{RoutineID: sql.Null[string]{V: "7", Valid: true}, Name: sql.Null[string]{V: "b", Valid: true}, Ordinal: 2},
+		{RoutineID: sql.Null[string]{V: "7", Valid: true}, Name: sql.Null[string]{V: "a", Valid: true}, Ordinal: 1},
+		{RoutineID: sql.Null[string]{V: "8", Valid: true}, Name: sql.Null[string]{V: "c", Valid: true}, Ordinal: 1},
+	}
+	got := macroDef("add", "7", "a + b", params)
+	if want := "CREATE MACRO add(a, b) AS a + b"; got != want {
+		t.Errorf("got %q, want %q", got, want)
 	}
 }

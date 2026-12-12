@@ -86,20 +86,12 @@ func (s *Shipper) Upsert(ctx context.Context, db DB) error {
 		return logerror(&ErrUpsertFailed{ErrMarkedForDeletion})
 	}
 	// upsert
-	const sqlstr = `MERGE INTO shippers AS t ` +
-		`USING (` +
-		`SELECT ? shipper_id, ? company_name, ? phone ` +
-		`) AS s ` +
-		`ON s.shipper_id = t.shipper_id ` +
-		`WHEN MATCHED THEN ` +
-		`UPDATE SET ` +
-		`t.company_name = s.company_name, t.phone = s.phone ` +
-		`WHEN NOT MATCHED THEN ` +
-		`INSERT (` +
-		`company_name, phone` +
+	const sqlstr = `UPDATE OR INSERT INTO shippers (` +
+		`shipper_id, company_name, phone` +
 		`) VALUES (` +
-		`s.company_name, s.phone` +
-		`);`
+		`?, ?, ?` +
+		`)` +
+		` MATCHING (shipper_id)`
 	// run
 	logf(sqlstr, s.ShipperID, s.CompanyName, s.Phone)
 	if _, err := db.ExecContext(ctx, sqlstr, s.ShipperID, s.CompanyName, s.Phone); err != nil {

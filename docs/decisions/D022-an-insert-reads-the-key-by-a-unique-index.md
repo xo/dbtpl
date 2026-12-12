@@ -19,6 +19,15 @@ column that can be NULL, because a NULL matches no row. Where a table has no
 such index, the key field stays zero, as before. docs/BACKLOG.md lists that
 case.
 
+## A function that gives the last key
+
+Some of these databases have a function that gives the last key that the
+session made, as SAP HANA has `CURRENT_IDENTITY_VALUE()`. dbtpl does not use
+one. The generated code takes a `DB`, which is often a `*sql.DB`, a pool of
+connections. The SELECT of the function can run on a connection other than
+that of the INSERT, and then it gives the key of another row, with no error.
+A key read by a unique index is right on any connection.
+
 ## The generated code
 
 After the INSERT, the code runs a SELECT of the key, with the unique columns

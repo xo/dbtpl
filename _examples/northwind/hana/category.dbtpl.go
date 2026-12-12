@@ -89,20 +89,12 @@ func (c *Category) Upsert(ctx context.Context, db DB) error {
 		return logerror(&ErrUpsertFailed{ErrMarkedForDeletion})
 	}
 	// upsert
-	const sqlstr = `MERGE INTO northwind.categories AS t ` +
-		`USING (` +
-		`SELECT ? category_id, ? category_name, ? description, ? picture ` +
-		`) AS s ` +
-		`ON s.category_id = t.category_id ` +
-		`WHEN MATCHED THEN ` +
-		`UPDATE SET ` +
-		`t.category_name = s.category_name, t.description = s.description, t.picture = s.picture ` +
-		`WHEN NOT MATCHED THEN ` +
-		`INSERT (` +
-		`category_name, description, picture` +
+	const sqlstr = `UPSERT northwind.categories (` +
+		`category_id, category_name, description, picture` +
 		`) VALUES (` +
-		`s.category_name, s.description, s.picture` +
-		`);`
+		`?, ?, ?, ?` +
+		`)` +
+		` WITH PRIMARY KEY`
 	// run
 	logf(sqlstr, c.CategoryID, c.CategoryName, c.Description, c.Picture)
 	if _, err := db.ExecContext(ctx, sqlstr, c.CategoryID, c.CategoryName, c.Description, c.Picture); err != nil {

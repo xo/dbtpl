@@ -50,6 +50,10 @@ cannot, because an empty `oracle.Vector` reads and binds a NULL. The driver
 binds a slice as an array, which Oracle allows only in PL/SQL, so a slice
 does not write a vector. `oracle.CreateVector` makes one from a slice.
 
+From dbmeta v0.55.7 the type gives the dimensions and the format, as
+`VECTOR(3, FLOAT32)`. The Go type is still `oracle.Vector`, for the reason
+above. The CREATE script now writes the whole type.
+
 Before, the a_bit_of_everything example turned each of these times and
 vectors into the type of the driver itself. The generated types now do it.
 

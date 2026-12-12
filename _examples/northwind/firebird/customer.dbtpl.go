@@ -94,20 +94,12 @@ func (c *Customer) Upsert(ctx context.Context, db DB) error {
 		return logerror(&ErrUpsertFailed{ErrMarkedForDeletion})
 	}
 	// upsert
-	const sqlstr = `MERGE INTO customers AS t ` +
-		`USING (` +
-		`SELECT ? customer_id, ? company_name, ? contact_name, ? contact_title, ? address, ? city, ? region, ? postal_code, ? country, ? phone, ? fax ` +
-		`) AS s ` +
-		`ON s.customer_id = t.customer_id ` +
-		`WHEN MATCHED THEN ` +
-		`UPDATE SET ` +
-		`t.company_name = s.company_name, t.contact_name = s.contact_name, t.contact_title = s.contact_title, t.address = s.address, t.city = s.city, t.region = s.region, t.postal_code = s.postal_code, t.country = s.country, t.phone = s.phone, t.fax = s.fax ` +
-		`WHEN NOT MATCHED THEN ` +
-		`INSERT (` +
+	const sqlstr = `UPDATE OR INSERT INTO customers (` +
 		`customer_id, company_name, contact_name, contact_title, address, city, region, postal_code, country, phone, fax` +
 		`) VALUES (` +
-		`s.customer_id, s.company_name, s.contact_name, s.contact_title, s.address, s.city, s.region, s.postal_code, s.country, s.phone, s.fax` +
-		`);`
+		`?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?` +
+		`)` +
+		` MATCHING (customer_id)`
 	// run
 	logf(sqlstr, c.CustomerID, c.CompanyName, c.ContactName, c.ContactTitle, c.Address, c.City, c.Region, c.PostalCode, c.Country, c.Phone, c.Fax)
 	if _, err := db.ExecContext(ctx, sqlstr, c.CustomerID, c.CompanyName, c.ContactName, c.ContactTitle, c.Address, c.City, c.Region, c.PostalCode, c.Country, c.Phone, c.Fax); err != nil {

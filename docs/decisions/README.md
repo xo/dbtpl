@@ -32,3 +32,6 @@ prints the row to add.
 | [D021](D021-duckdb-is-tested.md) | DuckDB is tested | Decided |
 | [D022](D022-an-insert-reads-the-key-by-a-unique-index.md) | An insert reads the key again by a unique index | Decided |
 | [D023](D023-a-sqlite-function-column-takes-the-type-of-the-function.md) | A SQLite function column takes the type of the function | Decided |
+| [D024](D024-firebird-and-hana-upsert-with-their-own-statements.md) | Firebird and SAP HANA upsert with their own statements | Decided |
+| [D025](D025-a-duckdb-macro-takes-and-returns-any.md) | A DuckDB macro takes and returns any value | Decided |
+| [D026](D026-booktest-is-generated-on-sap-hana-and-firebird.md) | Booktest is generated on SAP HANA and Firebird | Decided |

@@ -27,3 +27,6 @@ CREATE TABLE books (
 
 -- index books_title_idx
 CREATE INDEX books_title_idx ON books (title, year);
+
+-- function say_hello
+CREATE MACRO say_hello(name) AS ('hello ' || "name");

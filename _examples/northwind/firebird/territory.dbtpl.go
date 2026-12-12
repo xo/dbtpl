@@ -85,20 +85,12 @@ func (t *Territory) Upsert(ctx context.Context, db DB) error {
 		return logerror(&ErrUpsertFailed{ErrMarkedForDeletion})
 	}
 	// upsert
-	const sqlstr = `MERGE INTO territories AS t ` +
-		`USING (` +
-		`SELECT ? territory_id, ? territory_description, ? region_id ` +
-		`) AS s ` +
-		`ON s.territory_id = t.territory_id ` +
-		`WHEN MATCHED THEN ` +
-		`UPDATE SET ` +
-		`t.territory_description = s.territory_description, t.region_id = s.region_id ` +
-		`WHEN NOT MATCHED THEN ` +
-		`INSERT (` +
+	const sqlstr = `UPDATE OR INSERT INTO territories (` +
 		`territory_id, territory_description, region_id` +
 		`) VALUES (` +
-		`s.territory_id, s.territory_description, s.region_id` +
-		`);`
+		`?, ?, ?` +
+		`)` +
+		` MATCHING (territory_id)`
 	// run
 	logf(sqlstr, t.TerritoryID, t.TerritoryDescription, t.RegionID)
 	if _, err := db.ExecContext(ctx, sqlstr, t.TerritoryID, t.TerritoryDescription, t.RegionID); err != nil {
