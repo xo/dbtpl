@@ -68,7 +68,7 @@ func convLogger(logger any) func(string, ...any) {
 }
 
 // DB is the common interface for database operations that can be used with
-// types from schema 'booktest'.
+// types from schema 'dbo'.
 //
 // This works with both [database/sql.DB] and [database/sql.Tx].
 type DB interface {

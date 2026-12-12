@@ -137,9 +137,29 @@ func (b *Book) Delete(ctx context.Context, db DB) error {
 	return nil
 }
 
+// BookByBookID retrieves a row from 'booktest.books' as a [Book].
+//
+// Generated from index 'PRIMARY'.
+func BookByBookID(ctx context.Context, db DB, bookID int) (*Book, error) {
+	// query
+	const sqlstr = `SELECT ` +
+		`book_id, author_id, isbn, book_type, title, year, available, description, tags ` +
+		`FROM booktest.books ` +
+		`WHERE book_id = ?`
+	// run
+	logf(sqlstr, bookID)
+	b := Book{
+		_exists: true,
+	}
+	if err := db.QueryRowContext(ctx, sqlstr, bookID).Scan(&b.BookID, &b.AuthorID, &b.ISBN, &b.BookType, &b.Title, &b.Year, &b.Available, &b.Description, &b.Tags); err != nil {
+		return nil, logerror(err)
+	}
+	return &b, nil
+}
+
 // BooksByAuthorID retrieves a row from 'booktest.books' as a [Book].
 //
-// Generated from index 'author_id'.
+// Generated from index 'books_author_id_fkey'.
 func BooksByAuthorID(ctx context.Context, db DB, authorID int) ([]*Book, error) {
 	// query
 	const sqlstr = `SELECT ` +
@@ -169,26 +189,6 @@ func BooksByAuthorID(ctx context.Context, db DB, authorID int) ([]*Book, error) 
 		return nil, logerror(err)
 	}
 	return res, nil
-}
-
-// BookByBookID retrieves a row from 'booktest.books' as a [Book].
-//
-// Generated from index 'books_book_id_pkey'.
-func BookByBookID(ctx context.Context, db DB, bookID int) (*Book, error) {
-	// query
-	const sqlstr = `SELECT ` +
-		`book_id, author_id, isbn, book_type, title, year, available, description, tags ` +
-		`FROM booktest.books ` +
-		`WHERE book_id = ?`
-	// run
-	logf(sqlstr, bookID)
-	b := Book{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, bookID).Scan(&b.BookID, &b.AuthorID, &b.ISBN, &b.BookType, &b.Title, &b.Year, &b.Available, &b.Description, &b.Tags); err != nil {
-		return nil, logerror(err)
-	}
-	return &b, nil
 }
 
 // BooksByTitleYear retrieves a row from 'booktest.books' as a [Book].
@@ -245,9 +245,9 @@ func BookByISBN(ctx context.Context, db DB, isbn string) (*Book, error) {
 	return &b, nil
 }
 
-// Author returns the Author associated with the [Book]'s (AuthorID).
+// Author returns the [Author] associated with the [Book]'s (AuthorID).
 //
-// Generated from foreign key 'books_ibfk_1'.
+// Generated from foreign key 'books_author_id_fkey'.
 func (b *Book) Author(ctx context.Context, db DB) (*Author, error) {
 	return AuthorByAuthorID(ctx, db, b.AuthorID)
 }

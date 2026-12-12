@@ -70,7 +70,7 @@ func convLogger(logger any) func(string, ...any) {
 }
 
 // DB is the common interface for database operations that can be used with
-// types from schema 'booktest.db'.
+// types from schema 'main'.
 //
 // This works with both [database/sql.DB] and [database/sql.Tx].
 type DB interface {
@@ -177,8 +177,11 @@ func (t Time) Time() time.Time {
 }
 
 // Value satisfies the sql/driver.Valuer interface.
+//
+// It writes the first of [TimestampFormats], which every SQLite3 driver reads
+// back. A driver writes a time.Time in a format of its own.
 func (t Time) Value() (driver.Value, error) {
-	return t.time, nil
+	return t.time.Format(TimestampFormats[0]), nil
 }
 
 // Scan satisfies the sql.Scanner interface.

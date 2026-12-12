@@ -7,10 +7,10 @@ import (
 	"database/sql"
 )
 
-// SayHello calls the stored procedure 'booktest.say_hello(nvarchar) nvarchar' on db.
+// SayHello calls the stored procedure 'dbo.say_hello(nvarchar) nvarchar' on db.
 func SayHello(ctx context.Context, db DB, name string) (string, error) {
-	// call booktest.say_hello
-	const sqlstr = `booktest.say_hello`
+	// call dbo.say_hello
+	const sqlstr = `dbo.say_hello`
 	// run
 	var result string
 	logf(sqlstr, name)

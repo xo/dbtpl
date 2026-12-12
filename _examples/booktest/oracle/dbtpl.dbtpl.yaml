@@ -32,6 +32,7 @@ schemas:
       datatype:
         type: nvarchar2
         prec: 255
+      default: "''"
     primary_keys:
     - name: author_id
       datatype:
@@ -45,6 +46,7 @@ schemas:
         datatype:
           type: nvarchar2
           prec: 255
+        default: "''"
     - name: authors_pkey
       fields:
       - name: author_id
@@ -69,17 +71,21 @@ schemas:
       datatype:
         type: nvarchar2
         prec: 255
+      default: "''"
     - name: title
       datatype:
         type: nvarchar2
         prec: 255
+      default: "''"
     - name: year
       datatype:
         type: number
+      default: "2000"
     - name: available
       datatype:
         type: timestamp with time zone
         prec: 6
+      default: CURRENT_TIMESTAMP
     - name: description
       datatype:
         type: nclob
@@ -87,6 +93,7 @@ schemas:
     - name: tags
       datatype:
         type: nclob
+      default: "''"
     primary_keys:
     - name: book_id
       datatype:
@@ -100,6 +107,7 @@ schemas:
         datatype:
           type: nvarchar2
           prec: 255
+        default: "''"
       is_unique: true
     - name: books_pkey
       fields:
@@ -116,9 +124,11 @@ schemas:
         datatype:
           type: nvarchar2
           prec: 255
+        default: "''"
       - name: year
         datatype:
           type: number
+        default: "2000"
     foreign_keys:
     - name: books_author_id_fkey
       column:

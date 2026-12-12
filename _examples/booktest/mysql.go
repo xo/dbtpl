@@ -6,8 +6,14 @@ import (
 	"fmt"
 	"time"
 
+	_ "github.com/go-sql-driver/mysql"
+
 	models "github.com/xo/dbtpl/_examples/booktest/mysql"
 )
+
+func init() {
+	register("mysql", models.SetLogger, runMysql)
+}
 
 func runMysql(ctx context.Context, db *sql.DB) error {
 	// create an author

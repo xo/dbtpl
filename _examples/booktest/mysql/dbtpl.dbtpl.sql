@@ -2,7 +2,7 @@
 
 -- table authors
 CREATE TABLE authors (
-  author_id INT(11) AUTO_INCREMENT,
+  author_id INT AUTO_INCREMENT,
   name VARCHAR(255) DEFAULT '' NOT NULL,
   PRIMARY KEY (author_id)
 ) ENGINE=InnoDB;
@@ -12,21 +12,21 @@ CREATE INDEX authors_name_idx ON authors (name);
 
 -- table books
 CREATE TABLE books (
-  book_id INT(11) AUTO_INCREMENT,
-  author_id INT(11) NOT NULL REFERENCES authors (author_id),
+  book_id INT AUTO_INCREMENT,
+  author_id INT NOT NULL REFERENCES authors (author_id),
   isbn VARCHAR(255) DEFAULT '' NOT NULL,
   book_type ENUM('FICTION', 'NONFICTION') DEFAULT 'FICTION' NOT NULL,
   title VARCHAR(255) DEFAULT '' NOT NULL,
-  year INT(11) DEFAULT 2000 NOT NULL,
+  year INT DEFAULT 2000 NOT NULL,
   available DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL,
-  description TEXT DEFAULT '' NOT NULL,
-  tags TEXT DEFAULT '' NOT NULL,
-  UNIQUE (isbn),
-  PRIMARY KEY (book_id)
+  description TEXT NOT NULL,
+  tags TEXT NOT NULL,
+  PRIMARY KEY (book_id),
+  UNIQUE (isbn)
 ) ENGINE=InnoDB;
 
--- index author_id
-CREATE INDEX author_id ON books (author_id);
+-- index books_author_id_fkey
+CREATE INDEX books_author_id_fkey ON books (author_id);
 
 -- index books_title_idx
 CREATE INDEX books_title_idx ON books (title, year);

@@ -210,9 +210,9 @@ func BookByISBN(ctx context.Context, db DB, isbn string) (*Book, error) {
 	return &b, nil
 }
 
-// Author returns the Author associated with the [Book]'s (AuthorID).
+// Author returns the [Author] associated with the [Book]'s (AuthorID).
 //
-// Generated from foreign key 'books_author_id_fkey'.
+// Generated from foreign key 'fk_books_0'.
 func (b *Book) Author(ctx context.Context, db DB) (*Author, error) {
 	return AuthorByAuthorID(ctx, db, b.AuthorID)
 }

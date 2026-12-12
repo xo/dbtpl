@@ -88,11 +88,11 @@ func (a *Author) Upsert(ctx context.Context, db DB) error {
 		return logerror(&ErrUpsertFailed{ErrMarkedForDeletion})
 	}
 	// upsert
-	const sqlstr = `MERGE booktest.authorst ` +
+	const sqlstr = `MERGE INTO booktest.authors t ` +
 		`USING (` +
 		`SELECT :1 author_id, :2 name ` +
 		`FROM DUAL ) s ` +
-		`ON s.author_id = t.author_id ` +
+		`ON (s.author_id = t.author_id) ` +
 		`WHEN MATCHED THEN ` +
 		`UPDATE SET ` +
 		`t.name = s.name ` +
@@ -101,7 +101,7 @@ func (a *Author) Upsert(ctx context.Context, db DB) error {
 		`name` +
 		`) VALUES (` +
 		`s.name` +
-		`);`
+		`)`
 	// run
 	logf(sqlstr, a.AuthorID, a.Name)
 	if _, err := db.ExecContext(ctx, sqlstr, a.AuthorID, a.Name); err != nil {

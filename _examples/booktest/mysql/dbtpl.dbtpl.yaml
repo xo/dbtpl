@@ -34,7 +34,6 @@ schemas:
     - name: author_id
       datatype:
         type: int
-        prec: 11
       is_primary: true
       is_sequence: true
     - name: name
@@ -46,10 +45,18 @@ schemas:
     - name: author_id
       datatype:
         type: int
-        prec: 11
       is_primary: true
       is_sequence: true
     indexes:
+    - name: PRIMARY
+      fields:
+      - name: author_id
+        datatype:
+          type: int
+        is_primary: true
+        is_sequence: true
+      is_unique: true
+      is_primary: true
     - name: authors_name_idx
       fields:
       - name: name
@@ -57,29 +64,17 @@ schemas:
           type: varchar
           prec: 255
         default: "''"
-    - name: authors_author_id_pkey
-      fields:
-      - name: author_id
-        datatype:
-          type: int
-          prec: 11
-        is_primary: true
-        is_sequence: true
-      is_unique: true
-      is_primary: true
   - type: table
     name: books
     columns:
     - name: book_id
       datatype:
         type: int
-        prec: 11
       is_primary: true
       is_sequence: true
     - name: author_id
       datatype:
         type: int
-        prec: 11
     - name: isbn
       datatype:
         type: varchar
@@ -97,34 +92,38 @@ schemas:
     - name: year
       datatype:
         type: int
-        prec: 11
       default: "2000"
     - name: available
       datatype:
         type: datetime
-      default: current_timestamp()
+      default: CURRENT_TIMESTAMP
     - name: description
       datatype:
         type: text
-      default: "''"
     - name: tags
       datatype:
         type: text
-      default: "''"
     primary_keys:
     - name: book_id
       datatype:
         type: int
-        prec: 11
       is_primary: true
       is_sequence: true
     indexes:
-    - name: author_id
+    - name: PRIMARY
+      fields:
+      - name: book_id
+        datatype:
+          type: int
+        is_primary: true
+        is_sequence: true
+      is_unique: true
+      is_primary: true
+    - name: books_author_id_fkey
       fields:
       - name: author_id
         datatype:
           type: int
-          prec: 11
     - name: books_title_idx
       fields:
       - name: title
@@ -135,7 +134,6 @@ schemas:
       - name: year
         datatype:
           type: int
-          prec: 11
         default: "2000"
     - name: isbn
       fields:
@@ -145,28 +143,16 @@ schemas:
           prec: 255
         default: "''"
       is_unique: true
-    - name: books_book_id_pkey
-      fields:
-      - name: book_id
-        datatype:
-          type: int
-          prec: 11
-        is_primary: true
-        is_sequence: true
-      is_unique: true
-      is_primary: true
     foreign_keys:
-    - name: books_ibfk_1
+    - name: books_author_id_fkey
       column:
       - name: author_id
         datatype:
           type: int
-          prec: 11
       ref_table: authors
       ref_column:
       - name: author_id
         datatype:
           type: int
-          prec: 11
         is_primary: true
         is_sequence: true

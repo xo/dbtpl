@@ -53,8 +53,7 @@
             {
               "name": "author_id",
               "datatype": {
-                "type": "int",
-                "prec": 11
+                "type": "int"
               },
               "is_primary": true,
               "is_sequence": true
@@ -72,14 +71,28 @@
             {
               "name": "author_id",
               "datatype": {
-                "type": "int",
-                "prec": 11
+                "type": "int"
               },
               "is_primary": true,
               "is_sequence": true
             }
           ],
           "indexes": [
+            {
+              "name": "PRIMARY",
+              "fields": [
+                {
+                  "name": "author_id",
+                  "datatype": {
+                    "type": "int"
+                  },
+                  "is_primary": true,
+                  "is_sequence": true
+                }
+              ],
+              "is_unique": true,
+              "is_primary": true
+            },
             {
               "name": "authors_name_idx",
               "fields": [
@@ -92,22 +105,6 @@
                   "default": "''"
                 }
               ]
-            },
-            {
-              "name": "authors_author_id_pkey",
-              "fields": [
-                {
-                  "name": "author_id",
-                  "datatype": {
-                    "type": "int",
-                    "prec": 11
-                  },
-                  "is_primary": true,
-                  "is_sequence": true
-                }
-              ],
-              "is_unique": true,
-              "is_primary": true
             }
           ]
         },
@@ -118,8 +115,7 @@
             {
               "name": "book_id",
               "datatype": {
-                "type": "int",
-                "prec": 11
+                "type": "int"
               },
               "is_primary": true,
               "is_sequence": true
@@ -127,8 +123,7 @@
             {
               "name": "author_id",
               "datatype": {
-                "type": "int",
-                "prec": 11
+                "type": "int"
               }
             },
             {
@@ -157,8 +152,7 @@
             {
               "name": "year",
               "datatype": {
-                "type": "int",
-                "prec": 11
+                "type": "int"
               },
               "default": "2000"
             },
@@ -167,29 +161,26 @@
               "datatype": {
                 "type": "datetime"
               },
-              "default": "current_timestamp()"
+              "default": "CURRENT_TIMESTAMP"
             },
             {
               "name": "description",
               "datatype": {
                 "type": "text"
-              },
-              "default": "''"
+              }
             },
             {
               "name": "tags",
               "datatype": {
                 "type": "text"
-              },
-              "default": "''"
+              }
             }
           ],
           "primary_keys": [
             {
               "name": "book_id",
               "datatype": {
-                "type": "int",
-                "prec": 11
+                "type": "int"
               },
               "is_primary": true,
               "is_sequence": true
@@ -197,13 +188,27 @@
           ],
           "indexes": [
             {
-              "name": "author_id",
+              "name": "PRIMARY",
+              "fields": [
+                {
+                  "name": "book_id",
+                  "datatype": {
+                    "type": "int"
+                  },
+                  "is_primary": true,
+                  "is_sequence": true
+                }
+              ],
+              "is_unique": true,
+              "is_primary": true
+            },
+            {
+              "name": "books_author_id_fkey",
               "fields": [
                 {
                   "name": "author_id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 11
+                    "type": "int"
                   }
                 }
               ]
@@ -222,8 +227,7 @@
                 {
                   "name": "year",
                   "datatype": {
-                    "type": "int",
-                    "prec": 11
+                    "type": "int"
                   },
                   "default": "2000"
                 }
@@ -242,33 +246,16 @@
                 }
               ],
               "is_unique": true
-            },
-            {
-              "name": "books_book_id_pkey",
-              "fields": [
-                {
-                  "name": "book_id",
-                  "datatype": {
-                    "type": "int",
-                    "prec": 11
-                  },
-                  "is_primary": true,
-                  "is_sequence": true
-                }
-              ],
-              "is_unique": true,
-              "is_primary": true
             }
           ],
           "foreign_keys": [
             {
-              "name": "books_ibfk_1",
+              "name": "books_author_id_fkey",
               "column": [
                 {
                   "name": "author_id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 11
+                    "type": "int"
                   }
                 }
               ],
@@ -277,8 +264,7 @@
                 {
                   "name": "author_id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 11
+                    "type": "int"
                   },
                   "is_primary": true,
                   "is_sequence": true

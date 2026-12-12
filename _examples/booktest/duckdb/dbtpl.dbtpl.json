@@ -1,0 +1,240 @@
+{
+  "schemas": [
+    {
+      "type": "duckdb",
+      "name": "main",
+      "enums": [
+        {
+          "name": "book_type",
+          "values": [
+            {
+              "name": "FICTION",
+              "datatype": {},
+              "const_value": 1
+            },
+            {
+              "name": "NONFICTION",
+              "datatype": {},
+              "const_value": 2
+            }
+          ]
+        }
+      ],
+      "tables": [
+        {
+          "type": "table",
+          "name": "authors",
+          "columns": [
+            {
+              "name": "author_id",
+              "datatype": {
+                "type": "integer"
+              },
+              "is_primary": true,
+              "is_sequence": true
+            },
+            {
+              "name": "name",
+              "datatype": {
+                "type": "varchar"
+              },
+              "default": "''"
+            }
+          ],
+          "primary_keys": [
+            {
+              "name": "author_id",
+              "datatype": {
+                "type": "integer"
+              },
+              "is_primary": true,
+              "is_sequence": true
+            }
+          ],
+          "indexes": [
+            {
+              "name": "authors_author_id_pkey",
+              "fields": [
+                {
+                  "name": "author_id",
+                  "datatype": {
+                    "type": "integer"
+                  },
+                  "is_primary": true,
+                  "is_sequence": true
+                }
+              ],
+              "is_unique": true,
+              "is_primary": true
+            },
+            {
+              "name": "authors_name_idx",
+              "fields": [
+                {
+                  "name": "name",
+                  "datatype": {
+                    "type": "varchar"
+                  },
+                  "default": "''"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "name": "books",
+          "columns": [
+            {
+              "name": "book_id",
+              "datatype": {
+                "type": "integer"
+              },
+              "is_primary": true,
+              "is_sequence": true
+            },
+            {
+              "name": "author_id",
+              "datatype": {
+                "type": "integer"
+              }
+            },
+            {
+              "name": "isbn",
+              "datatype": {
+                "type": "varchar"
+              },
+              "default": "''"
+            },
+            {
+              "name": "book_type",
+              "datatype": {
+                "type": "book_type"
+              },
+              "default": "'FICTION'"
+            },
+            {
+              "name": "title",
+              "datatype": {
+                "type": "varchar"
+              },
+              "default": "''"
+            },
+            {
+              "name": "year",
+              "datatype": {
+                "type": "integer"
+              },
+              "default": "2000"
+            },
+            {
+              "name": "available",
+              "datatype": {
+                "type": "timestamp with time zone"
+              },
+              "default": "CURRENT_TIMESTAMP"
+            },
+            {
+              "name": "description",
+              "datatype": {
+                "type": "varchar"
+              },
+              "default": "''"
+            },
+            {
+              "name": "tags",
+              "datatype": {
+                "type": "varchar",
+                "array": true
+              },
+              "default": "list_value()"
+            }
+          ],
+          "primary_keys": [
+            {
+              "name": "book_id",
+              "datatype": {
+                "type": "integer"
+              },
+              "is_primary": true,
+              "is_sequence": true
+            }
+          ],
+          "indexes": [
+            {
+              "name": "books_book_id_pkey",
+              "fields": [
+                {
+                  "name": "book_id",
+                  "datatype": {
+                    "type": "integer"
+                  },
+                  "is_primary": true,
+                  "is_sequence": true
+                }
+              ],
+              "is_unique": true,
+              "is_primary": true
+            },
+            {
+              "name": "books_isbn_key",
+              "fields": [
+                {
+                  "name": "isbn",
+                  "datatype": {
+                    "type": "varchar"
+                  },
+                  "default": "''"
+                }
+              ],
+              "is_unique": true
+            },
+            {
+              "name": "books_title_idx",
+              "fields": [
+                {
+                  "name": "title",
+                  "datatype": {
+                    "type": "varchar"
+                  },
+                  "default": "''"
+                },
+                {
+                  "name": "year",
+                  "datatype": {
+                    "type": "integer"
+                  },
+                  "default": "2000"
+                }
+              ]
+            }
+          ],
+          "foreign_keys": [
+            {
+              "name": "books_author_id_author_id_fkey",
+              "column": [
+                {
+                  "name": "author_id",
+                  "datatype": {
+                    "type": "integer"
+                  }
+                }
+              ],
+              "ref_table": "authors",
+              "ref_column": [
+                {
+                  "name": "author_id",
+                  "datatype": {
+                    "type": "integer"
+                  },
+                  "is_primary": true,
+                  "is_sequence": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

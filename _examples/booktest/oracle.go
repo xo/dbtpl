@@ -6,8 +6,14 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/xo/oracle"
+
 	models "github.com/xo/dbtpl/_examples/booktest/oracle"
 )
+
+func init() {
+	register("oracle", models.SetLogger, runOracle)
+}
 
 func runOracle(ctx context.Context, db *sql.DB) error {
 	// create an author
@@ -24,7 +30,9 @@ func runOracle(ctx context.Context, db *sql.DB) error {
 		return err
 	}
 	// save first book
-	now := time.Now()
+	// a TIMESTAMP WITH TIME ZONE is the type of the driver, which keeps the
+	// time zone, here that of Tokyo
+	now := oracle.TimestampTZ(time.Now().In(time.FixedZone("JST", 9*60*60)))
 	b0 := models.Book{
 		AuthorID:  a.AuthorID,
 		ISBN:      "1",
@@ -82,28 +90,26 @@ func runOracle(ctx context.Context, db *sql.DB) error {
 	if err := tx.Commit(); err != nil {
 		return err
 	}
-	/*
-		// upsert, changing ISBN and title
-		b4 := models.Book{
-			BookID:    b3.BookID,
-			AuthorID:  a.AuthorID,
-			ISBN:      "NEW ISBN",
-			Title:     "never ever gonna finish, a quatrain",
-			Year:      b3.Year,
-			Available: b3.Available,
-			Tags:      "someother",
-		}
-		if err := b4.Upsert(ctx, db); err != nil {
-			return err
-		}
-	*/
+	// upsert, changing ISBN and title
+	b4 := models.Book{
+		BookID:    b3.BookID,
+		AuthorID:  a.AuthorID,
+		ISBN:      "NEW ISBN",
+		Title:     "never ever gonna finish, a quatrain",
+		Year:      b3.Year,
+		Available: b3.Available,
+		Tags:      "someother",
+	}
+	if err := b4.Upsert(ctx, db); err != nil {
+		return err
+	}
 	// retrieve first book
 	books0, err := models.BooksByTitleYear(ctx, db, "my book title", 2016)
 	if err != nil {
 		return err
 	}
 	for _, book := range books0 {
-		fmt.Printf("Book %d: %q available: %q\n", book.BookID, book.Title, book.Available.Format(time.RFC822Z))
+		fmt.Printf("Book %d: %q available: %q\n", book.BookID, book.Title, time.Time(book.Available).Format(time.RFC822Z))
 		author, err := book.Author(ctx, db)
 		if err != nil {
 			return err

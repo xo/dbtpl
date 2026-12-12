@@ -6,8 +6,14 @@ import (
 	"fmt"
 	"time"
 
+	_ "github.com/microsoft/go-mssqldb"
+
 	models "github.com/xo/dbtpl/_examples/booktest/sqlserver"
 )
+
+func init() {
+	register("sqlserver", models.SetLogger, runSqlserver)
+}
 
 func runSqlserver(ctx context.Context, db *sql.DB) error {
 	// create an author

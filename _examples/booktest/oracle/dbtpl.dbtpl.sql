@@ -3,7 +3,7 @@
 -- table authors
 CREATE TABLE authors (
   author_id NUMBER GENERATED ALWAYS AS IDENTITY,
-  name NVARCHAR2(255) NOT NULL,
+  name NVARCHAR2(255) DEFAULT '' NOT NULL,
   CONSTRAINT authors_pkey PRIMARY KEY (author_id)
 );
 
@@ -14,12 +14,12 @@ CREATE INDEX authors_name_idx ON authors (name);
 CREATE TABLE books (
   book_id NUMBER GENERATED ALWAYS AS IDENTITY,
   author_id NUMBER NOT NULL CONSTRAINT books_author_id_fkey REFERENCES authors (author_id),
-  isbn NVARCHAR2(255) NOT NULL,
-  title NVARCHAR2(255) NOT NULL,
-  year NUMBER NOT NULL,
-  available TIMESTAMP WITH TIME ZONE NOT NULL,
+  isbn NVARCHAR2(255) DEFAULT '' NOT NULL,
+  title NVARCHAR2(255) DEFAULT '' NOT NULL,
+  year NUMBER DEFAULT 2000 NOT NULL,
+  available TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
   description NCLOB,
-  tags NCLOB NOT NULL,
+  tags NCLOB DEFAULT '' NOT NULL,
   CONSTRAINT books_isbn_key UNIQUE (isbn),
   CONSTRAINT books_pkey PRIMARY KEY (book_id)
 );

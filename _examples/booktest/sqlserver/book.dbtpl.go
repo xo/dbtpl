@@ -4,10 +4,11 @@ package sqlserver
 
 import (
 	"context"
+	"database/sql"
 	"time"
 )
 
-// Book represents a row from 'booktest.books'.
+// Book represents a row from 'dbo.books'.
 type Book struct {
 	BookID      int       `json:"book_id"`     // book_id
 	AuthorID    int       `json:"author_id"`   // author_id
@@ -41,7 +42,7 @@ func (b *Book) Insert(ctx context.Context, db DB) error {
 		return logerror(&ErrInsertFailed{ErrMarkedForDeletion})
 	}
 	// insert (primary key generated and returned by database)
-	const sqlstr = `INSERT INTO booktest.books (` +
+	const sqlstr = `INSERT INTO dbo.books (` +
 		`author_id, isbn, title, year, available, description, tags` +
 		`) VALUES (` +
 		`@p1, @p2, @p3, @p4, @p5, @p6, @p7` +
@@ -53,16 +54,18 @@ func (b *Book) Insert(ctx context.Context, db DB) error {
 		return logerror(err)
 	}
 	defer rows.Close()
-	// retrieve id
-	var id int64
+	// retrieve id, which is null when the insert failed; the error of the
+	// insert comes after it
+	var sid sql.NullInt64
 	for rows.Next() {
-		if err := rows.Scan(&id); err != nil {
+		if err := rows.Scan(&sid); err != nil {
 			return logerror(err)
 		}
 	}
 	if err := rows.Err(); err != nil {
 		return logerror(err)
-	} // set primary key
+	}
+	id := sid.Int64 // set primary key
 	b.BookID = int(id)
 	// set exists
 	b._exists = true
@@ -78,7 +81,7 @@ func (b *Book) Update(ctx context.Context, db DB) error {
 		return logerror(&ErrUpdateFailed{ErrMarkedForDeletion})
 	}
 	// update with primary key
-	const sqlstr = `UPDATE booktest.books SET ` +
+	const sqlstr = `UPDATE dbo.books SET ` +
 		`author_id = @p1, isbn = @p2, title = @p3, year = @p4, available = @p5, description = @p6, tags = @p7 ` +
 		`WHERE book_id = @p8`
 	// run
@@ -104,7 +107,7 @@ func (b *Book) Upsert(ctx context.Context, db DB) error {
 		return logerror(&ErrUpsertFailed{ErrMarkedForDeletion})
 	}
 	// upsert
-	const sqlstr = `MERGE booktest.books AS t ` +
+	const sqlstr = `MERGE dbo.books AS t ` +
 		`USING (` +
 		`SELECT @p1 book_id, @p2 author_id, @p3 isbn, @p4 title, @p5 year, @p6 available, @p7 description, @p8 tags ` +
 		`) AS s ` +
@@ -137,7 +140,7 @@ func (b *Book) Delete(ctx context.Context, db DB) error {
 		return nil
 	}
 	// delete with single primary key
-	const sqlstr = `DELETE FROM booktest.books ` +
+	const sqlstr = `DELETE FROM dbo.books ` +
 		`WHERE book_id = @p1`
 	// run
 	logf(sqlstr, b.BookID)
@@ -149,14 +152,14 @@ func (b *Book) Delete(ctx context.Context, db DB) error {
 	return nil
 }
 
-// BookByISBN retrieves a row from 'booktest.books' as a [Book].
+// BookByISBN retrieves a row from 'dbo.books' as a [Book].
 //
 // Generated from index 'books_isbn_key'.
 func BookByISBN(ctx context.Context, db DB, isbn string) (*Book, error) {
 	// query
 	const sqlstr = `SELECT ` +
 		`book_id, author_id, isbn, title, year, available, description, tags ` +
-		`FROM booktest.books ` +
+		`FROM dbo.books ` +
 		`WHERE isbn = @p1`
 	// run
 	logf(sqlstr, isbn)
@@ -169,14 +172,14 @@ func BookByISBN(ctx context.Context, db DB, isbn string) (*Book, error) {
 	return &b, nil
 }
 
-// BookByBookID retrieves a row from 'booktest.books' as a [Book].
+// BookByBookID retrieves a row from 'dbo.books' as a [Book].
 //
 // Generated from index 'books_pkey'.
 func BookByBookID(ctx context.Context, db DB, bookID int) (*Book, error) {
 	// query
 	const sqlstr = `SELECT ` +
 		`book_id, author_id, isbn, title, year, available, description, tags ` +
-		`FROM booktest.books ` +
+		`FROM dbo.books ` +
 		`WHERE book_id = @p1`
 	// run
 	logf(sqlstr, bookID)
@@ -189,14 +192,14 @@ func BookByBookID(ctx context.Context, db DB, bookID int) (*Book, error) {
 	return &b, nil
 }
 
-// BooksByTitleYear retrieves a row from 'booktest.books' as a [Book].
+// BooksByTitleYear retrieves a row from 'dbo.books' as a [Book].
 //
 // Generated from index 'books_title_idx'.
 func BooksByTitleYear(ctx context.Context, db DB, title string, year int) ([]*Book, error) {
 	// query
 	const sqlstr = `SELECT ` +
 		`book_id, author_id, isbn, title, year, available, description, tags ` +
-		`FROM booktest.books ` +
+		`FROM dbo.books ` +
 		`WHERE title = @p1 AND year = @p2`
 	// run
 	logf(sqlstr, title, year)
@@ -223,7 +226,7 @@ func BooksByTitleYear(ctx context.Context, db DB, title string, year int) ([]*Bo
 	return res, nil
 }
 
-// Author returns the Author associated with the [Book]'s (AuthorID).
+// Author returns the [Author] associated with the [Book]'s (AuthorID).
 //
 // Generated from foreign key 'books_author_id_fkey'.
 func (b *Book) Author(ctx context.Context, db DB) (*Author, error) {

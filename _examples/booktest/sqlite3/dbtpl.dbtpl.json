@@ -2,7 +2,7 @@
   "schemas": [
     {
       "type": "sqlite3",
-      "name": "booktest.db",
+      "name": "main",
       "tables": [
         {
           "type": "table",
@@ -192,7 +192,7 @@
           ],
           "foreign_keys": [
             {
-              "name": "books_author_id_fkey",
+              "name": "fk_books_0",
               "column": [
                 {
                   "name": "author_id",

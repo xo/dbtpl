@@ -2,7 +2,7 @@
   "schemas": [
     {
       "type": "sqlserver",
-      "name": "booktest",
+      "name": "dbo",
       "procs": [
         {
           "type": "procedure",
@@ -34,8 +34,7 @@
             {
               "name": "author_id",
               "datatype": {
-                "type": "int",
-                "prec": 10
+                "type": "int"
               },
               "is_primary": true,
               "is_sequence": true
@@ -53,8 +52,7 @@
             {
               "name": "author_id",
               "datatype": {
-                "type": "int",
-                "prec": 10
+                "type": "int"
               },
               "is_primary": true,
               "is_sequence": true
@@ -80,8 +78,7 @@
                 {
                   "name": "author_id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 10
+                    "type": "int"
                   },
                   "is_primary": true,
                   "is_sequence": true
@@ -99,8 +96,7 @@
             {
               "name": "book_id",
               "datatype": {
-                "type": "int",
-                "prec": 10
+                "type": "int"
               },
               "is_primary": true,
               "is_sequence": true
@@ -108,8 +104,7 @@
             {
               "name": "author_id",
               "datatype": {
-                "type": "int",
-                "prec": 10
+                "type": "int"
               }
             },
             {
@@ -131,8 +126,7 @@
             {
               "name": "year",
               "datatype": {
-                "type": "int",
-                "prec": 10
+                "type": "int"
               },
               "default": "((2000))"
             },
@@ -140,8 +134,7 @@
               "name": "available",
               "datatype": {
                 "type": "datetime2",
-                "prec": 27,
-                "scale": 7
+                "prec": 7
               },
               "default": "(getdate())"
             },
@@ -164,8 +157,7 @@
             {
               "name": "book_id",
               "datatype": {
-                "type": "int",
-                "prec": 10
+                "type": "int"
               },
               "is_primary": true,
               "is_sequence": true
@@ -192,8 +184,7 @@
                 {
                   "name": "book_id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 10
+                    "type": "int"
                   },
                   "is_primary": true,
                   "is_sequence": true
@@ -216,8 +207,7 @@
                 {
                   "name": "year",
                   "datatype": {
-                    "type": "int",
-                    "prec": 10
+                    "type": "int"
                   },
                   "default": "((2000))"
                 }
@@ -231,8 +221,7 @@
                 {
                   "name": "author_id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 10
+                    "type": "int"
                   }
                 }
               ],
@@ -241,8 +230,7 @@
                 {
                   "name": "author_id",
                   "datatype": {
-                    "type": "int",
-                    "prec": 10
+                    "type": "int"
                   },
                   "is_primary": true,
                   "is_sequence": true

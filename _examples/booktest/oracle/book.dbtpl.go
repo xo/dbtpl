@@ -5,19 +5,20 @@ package oracle
 import (
 	"context"
 	"database/sql"
-	"time"
+
+	oracle "github.com/xo/oracle"
 )
 
 // Book represents a row from 'booktest.books'.
 type Book struct {
-	BookID      int            `json:"book_id"`     // book_id
-	AuthorID    int            `json:"author_id"`   // author_id
-	ISBN        string         `json:"isbn"`        // isbn
-	Title       string         `json:"title"`       // title
-	Year        int            `json:"year"`        // year
-	Available   time.Time      `json:"available"`   // available
-	Description sql.NullString `json:"description"` // description
-	Tags        string         `json:"tags"`        // tags
+	BookID      int                `json:"book_id"`     // book_id
+	AuthorID    int                `json:"author_id"`   // author_id
+	ISBN        string             `json:"isbn"`        // isbn
+	Title       string             `json:"title"`       // title
+	Year        int                `json:"year"`        // year
+	Available   oracle.TimestampTZ `json:"available"`   // available
+	Description sql.NullString     `json:"description"` // description
+	Tags        string             `json:"tags"`        // tags
 	// xo fields
 	_exists, _deleted bool
 }
@@ -94,11 +95,11 @@ func (b *Book) Upsert(ctx context.Context, db DB) error {
 		return logerror(&ErrUpsertFailed{ErrMarkedForDeletion})
 	}
 	// upsert
-	const sqlstr = `MERGE booktest.bookst ` +
+	const sqlstr = `MERGE INTO booktest.books t ` +
 		`USING (` +
 		`SELECT :1 book_id, :2 author_id, :3 isbn, :4 title, :5 year, :6 available, :7 description, :8 tags ` +
 		`FROM DUAL ) s ` +
-		`ON s.book_id = t.book_id ` +
+		`ON (s.book_id = t.book_id) ` +
 		`WHEN MATCHED THEN ` +
 		`UPDATE SET ` +
 		`t.author_id = s.author_id, t.isbn = s.isbn, t.title = s.title, t.year = s.year, t.available = s.available, t.description = s.description, t.tags = s.tags ` +
@@ -107,7 +108,7 @@ func (b *Book) Upsert(ctx context.Context, db DB) error {
 		`author_id, isbn, title, year, available, description, tags` +
 		`) VALUES (` +
 		`s.author_id, s.isbn, s.title, s.year, s.available, s.description, s.tags` +
-		`);`
+		`)`
 	// run
 	logf(sqlstr, b.BookID, b.AuthorID, b.ISBN, b.Title, b.Year, b.Available, b.Description, b.Tags)
 	if _, err := db.ExecContext(ctx, sqlstr, b.BookID, b.AuthorID, b.ISBN, b.Title, b.Year, b.Available, b.Description, b.Tags); err != nil {
@@ -213,7 +214,7 @@ func BooksByTitleYear(ctx context.Context, db DB, title string, year int) ([]*Bo
 	return res, nil
 }
 
-// Author returns the Author associated with the [Book]'s (AuthorID).
+// Author returns the [Author] associated with the [Book]'s (AuthorID).
 //
 // Generated from foreign key 'books_author_id_fkey'.
 func (b *Book) Author(ctx context.Context, db DB) (*Author, error) {

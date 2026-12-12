@@ -6,8 +6,14 @@ import (
 	"fmt"
 	"time"
 
+	_ "modernc.org/sqlite"
+
 	models "github.com/xo/dbtpl/_examples/booktest/sqlite3"
 )
+
+func init() {
+	register("sqlite3", models.SetLogger, runSqlite3)
+}
 
 func runSqlite3(ctx context.Context, db *sql.DB) error {
 	// create an author
