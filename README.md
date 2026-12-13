@@ -66,20 +66,25 @@ finds related tables in your database to ensure type safety.
 
 The following is a matrix of the feature support for each database:
 
-|              |     PostgreSQL     |       MySQL        |       Oracle       | Microsoft SQL Server |       SQLite       |
-| ------------ | :----------------: | :----------------: | :----------------: | :------------------: | :----------------: |
-| Models       | :white_check_mark: | :white_check_mark: | :white_check_mark: |  :white_check_mark:  | :white_check_mark: |
-| Primary Keys | :white_check_mark: | :white_check_mark: | :white_check_mark: |  :white_check_mark:  | :white_check_mark: |
-| Foreign Keys | :white_check_mark: | :white_check_mark: | :white_check_mark: |  :white_check_mark:  | :white_check_mark: |
-| Indexes      | :white_check_mark: | :white_check_mark: | :white_check_mark: |  :white_check_mark:  | :white_check_mark: |
-| Stored Procs | :white_check_mark: | :white_check_mark: | :white_check_mark: |  :white_check_mark:  | :white_check_mark: |
-| Functions    | :white_check_mark: | :white_check_mark: | :white_check_mark: |  :white_check_mark:  | :white_check_mark: |
-| ENUM types   | :white_check_mark: | :white_check_mark: |                    |                      |                    |
-| Custom types | :white_check_mark: |                    |                    |                      |                    |
+|              |     PostgreSQL     |       MySQL        |       Oracle       | Microsoft SQL Server |       SQLite       |       DuckDB       |
+| ------------ | :----------------: | :----------------: | :----------------: | :------------------: | :----------------: | :----------------: |
+| Models       | :white_check_mark: | :white_check_mark: | :white_check_mark: |  :white_check_mark:  | :white_check_mark: | :white_check_mark: |
+| Primary Keys | :white_check_mark: | :white_check_mark: | :white_check_mark: |  :white_check_mark:  | :white_check_mark: | :white_check_mark: |
+| Foreign Keys | :white_check_mark: | :white_check_mark: | :white_check_mark: |  :white_check_mark:  | :white_check_mark: | :white_check_mark: |
+| Indexes      | :white_check_mark: | :white_check_mark: | :white_check_mark: |  :white_check_mark:  | :white_check_mark: | :white_check_mark: |
+| Stored Procs | :white_check_mark: | :white_check_mark: | :white_check_mark: |  :white_check_mark:  | :white_check_mark: |                    |
+| Functions    | :white_check_mark: | :white_check_mark: | :white_check_mark: |  :white_check_mark:  | :white_check_mark: | :white_check_mark: |
+| ENUM types   | :white_check_mark: | :white_check_mark: |                    |                      |                    | :white_check_mark: |
+| Custom types | :white_check_mark: |                    |                    |                      |                    |                    |
 
-These five are the `tested` tier. Every other database in
-[docs/DATABASES.md](docs/DATABASES.md) is `provisional`: `dbtpl` reads it and
-writes code for it, and the generated code was not run against it.
+<!-- DATABASES BEGIN -->
+The generated code was built and run against DuckDB, Microsoft SQL Server, MySQL and MariaDB, Oracle Database, PostgreSQL and SQLite3.
+
+`dbtpl` also reads the following databases, and writes code for them. The functionality and the generated code are limited for them, and they are not in the tested tier. Each name links to its Go driver: [Alibaba MaxCompute](https://pkg.go.dev/github.com/xo/dbimp/maxcompute), [Alibaba Tablestore](https://pkg.go.dev/github.com/xo/dbimp/tablestore), [Amazon Athena](https://pkg.go.dev/github.com/xo/dbimp/athena), [Amazon Redshift](https://pkg.go.dev/github.com/jackc/pgx/v5/stdlib), [Apache Avatica](https://pkg.go.dev/github.com/xo/dbimp/avatica), [Apache Cassandra and ScyllaDB](https://pkg.go.dev/github.com/xo/cassandra), [Apache Drill](https://pkg.go.dev/github.com/xo/dbimp/drill), [Apache Druid](https://pkg.go.dev/github.com/xo/dbimp/druid), [Apache Hive](https://pkg.go.dev/github.com/xo/dbimp/hive), [Apache Impala](https://pkg.go.dev/github.com/xo/dbimp/hive), [Apache Solr](https://pkg.go.dev/github.com/xo/dbimp/solr), [ArangoDB](https://pkg.go.dev/github.com/xo/dbimp/arangodb), [Azure Cosmos DB](https://pkg.go.dev/github.com/xo/dbimp/cosmos), [ClickHouse](https://pkg.go.dev/github.com/xo/dbimp/clickhouse), [CockroachDB](https://pkg.go.dev/github.com/jackc/pgx/v5/stdlib), [Couchbase](https://pkg.go.dev/github.com/xo/dbimp/couchbase), [CrateDB](https://pkg.go.dev/github.com/jackc/pgx/v5/stdlib), [Databend](https://pkg.go.dev/github.com/xo/dbimp/databend), [Databricks](https://pkg.go.dev/github.com/xo/dbimp/databricks), [Elasticsearch](https://pkg.go.dev/github.com/xo/dbimp/elasticsearch), [Exasol](https://pkg.go.dev/github.com/xo/dbimp/exasol), [Firebird](https://pkg.go.dev/github.com/nakagami/firebirdsql), [Google BigQuery](https://pkg.go.dev/github.com/xo/dbimp/bigquery), [Google Cloud Spanner](https://pkg.go.dev/github.com/xo/dbimp/spanner), [InfluxDB (InfluxQL)](https://pkg.go.dev/github.com/xo/dbimp/influxdb), [InfluxDB 3](https://pkg.go.dev/github.com/xo/dbimp/influxdb), [libSQL](https://pkg.go.dev/github.com/xo/dbimp/libsql), [Neo4j](https://pkg.go.dev/github.com/xo/dbimp/neo4j), [OpenSearch](https://pkg.go.dev/github.com/xo/dbimp/opensearch), [Presto](https://pkg.go.dev/github.com/xo/dbimp/trino), [QuestDB](https://pkg.go.dev/github.com/jackc/pgx/v5/stdlib), [rqlite](https://pkg.go.dev/github.com/xo/dbimp/rqlite), [SAP HANA](https://pkg.go.dev/github.com/SAP/go-hdb/driver) (build with `-tags hdb`), [SingleStore](https://pkg.go.dev/github.com/go-sql-driver/mysql), [Snowflake](https://pkg.go.dev/github.com/xo/dbimp/snowflake), [SurrealDB](https://pkg.go.dev/github.com/xo/dbimp/surrealdb), [TiDB](https://pkg.go.dev/github.com/go-sql-driver/mysql), [Trino](https://pkg.go.dev/github.com/xo/dbimp/trino), [Vertica](https://pkg.go.dev/github.com/vertica/vertica-sql-go), [Vitess](https://pkg.go.dev/github.com/go-sql-driver/mysql) and [YDB](https://pkg.go.dev/github.com/ydb-platform/ydb-go-sdk/v3) (build with `-tags ydb`).
+<!-- DATABASES END -->
+
+[docs/DATABASES.md](docs/DATABASES.md) gives the scheme, the tier and the
+build tag of each database.
 
 ## Documentation
 

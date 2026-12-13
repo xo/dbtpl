@@ -86,6 +86,10 @@ again.
 
 ## Before you stage
 
+First run `go run gen.go`. It writes the list of databases in `README.md`
+from the driver list and the profiles. `go generate .` runs it after the
+driver files. `TestReadmeIsGenerated` fails when the list is out of date.
+
 All five must pass:
 
 ```sh

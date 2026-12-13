@@ -6,6 +6,7 @@
 package main
 
 //go:generate go generate ./internal/drivers
+//go:generate go run gen.go
 //go:generate go generate ./internal
 
 import (
