@@ -5,6 +5,7 @@ package sqlserver
 import (
 	"context"
 	"database/sql"
+	"iter"
 )
 
 // Employee represents a row from 'dbo.Employee'.
@@ -26,6 +27,16 @@ type Employee struct {
 	Email      sql.NullString `json:"Email"`      // Email
 	// xo fields
 	_exists, _deleted bool
+}
+
+// scanEmployee reads a [Employee] from a row.
+func scanEmployee(s rowScanner) (*Employee, error) {
+	var v Employee
+	if err := s.Scan(&v.EmployeeID, &v.LastName, &v.FirstName, &v.Title, &v.ReportsTo, &v.BirthDate, &v.HireDate, &v.Address, &v.City, &v.State, &v.Country, &v.PostalCode, &v.Phone, &v.Fax, &v.Email); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
 }
 
 // Exists returns true when the [Employee] exists in the database.
@@ -143,38 +154,19 @@ func (e *Employee) Delete(ctx context.Context, db DB) error {
 	return nil
 }
 
-// EmployeeByReportsTo retrieves a row from 'dbo.Employee' as a [Employee].
+// EmployeeByReportsTo returns an iterator over the rows of 'dbo.Employee' as [Employee].
+// The iterator holds a connection until the loop ends. To run another query
+// for each row, read the rows with [Collect] first.
 //
 // Generated from index 'IFK_EmployeeReportsTo'.
-func EmployeeByReportsTo(ctx context.Context, db DB, reportsTo sql.NullInt64) ([]*Employee, error) {
+func EmployeeByReportsTo(ctx context.Context, db DB, reportsTo sql.NullInt64) iter.Seq2[*Employee, error] {
 	// query
 	const sqlstr = `SELECT ` +
 		`EmployeeId, LastName, FirstName, Title, ReportsTo, BirthDate, HireDate, Address, City, State, Country, PostalCode, Phone, Fax, Email ` +
 		`FROM dbo.Employee ` +
 		`WHERE ReportsTo = @p1`
 	// run
-	logf(sqlstr, reportsTo)
-	rows, err := db.QueryContext(ctx, sqlstr, reportsTo)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// process
-	var res []*Employee
-	for rows.Next() {
-		e := Employee{
-			_exists: true,
-		}
-		// scan
-		if err := rows.Scan(&e.EmployeeID, &e.LastName, &e.FirstName, &e.Title, &e.ReportsTo, &e.BirthDate, &e.HireDate, &e.Address, &e.City, &e.State, &e.Country, &e.PostalCode, &e.Phone, &e.Fax, &e.Email); err != nil {
-			return nil, logerror(err)
-		}
-		res = append(res, &e)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scanEmployee, sqlstr, reportsTo)
 }
 
 // EmployeeByEmployeeID retrieves a row from 'dbo.Employee' as a [Employee].
@@ -187,14 +179,7 @@ func EmployeeByEmployeeID(ctx context.Context, db DB, employeeID int) (*Employee
 		`FROM dbo.Employee ` +
 		`WHERE EmployeeId = @p1`
 	// run
-	logf(sqlstr, employeeID)
-	e := Employee{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, employeeID).Scan(&e.EmployeeID, &e.LastName, &e.FirstName, &e.Title, &e.ReportsTo, &e.BirthDate, &e.HireDate, &e.Address, &e.City, &e.State, &e.Country, &e.PostalCode, &e.Phone, &e.Fax, &e.Email); err != nil {
-		return nil, logerror(err)
-	}
-	return &e, nil
+	return queryRow(ctx, db, scanEmployee, sqlstr, employeeID)
 }
 
 // Employee returns the [Employee] associated with the [Employee]'s (ReportsTo).

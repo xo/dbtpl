@@ -5,6 +5,7 @@ package oracle
 import (
 	"context"
 	"database/sql"
+	"iter"
 )
 
 // Employee represents a row from 'northwind.employees'.
@@ -29,6 +30,16 @@ type Employee struct {
 	PhotoPath       sql.NullString `json:"photo_path"`        // photo_path
 	// xo fields
 	_exists, _deleted bool
+}
+
+// scanEmployee reads a [Employee] from a row.
+func scanEmployee(s rowScanner) (*Employee, error) {
+	var v Employee
+	if err := s.Scan(&v.EmployeeID, &v.LastName, &v.FirstName, &v.Title, &v.TitleOfCourtesy, &v.BirthDate, &v.HireDate, &v.Address, &v.City, &v.Region, &v.PostalCode, &v.Country, &v.HomePhone, &v.Extension, &v.Photo, &v.Notes, &v.ReportsTo, &v.PhotoPath); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
 }
 
 // Exists returns true when the [Employee] exists in the database.
@@ -148,72 +159,34 @@ func (e *Employee) Delete(ctx context.Context, db DB) error {
 	return nil
 }
 
-// EmployeesByLastName retrieves a row from 'northwind.employees' as a [Employee].
+// EmployeesByLastName returns an iterator over the rows of 'northwind.employees' as [Employee].
+// The iterator holds a connection until the loop ends. To run another query
+// for each row, read the rows with [Collect] first.
 //
 // Generated from index 'employees_last_name_idx'.
-func EmployeesByLastName(ctx context.Context, db DB, lastName string) ([]*Employee, error) {
+func EmployeesByLastName(ctx context.Context, db DB, lastName string) iter.Seq2[*Employee, error] {
 	// query
 	const sqlstr = `SELECT ` +
 		`employee_id, last_name, first_name, title, title_of_courtesy, birth_date, hire_date, address, city, region, postal_code, country, home_phone, extension, photo, notes, reports_to, photo_path ` +
 		`FROM northwind.employees ` +
 		`WHERE last_name = :1`
 	// run
-	logf(sqlstr, lastName)
-	rows, err := db.QueryContext(ctx, sqlstr, lastName)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// process
-	var res []*Employee
-	for rows.Next() {
-		e := Employee{
-			_exists: true,
-		}
-		// scan
-		if err := rows.Scan(&e.EmployeeID, &e.LastName, &e.FirstName, &e.Title, &e.TitleOfCourtesy, &e.BirthDate, &e.HireDate, &e.Address, &e.City, &e.Region, &e.PostalCode, &e.Country, &e.HomePhone, &e.Extension, &e.Photo, &e.Notes, &e.ReportsTo, &e.PhotoPath); err != nil {
-			return nil, logerror(err)
-		}
-		res = append(res, &e)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scanEmployee, sqlstr, lastName)
 }
 
-// EmployeesByPostalCode retrieves a row from 'northwind.employees' as a [Employee].
+// EmployeesByPostalCode returns an iterator over the rows of 'northwind.employees' as [Employee].
+// The iterator holds a connection until the loop ends. To run another query
+// for each row, read the rows with [Collect] first.
 //
 // Generated from index 'employees_postal_code_idx'.
-func EmployeesByPostalCode(ctx context.Context, db DB, postalCode sql.NullString) ([]*Employee, error) {
+func EmployeesByPostalCode(ctx context.Context, db DB, postalCode sql.NullString) iter.Seq2[*Employee, error] {
 	// query
 	const sqlstr = `SELECT ` +
 		`employee_id, last_name, first_name, title, title_of_courtesy, birth_date, hire_date, address, city, region, postal_code, country, home_phone, extension, photo, notes, reports_to, photo_path ` +
 		`FROM northwind.employees ` +
 		`WHERE postal_code = :1`
 	// run
-	logf(sqlstr, postalCode)
-	rows, err := db.QueryContext(ctx, sqlstr, postalCode)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// process
-	var res []*Employee
-	for rows.Next() {
-		e := Employee{
-			_exists: true,
-		}
-		// scan
-		if err := rows.Scan(&e.EmployeeID, &e.LastName, &e.FirstName, &e.Title, &e.TitleOfCourtesy, &e.BirthDate, &e.HireDate, &e.Address, &e.City, &e.Region, &e.PostalCode, &e.Country, &e.HomePhone, &e.Extension, &e.Photo, &e.Notes, &e.ReportsTo, &e.PhotoPath); err != nil {
-			return nil, logerror(err)
-		}
-		res = append(res, &e)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scanEmployee, sqlstr, postalCode)
 }
 
 // EmployeeByEmployeeID retrieves a row from 'northwind.employees' as a [Employee].
@@ -226,14 +199,7 @@ func EmployeeByEmployeeID(ctx context.Context, db DB, employeeID int) (*Employee
 		`FROM northwind.employees ` +
 		`WHERE employee_id = :1`
 	// run
-	logf(sqlstr, employeeID)
-	e := Employee{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, employeeID).Scan(&e.EmployeeID, &e.LastName, &e.FirstName, &e.Title, &e.TitleOfCourtesy, &e.BirthDate, &e.HireDate, &e.Address, &e.City, &e.Region, &e.PostalCode, &e.Country, &e.HomePhone, &e.Extension, &e.Photo, &e.Notes, &e.ReportsTo, &e.PhotoPath); err != nil {
-		return nil, logerror(err)
-	}
-	return &e, nil
+	return queryRow(ctx, db, scanEmployee, sqlstr, employeeID)
 }
 
 // Employee returns the [Employee] associated with the [Employee]'s (ReportsTo).

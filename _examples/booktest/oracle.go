@@ -104,7 +104,7 @@ func runOracle(ctx context.Context, db *sql.DB) error {
 		return err
 	}
 	// retrieve first book
-	books0, err := models.BooksByTitleYear(ctx, db, "my book title", 2016)
+	books0, err := models.Collect(models.BooksByTitleYear(ctx, db, "my book title", 2016))
 	if err != nil {
 		return err
 	}
@@ -118,16 +118,15 @@ func runOracle(ctx context.Context, db *sql.DB) error {
 	}
 	// find a book with the "someeother" tag
 	fmt.Printf("---------\nTag search results:\n")
-	res, err := models.AuthorBookResultsByTags(ctx, db, "someother")
-	if err != nil {
-		return err
-	}
-	for _, ab := range res {
+	for ab, err := range models.AuthorBookResultsByTags(ctx, db, "someother") {
+		if err != nil {
+			return err
+		}
 		fmt.Printf("Book %d: %q, Author: %q, ISBN: %q Tags: %q\n", ab.BookID, ab.BookTitle, ab.AuthorName, ab.BookISBN, ab.BookTags)
 	}
 	// call the table function books_by_author
 	fmt.Printf("---------\nBooks by author %d:\n", a.AuthorID)
-	books, err := models.BooksByAuthor(ctx, db, a.AuthorID)
+	books, err := models.Collect(models.BooksByAuthor(ctx, db, a.AuthorID))
 	if err != nil {
 		return err
 	}

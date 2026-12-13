@@ -5,6 +5,7 @@ package oracle
 import (
 	"context"
 	"database/sql"
+	"iter"
 
 	oracle "github.com/xo/oracle"
 )
@@ -21,6 +22,16 @@ type Book struct {
 	Tags        string             `json:"tags"`        // tags
 	// xo fields
 	_exists, _deleted bool
+}
+
+// scanBook reads a [Book] from a row.
+func scanBook(s rowScanner) (*Book, error) {
+	var v Book
+	if err := s.Scan(&v.BookID, &v.AuthorID, &v.ISBN, &v.Title, &v.Year, &v.Available, &v.Description, &v.Tags); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
 }
 
 // Exists returns true when the [Book] exists in the database.
@@ -150,14 +161,7 @@ func BookByISBN(ctx context.Context, db DB, isbn string) (*Book, error) {
 		`FROM booktest.books ` +
 		`WHERE isbn = :1`
 	// run
-	logf(sqlstr, isbn)
-	b := Book{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, isbn).Scan(&b.BookID, &b.AuthorID, &b.ISBN, &b.Title, &b.Year, &b.Available, &b.Description, &b.Tags); err != nil {
-		return nil, logerror(err)
-	}
-	return &b, nil
+	return queryRow(ctx, db, scanBook, sqlstr, isbn)
 }
 
 // BookByBookID retrieves a row from 'booktest.books' as a [Book].
@@ -170,48 +174,22 @@ func BookByBookID(ctx context.Context, db DB, bookID int) (*Book, error) {
 		`FROM booktest.books ` +
 		`WHERE book_id = :1`
 	// run
-	logf(sqlstr, bookID)
-	b := Book{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, bookID).Scan(&b.BookID, &b.AuthorID, &b.ISBN, &b.Title, &b.Year, &b.Available, &b.Description, &b.Tags); err != nil {
-		return nil, logerror(err)
-	}
-	return &b, nil
+	return queryRow(ctx, db, scanBook, sqlstr, bookID)
 }
 
-// BooksByTitleYear retrieves a row from 'booktest.books' as a [Book].
+// BooksByTitleYear returns an iterator over the rows of 'booktest.books' as [Book].
+// The iterator holds a connection until the loop ends. To run another query
+// for each row, read the rows with [Collect] first.
 //
 // Generated from index 'books_title_idx'.
-func BooksByTitleYear(ctx context.Context, db DB, title string, year int) ([]*Book, error) {
+func BooksByTitleYear(ctx context.Context, db DB, title string, year int) iter.Seq2[*Book, error] {
 	// query
 	const sqlstr = `SELECT ` +
 		`book_id, author_id, isbn, title, year, available, description, tags ` +
 		`FROM booktest.books ` +
 		`WHERE title = :1 AND year = :2`
 	// run
-	logf(sqlstr, title, year)
-	rows, err := db.QueryContext(ctx, sqlstr, title, year)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// process
-	var res []*Book
-	for rows.Next() {
-		b := Book{
-			_exists: true,
-		}
-		// scan
-		if err := rows.Scan(&b.BookID, &b.AuthorID, &b.ISBN, &b.Title, &b.Year, &b.Available, &b.Description, &b.Tags); err != nil {
-			return nil, logerror(err)
-		}
-		res = append(res, &b)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scanBook, sqlstr, title, year)
 }
 
 // Author returns the [Author] associated with the [Book]'s (AuthorID).

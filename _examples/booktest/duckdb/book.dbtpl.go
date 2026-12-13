@@ -4,6 +4,7 @@ package duckdb
 
 import (
 	"context"
+	"iter"
 	"time"
 )
 
@@ -20,6 +21,16 @@ type Book struct {
 	Tags        []any     `json:"tags"`        // tags
 	// xo fields
 	_exists, _deleted bool
+}
+
+// scanBook reads a [Book] from a row.
+func scanBook(s rowScanner) (*Book, error) {
+	var v Book
+	if err := s.Scan(&v.BookID, &v.AuthorID, &v.ISBN, &v.BookType, &v.Title, &v.Year, &v.Available, &v.Description, &v.Tags); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
 }
 
 // Exists returns true when the [Book] exists in the database.
@@ -141,14 +152,7 @@ func BookByBookID(ctx context.Context, db DB, bookID int) (*Book, error) {
 		`FROM main.books ` +
 		`WHERE book_id = ?`
 	// run
-	logf(sqlstr, bookID)
-	b := Book{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, bookID).Scan(&b.BookID, &b.AuthorID, &b.ISBN, &b.BookType, &b.Title, &b.Year, &b.Available, &b.Description, &b.Tags); err != nil {
-		return nil, logerror(err)
-	}
-	return &b, nil
+	return queryRow(ctx, db, scanBook, sqlstr, bookID)
 }
 
 // BookByISBN retrieves a row from 'main.books' as a [Book].
@@ -161,48 +165,22 @@ func BookByISBN(ctx context.Context, db DB, isbn string) (*Book, error) {
 		`FROM main.books ` +
 		`WHERE isbn = ?`
 	// run
-	logf(sqlstr, isbn)
-	b := Book{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, isbn).Scan(&b.BookID, &b.AuthorID, &b.ISBN, &b.BookType, &b.Title, &b.Year, &b.Available, &b.Description, &b.Tags); err != nil {
-		return nil, logerror(err)
-	}
-	return &b, nil
+	return queryRow(ctx, db, scanBook, sqlstr, isbn)
 }
 
-// BooksByTitleYear retrieves a row from 'main.books' as a [Book].
+// BooksByTitleYear returns an iterator over the rows of 'main.books' as [Book].
+// The iterator holds a connection until the loop ends. To run another query
+// for each row, read the rows with [Collect] first.
 //
 // Generated from index 'books_title_idx'.
-func BooksByTitleYear(ctx context.Context, db DB, title string, year int) ([]*Book, error) {
+func BooksByTitleYear(ctx context.Context, db DB, title string, year int) iter.Seq2[*Book, error] {
 	// query
 	const sqlstr = `SELECT ` +
 		`book_id, author_id, isbn, book_type, title, year, available, description, tags ` +
 		`FROM main.books ` +
 		`WHERE title = ? AND year = ?`
 	// run
-	logf(sqlstr, title, year)
-	rows, err := db.QueryContext(ctx, sqlstr, title, year)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// process
-	var res []*Book
-	for rows.Next() {
-		b := Book{
-			_exists: true,
-		}
-		// scan
-		if err := rows.Scan(&b.BookID, &b.AuthorID, &b.ISBN, &b.BookType, &b.Title, &b.Year, &b.Available, &b.Description, &b.Tags); err != nil {
-			return nil, logerror(err)
-		}
-		res = append(res, &b)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scanBook, sqlstr, title, year)
 }
 
 // Author returns the [Author] associated with the [Book]'s (AuthorID).

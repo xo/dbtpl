@@ -14,6 +14,16 @@ type APrimaryComposite struct {
 	_exists, _deleted bool
 }
 
+// scanAPrimaryComposite reads a [APrimaryComposite] from a row.
+func scanAPrimaryComposite(s rowScanner) (*APrimaryComposite, error) {
+	var v APrimaryComposite
+	if err := s.Scan(&v.AKey1, &v.AKey2); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
+}
+
 // Exists returns true when the [APrimaryComposite] exists in the database.
 func (apc *APrimaryComposite) Exists() bool {
 	return apc._exists
@@ -82,12 +92,5 @@ func APrimaryCompositeByAKey1AKey2(ctx context.Context, db DB, aKey1, aKey2 int)
 		`FROM a_bit_of_everything.a_primary_composite ` +
 		`WHERE a_key1 = :1 AND a_key2 = :2`
 	// run
-	logf(sqlstr, aKey1, aKey2)
-	apc := APrimaryComposite{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, aKey1, aKey2).Scan(&apc.AKey1, &apc.AKey2); err != nil {
-		return nil, logerror(err)
-	}
-	return &apc, nil
+	return queryRow(ctx, db, scanAPrimaryComposite, sqlstr, aKey1, aKey2)
 }

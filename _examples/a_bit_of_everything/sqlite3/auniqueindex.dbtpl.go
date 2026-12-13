@@ -12,6 +12,15 @@ type AUniqueIndex struct {
 	AKey sql.NullInt64 `json:"a_key"` // a_key
 }
 
+// scanAUniqueIndex reads a [AUniqueIndex] from a row.
+func scanAUniqueIndex(s rowScanner) (*AUniqueIndex, error) {
+	var v AUniqueIndex
+	if err := s.Scan(&v.AKey); err != nil {
+		return nil, err
+	}
+	return &v, nil
+}
+
 // AUniqueIndexByAKey retrieves a row from 'a_unique_index' as a [AUniqueIndex].
 //
 // Generated from index 'sqlite_autoindex_a_unique_index_1'.
@@ -22,10 +31,5 @@ func AUniqueIndexByAKey(ctx context.Context, db DB, aKey sql.NullInt64) (*AUniqu
 		`FROM a_unique_index ` +
 		`WHERE a_key = $1`
 	// run
-	logf(sqlstr, aKey)
-	aui := AUniqueIndex{}
-	if err := db.QueryRowContext(ctx, sqlstr, aKey).Scan(&aui.AKey); err != nil {
-		return nil, logerror(err)
-	}
-	return &aui, nil
+	return queryRow(ctx, db, scanAUniqueIndex, sqlstr, aKey)
 }

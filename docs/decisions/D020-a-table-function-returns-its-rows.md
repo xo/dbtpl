@@ -1,6 +1,6 @@
 # D020. A function that returns a table returns its rows
 
-Status: Decided.
+Status: Amended by D030.
 
 The maintainers decided on 2026-12-12 that the code that dbtpl generates for
 a function that returns a table returns all of its rows. Before, it read one

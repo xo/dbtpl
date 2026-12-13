@@ -4,6 +4,7 @@ package mysql
 
 import (
 	"context"
+	"iter"
 )
 
 // CustomerCustomerDemo represents a row from 'northwind.customer_customer_demo'.
@@ -12,6 +13,16 @@ type CustomerCustomerDemo struct {
 	CustomerTypeID string `json:"customer_type_id"` // customer_type_id
 	// xo fields
 	_exists, _deleted bool
+}
+
+// scanCustomerCustomerDemo reads a [CustomerCustomerDemo] from a row.
+func scanCustomerCustomerDemo(s rowScanner) (*CustomerCustomerDemo, error) {
+	var v CustomerCustomerDemo
+	if err := s.Scan(&v.CustomerID, &v.CustomerTypeID); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
 }
 
 // Exists returns true when the [CustomerCustomerDemo] exists in the database.
@@ -82,48 +93,22 @@ func CustomerCustomerDemoByCustomerIDCustomerTypeID(ctx context.Context, db DB, 
 		`FROM northwind.customer_customer_demo ` +
 		`WHERE customer_id = ? AND customer_type_id = ?`
 	// run
-	logf(sqlstr, customerID, customerTypeID)
-	ccd := CustomerCustomerDemo{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, customerID, customerTypeID).Scan(&ccd.CustomerID, &ccd.CustomerTypeID); err != nil {
-		return nil, logerror(err)
-	}
-	return &ccd, nil
+	return queryRow(ctx, db, scanCustomerCustomerDemo, sqlstr, customerID, customerTypeID)
 }
 
-// CustomerCustomerDemoByCustomerTypeID retrieves a row from 'northwind.customer_customer_demo' as a [CustomerCustomerDemo].
+// CustomerCustomerDemoByCustomerTypeID returns an iterator over the rows of 'northwind.customer_customer_demo' as [CustomerCustomerDemo].
+// The iterator holds a connection until the loop ends. To run another query
+// for each row, read the rows with [Collect] first.
 //
 // Generated from index 'fk_customer_customer_demo'.
-func CustomerCustomerDemoByCustomerTypeID(ctx context.Context, db DB, customerTypeID string) ([]*CustomerCustomerDemo, error) {
+func CustomerCustomerDemoByCustomerTypeID(ctx context.Context, db DB, customerTypeID string) iter.Seq2[*CustomerCustomerDemo, error] {
 	// query
 	const sqlstr = `SELECT ` +
 		`customer_id, customer_type_id ` +
 		`FROM northwind.customer_customer_demo ` +
 		`WHERE customer_type_id = ?`
 	// run
-	logf(sqlstr, customerTypeID)
-	rows, err := db.QueryContext(ctx, sqlstr, customerTypeID)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// process
-	var res []*CustomerCustomerDemo
-	for rows.Next() {
-		ccd := CustomerCustomerDemo{
-			_exists: true,
-		}
-		// scan
-		if err := rows.Scan(&ccd.CustomerID, &ccd.CustomerTypeID); err != nil {
-			return nil, logerror(err)
-		}
-		res = append(res, &ccd)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scanCustomerCustomerDemo, sqlstr, customerTypeID)
 }
 
 // CustomerDemographic returns the [CustomerDemographic] associated with the [CustomerCustomerDemo]'s (CustomerTypeID).

@@ -4,6 +4,7 @@ package postgres
 
 import (
 	"context"
+	"iter"
 	"time"
 )
 
@@ -18,27 +19,19 @@ type EmployeeSalesByCountryResult struct {
 }
 
 // EmployeeSalesByCountry calls the stored function 'public.employee_sales_by_country(timestamp without time zone, timestamp without time zone) (character varying, character varying, character varying, timestamp without time zone, integer, money)' on db.
-func EmployeeSalesByCountry(ctx context.Context, db DB, beginningDate, endingDate time.Time) ([]*EmployeeSalesByCountryResult, error) {
+// It returns an iterator over the rows, which holds a connection until the
+// loop ends. To run another query for each row, read the rows with [Collect]
+// first.
+func EmployeeSalesByCountry(ctx context.Context, db DB, beginningDate, endingDate time.Time) iter.Seq2[*EmployeeSalesByCountryResult, error] {
 	// call public.employee_sales_by_country
 	const sqlstr = `SELECT * FROM public.employee_sales_by_country($1, $2)`
 	// run
-	logf(sqlstr, beginningDate, endingDate)
-	rows, err := db.QueryContext(ctx, sqlstr, beginningDate, endingDate)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// load results
-	var res []*EmployeeSalesByCountryResult
-	for rows.Next() {
-		var r EmployeeSalesByCountryResult
-		if err := rows.Scan(&r.Country, &r.LastName, &r.FirstName, &r.ShippedDate, &r.OrderID, &r.SaleAmount); err != nil {
-			return nil, logerror(err)
+	scan := func(s rowScanner) (*EmployeeSalesByCountryResult, error) {
+		var v EmployeeSalesByCountryResult
+		if err := s.Scan(&v.Country, &v.LastName, &v.FirstName, &v.ShippedDate, &v.OrderID, &v.SaleAmount); err != nil {
+			return nil, err
 		}
-		res = append(res, &r)
+		return &v, nil
 	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scan, sqlstr, beginningDate, endingDate)
 }

@@ -25,6 +25,16 @@ type AuthUser struct {
 	_exists, _deleted bool
 }
 
+// scanAuthUser reads a [AuthUser] from a row.
+func scanAuthUser(s rowScanner) (*AuthUser, error) {
+	var v AuthUser
+	if err := s.Scan(&v.ID, &v.Password, &v.LastLogin, &v.IsSuperuser, &v.Username, &v.FirstName, &v.LastName, &v.Email, &v.IsStaff, &v.IsActive, &v.DateJoined); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
+}
+
 // Exists returns true when the [AuthUser] exists in the database.
 func (au *AuthUser) Exists() bool {
 	return au._exists
@@ -150,14 +160,7 @@ func AuthUserByID(ctx context.Context, db DB, id int) (*AuthUser, error) {
 		`FROM django.auth_user ` +
 		`WHERE id = ?`
 	// run
-	logf(sqlstr, id)
-	au := AuthUser{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, id).Scan(&au.ID, &au.Password, &au.LastLogin, &au.IsSuperuser, &au.Username, &au.FirstName, &au.LastName, &au.Email, &au.IsStaff, &au.IsActive, &au.DateJoined); err != nil {
-		return nil, logerror(err)
-	}
-	return &au, nil
+	return queryRow(ctx, db, scanAuthUser, sqlstr, id)
 }
 
 // AuthUserByUsername retrieves a row from 'django.auth_user' as a [AuthUser].
@@ -170,12 +173,5 @@ func AuthUserByUsername(ctx context.Context, db DB, username string) (*AuthUser,
 		`FROM django.auth_user ` +
 		`WHERE username = ?`
 	// run
-	logf(sqlstr, username)
-	au := AuthUser{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, username).Scan(&au.ID, &au.Password, &au.LastLogin, &au.IsSuperuser, &au.Username, &au.FirstName, &au.LastName, &au.Email, &au.IsStaff, &au.IsActive, &au.DateJoined); err != nil {
-		return nil, logerror(err)
-	}
-	return &au, nil
+	return queryRow(ctx, db, scanAuthUser, sqlstr, username)
 }

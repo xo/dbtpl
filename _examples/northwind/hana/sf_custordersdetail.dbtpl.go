@@ -4,6 +4,7 @@ package hana
 
 import (
 	"context"
+	"iter"
 
 	hdb "github.com/SAP/go-hdb/driver"
 )
@@ -18,27 +19,19 @@ type CustOrdersDetailResult struct {
 }
 
 // CustOrdersDetail calls the stored function 'northwind.cust_orders_detail(integer) (nvarchar, decimal, smallint, integer, decimal)' on db.
-func CustOrdersDetail(ctx context.Context, db DB, orderIDIn int) ([]*CustOrdersDetailResult, error) {
+// It returns an iterator over the rows, which holds a connection until the
+// loop ends. To run another query for each row, read the rows with [Collect]
+// first.
+func CustOrdersDetail(ctx context.Context, db DB, orderIDIn int) iter.Seq2[*CustOrdersDetailResult, error] {
 	// call northwind.cust_orders_detail
 	const sqlstr = `SELECT * FROM northwind.cust_orders_detail(?)`
 	// run
-	logf(sqlstr, orderIDIn)
-	rows, err := db.QueryContext(ctx, sqlstr, orderIDIn)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// load results
-	var res []*CustOrdersDetailResult
-	for rows.Next() {
-		var r CustOrdersDetailResult
-		if err := rows.Scan(&r.ProductName, &r.UnitPrice, &r.Quantity, &r.Discount, &r.ExtendedPrice); err != nil {
-			return nil, logerror(err)
+	scan := func(s rowScanner) (*CustOrdersDetailResult, error) {
+		var v CustOrdersDetailResult
+		if err := s.Scan(&v.ProductName, &v.UnitPrice, &v.Quantity, &v.Discount, &v.ExtendedPrice); err != nil {
+			return nil, err
 		}
-		res = append(res, &r)
+		return &v, nil
 	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scan, sqlstr, orderIDIn)
 }

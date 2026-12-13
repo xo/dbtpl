@@ -4,6 +4,7 @@ package mariadb
 
 import (
 	"context"
+	"iter"
 )
 
 // InvoiceLine represents a row from 'chinook.InvoiceLine'.
@@ -15,6 +16,16 @@ type InvoiceLine struct {
 	Quantity      int     `json:"Quantity"`      // Quantity
 	// xo fields
 	_exists, _deleted bool
+}
+
+// scanInvoiceLine reads a [InvoiceLine] from a row.
+func scanInvoiceLine(s rowScanner) (*InvoiceLine, error) {
+	var v InvoiceLine
+	if err := s.Scan(&v.InvoiceLineID, &v.InvoiceID, &v.TrackID, &v.UnitPrice, &v.Quantity); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
 }
 
 // Exists returns true when the [InvoiceLine] exists in the database.
@@ -125,72 +136,34 @@ func (il *InvoiceLine) Delete(ctx context.Context, db DB) error {
 	return nil
 }
 
-// InvoiceLineByInvoiceID retrieves a row from 'chinook.InvoiceLine' as a [InvoiceLine].
+// InvoiceLineByInvoiceID returns an iterator over the rows of 'chinook.InvoiceLine' as [InvoiceLine].
+// The iterator holds a connection until the loop ends. To run another query
+// for each row, read the rows with [Collect] first.
 //
 // Generated from index 'IFK_InvoiceLineInvoiceId'.
-func InvoiceLineByInvoiceID(ctx context.Context, db DB, invoiceID int) ([]*InvoiceLine, error) {
+func InvoiceLineByInvoiceID(ctx context.Context, db DB, invoiceID int) iter.Seq2[*InvoiceLine, error] {
 	// query
 	const sqlstr = `SELECT ` +
 		`InvoiceLineId, InvoiceId, TrackId, UnitPrice, Quantity ` +
 		`FROM chinook.InvoiceLine ` +
 		`WHERE InvoiceId = ?`
 	// run
-	logf(sqlstr, invoiceID)
-	rows, err := db.QueryContext(ctx, sqlstr, invoiceID)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// process
-	var res []*InvoiceLine
-	for rows.Next() {
-		il := InvoiceLine{
-			_exists: true,
-		}
-		// scan
-		if err := rows.Scan(&il.InvoiceLineID, &il.InvoiceID, &il.TrackID, &il.UnitPrice, &il.Quantity); err != nil {
-			return nil, logerror(err)
-		}
-		res = append(res, &il)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scanInvoiceLine, sqlstr, invoiceID)
 }
 
-// InvoiceLineByTrackID retrieves a row from 'chinook.InvoiceLine' as a [InvoiceLine].
+// InvoiceLineByTrackID returns an iterator over the rows of 'chinook.InvoiceLine' as [InvoiceLine].
+// The iterator holds a connection until the loop ends. To run another query
+// for each row, read the rows with [Collect] first.
 //
 // Generated from index 'IFK_InvoiceLineTrackId'.
-func InvoiceLineByTrackID(ctx context.Context, db DB, trackID int) ([]*InvoiceLine, error) {
+func InvoiceLineByTrackID(ctx context.Context, db DB, trackID int) iter.Seq2[*InvoiceLine, error] {
 	// query
 	const sqlstr = `SELECT ` +
 		`InvoiceLineId, InvoiceId, TrackId, UnitPrice, Quantity ` +
 		`FROM chinook.InvoiceLine ` +
 		`WHERE TrackId = ?`
 	// run
-	logf(sqlstr, trackID)
-	rows, err := db.QueryContext(ctx, sqlstr, trackID)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// process
-	var res []*InvoiceLine
-	for rows.Next() {
-		il := InvoiceLine{
-			_exists: true,
-		}
-		// scan
-		if err := rows.Scan(&il.InvoiceLineID, &il.InvoiceID, &il.TrackID, &il.UnitPrice, &il.Quantity); err != nil {
-			return nil, logerror(err)
-		}
-		res = append(res, &il)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scanInvoiceLine, sqlstr, trackID)
 }
 
 // InvoiceLineByInvoiceLineID retrieves a row from 'chinook.InvoiceLine' as a [InvoiceLine].
@@ -203,14 +176,7 @@ func InvoiceLineByInvoiceLineID(ctx context.Context, db DB, invoiceLineID int) (
 		`FROM chinook.InvoiceLine ` +
 		`WHERE InvoiceLineId = ?`
 	// run
-	logf(sqlstr, invoiceLineID)
-	il := InvoiceLine{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, invoiceLineID).Scan(&il.InvoiceLineID, &il.InvoiceID, &il.TrackID, &il.UnitPrice, &il.Quantity); err != nil {
-		return nil, logerror(err)
-	}
-	return &il, nil
+	return queryRow(ctx, db, scanInvoiceLine, sqlstr, invoiceLineID)
 }
 
 // Invoice returns the [Invoice] associated with the [InvoiceLine]'s (InvoiceID).

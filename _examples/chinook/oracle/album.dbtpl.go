@@ -16,6 +16,16 @@ type Album struct {
 	_exists, _deleted bool
 }
 
+// scanAlbum reads a [Album] from a row.
+func scanAlbum(s rowScanner) (*Album, error) {
+	var v Album
+	if err := s.Scan(&v.Albumid, &v.Title, &v.Artistid); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
+}
+
 // Exists returns true when the [Album] exists in the database.
 func (a *Album) Exists() bool {
 	return a._exists
@@ -141,14 +151,7 @@ func AlbumByAlbumid(ctx context.Context, db DB, albumid int) (*Album, error) {
 		`FROM chinook.album ` +
 		`WHERE albumid = :1`
 	// run
-	logf(sqlstr, albumid)
-	a := Album{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, albumid).Scan(&a.Albumid, &a.Title, &a.Artistid); err != nil {
-		return nil, logerror(err)
-	}
-	return &a, nil
+	return queryRow(ctx, db, scanAlbum, sqlstr, albumid)
 }
 
 // Artist returns the [Artist] associated with the [Album]'s (Artistid).

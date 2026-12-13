@@ -14,6 +14,16 @@ type Playlisttrack struct {
 	_exists, _deleted bool
 }
 
+// scanPlaylisttrack reads a [Playlisttrack] from a row.
+func scanPlaylisttrack(s rowScanner) (*Playlisttrack, error) {
+	var v Playlisttrack
+	if err := s.Scan(&v.Playlistid, &v.Trackid); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
+}
+
 // Exists returns true when the [Playlisttrack] exists in the database.
 func (p *Playlisttrack) Exists() bool {
 	return p._exists
@@ -82,14 +92,7 @@ func PlaylisttrackByPlaylistidTrackid(ctx context.Context, db DB, playlistid, tr
 		`FROM chinook.playlisttrack ` +
 		`WHERE playlistid = :1 AND trackid = :2`
 	// run
-	logf(sqlstr, playlistid, trackid)
-	p := Playlisttrack{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, playlistid, trackid).Scan(&p.Playlistid, &p.Trackid); err != nil {
-		return nil, logerror(err)
-	}
-	return &p, nil
+	return queryRow(ctx, db, scanPlaylisttrack, sqlstr, playlistid, trackid)
 }
 
 // Playlist returns the [Playlist] associated with the [Playlisttrack]'s (Playlistid).

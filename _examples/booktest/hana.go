@@ -28,7 +28,7 @@ func runHana(ctx context.Context, db *sql.DB) error {
 	}
 	// SAP HANA returns no key from an INSERT, and authors has no other unique
 	// column, so the key is read back by the name (D022)
-	authors, err := models.AuthorsByName(ctx, db, a.Name)
+	authors, err := models.Collect(models.AuthorsByName(ctx, db, a.Name))
 	if err != nil {
 		return err
 	}
@@ -113,7 +113,7 @@ func runHana(ctx context.Context, db *sql.DB) error {
 		return err
 	}
 	// retrieve first book
-	books0, err := models.BooksByTitleYear(ctx, db, "my book title", 2016)
+	books0, err := models.Collect(models.BooksByTitleYear(ctx, db, "my book title", 2016))
 	if err != nil {
 		return err
 	}
@@ -127,11 +127,10 @@ func runHana(ctx context.Context, db *sql.DB) error {
 	}
 	// find a book with the "someeother" tag
 	fmt.Printf("---------\nTag search results:\n")
-	res, err := models.AuthorBookResultsByTags(ctx, db, "someother")
-	if err != nil {
-		return err
-	}
-	for _, ab := range res {
+	for ab, err := range models.AuthorBookResultsByTags(ctx, db, "someother") {
+		if err != nil {
+			return err
+		}
 		fmt.Printf("Book %d: %q, Author: %q, ISBN: %q Tags: %q\n", ab.BookID, ab.BookTitle, ab.AuthorName, ab.BookISBN, ab.BookTags)
 	}
 	// call say_hello(varchar)

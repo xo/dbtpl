@@ -15,6 +15,16 @@ type Mediatype struct {
 	_exists, _deleted bool
 }
 
+// scanMediatype reads a [Mediatype] from a row.
+func scanMediatype(s rowScanner) (*Mediatype, error) {
+	var v Mediatype
+	if err := s.Scan(&v.Mediatypeid, &v.Name); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
+}
+
 // Exists returns true when the [Mediatype] exists in the database.
 func (m *Mediatype) Exists() bool {
 	return m._exists
@@ -140,12 +150,5 @@ func MediatypeByMediatypeid(ctx context.Context, db DB, mediatypeid int) (*Media
 		`FROM chinook.mediatype ` +
 		`WHERE mediatypeid = :1`
 	// run
-	logf(sqlstr, mediatypeid)
-	m := Mediatype{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, mediatypeid).Scan(&m.Mediatypeid, &m.Name); err != nil {
-		return nil, logerror(err)
-	}
-	return &m, nil
+	return queryRow(ctx, db, scanMediatype, sqlstr, mediatypeid)
 }

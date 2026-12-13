@@ -14,6 +14,16 @@ type Region struct {
 	_exists, _deleted bool
 }
 
+// scanRegion reads a [Region] from a row.
+func scanRegion(s rowScanner) (*Region, error) {
+	var v Region
+	if err := s.Scan(&v.RegionID, &v.RegionDescription); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
+}
+
 // Exists returns true when the [Region] exists in the database.
 func (r *Region) Exists() bool {
 	return r._exists
@@ -133,12 +143,5 @@ func RegionByRegionID(ctx context.Context, db DB, regionID int) (*Region, error)
 		`FROM public.region ` +
 		`WHERE region_id = $1`
 	// run
-	logf(sqlstr, regionID)
-	r := Region{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, regionID).Scan(&r.RegionID, &r.RegionDescription); err != nil {
-		return nil, logerror(err)
-	}
-	return &r, nil
+	return queryRow(ctx, db, scanRegion, sqlstr, regionID)
 }

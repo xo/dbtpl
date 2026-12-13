@@ -42,7 +42,7 @@ func runSqlite3(ctx context.Context, db *sql.DB) error {
 	if err := bt.Insert(ctx, db); err != nil {
 		return err
 	}
-	books, err := models.BooksByBooksAuthorIDFkey(ctx, db, int64(a.AuthorID))
+	books, err := models.Collect(models.BooksByBooksAuthorIDFkey(ctx, db, int64(a.AuthorID)))
 	if err != nil {
 		return err
 	}

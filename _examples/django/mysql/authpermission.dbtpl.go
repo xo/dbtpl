@@ -16,6 +16,16 @@ type AuthPermission struct {
 	_exists, _deleted bool
 }
 
+// scanAuthPermission reads a [AuthPermission] from a row.
+func scanAuthPermission(s rowScanner) (*AuthPermission, error) {
+	var v AuthPermission
+	if err := s.Scan(&v.ID, &v.Name, &v.ContentTypeID, &v.Codename); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
+}
+
 // Exists returns true when the [AuthPermission] exists in the database.
 func (ap *AuthPermission) Exists() bool {
 	return ap._exists
@@ -141,14 +151,7 @@ func AuthPermissionByID(ctx context.Context, db DB, id int) (*AuthPermission, er
 		`FROM django.auth_permission ` +
 		`WHERE id = ?`
 	// run
-	logf(sqlstr, id)
-	ap := AuthPermission{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, id).Scan(&ap.ID, &ap.Name, &ap.ContentTypeID, &ap.Codename); err != nil {
-		return nil, logerror(err)
-	}
-	return &ap, nil
+	return queryRow(ctx, db, scanAuthPermission, sqlstr, id)
 }
 
 // AuthPermissionByContentTypeIDCodename retrieves a row from 'django.auth_permission' as a [AuthPermission].
@@ -161,14 +164,7 @@ func AuthPermissionByContentTypeIDCodename(ctx context.Context, db DB, contentTy
 		`FROM django.auth_permission ` +
 		`WHERE content_type_id = ? AND codename = ?`
 	// run
-	logf(sqlstr, contentTypeID, codename)
-	ap := AuthPermission{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, contentTypeID, codename).Scan(&ap.ID, &ap.Name, &ap.ContentTypeID, &ap.Codename); err != nil {
-		return nil, logerror(err)
-	}
-	return &ap, nil
+	return queryRow(ctx, db, scanAuthPermission, sqlstr, contentTypeID, codename)
 }
 
 // DjangoContentType returns the [DjangoContentType] associated with the [AuthPermission]'s (ContentTypeID).

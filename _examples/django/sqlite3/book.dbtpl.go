@@ -4,6 +4,7 @@ package sqlite3
 
 import (
 	"context"
+	"iter"
 )
 
 // Book represents a row from 'books'.
@@ -17,6 +18,16 @@ type Book struct {
 	BooksAuthorIDFkey int64  `json:"books_author_id_fkey"` // books_author_id_fkey
 	// xo fields
 	_exists, _deleted bool
+}
+
+// scanBook reads a [Book] from a row.
+func scanBook(s rowScanner) (*Book, error) {
+	var v Book
+	if err := s.Scan(&v.BookID, &v.ISBN, &v.BookType, &v.Title, &v.Year, &v.Available, &v.BooksAuthorIDFkey); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
 }
 
 // Exists returns true when the [Book] exists in the database.
@@ -145,48 +156,22 @@ func BookByBookID(ctx context.Context, db DB, bookID int) (*Book, error) {
 		`FROM books ` +
 		`WHERE book_id = $1`
 	// run
-	logf(sqlstr, bookID)
-	b := Book{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, bookID).Scan(&b.BookID, &b.ISBN, &b.BookType, &b.Title, &b.Year, &b.Available, &b.BooksAuthorIDFkey); err != nil {
-		return nil, logerror(err)
-	}
-	return &b, nil
+	return queryRow(ctx, db, scanBook, sqlstr, bookID)
 }
 
-// BooksByBooksAuthorIDFkey retrieves a row from 'books' as a [Book].
+// BooksByBooksAuthorIDFkey returns an iterator over the rows of 'books' as [Book].
+// The iterator holds a connection until the loop ends. To run another query
+// for each row, read the rows with [Collect] first.
 //
 // Generated from index 'books_books_author_id_fkey_73ac0c26'.
-func BooksByBooksAuthorIDFkey(ctx context.Context, db DB, booksAuthorIDFkey int64) ([]*Book, error) {
+func BooksByBooksAuthorIDFkey(ctx context.Context, db DB, booksAuthorIDFkey int64) iter.Seq2[*Book, error] {
 	// query
 	const sqlstr = `SELECT ` +
 		`book_id, isbn, book_type, title, year, available, books_author_id_fkey ` +
 		`FROM books ` +
 		`WHERE books_author_id_fkey = $1`
 	// run
-	logf(sqlstr, booksAuthorIDFkey)
-	rows, err := db.QueryContext(ctx, sqlstr, booksAuthorIDFkey)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// process
-	var res []*Book
-	for rows.Next() {
-		b := Book{
-			_exists: true,
-		}
-		// scan
-		if err := rows.Scan(&b.BookID, &b.ISBN, &b.BookType, &b.Title, &b.Year, &b.Available, &b.BooksAuthorIDFkey); err != nil {
-			return nil, logerror(err)
-		}
-		res = append(res, &b)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scanBook, sqlstr, booksAuthorIDFkey)
 }
 
 // Author returns the [Author] associated with the [Book]'s (BooksAuthorIDFkey).

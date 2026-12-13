@@ -4,6 +4,7 @@ package mysql
 
 import (
 	"context"
+	"iter"
 )
 
 // BooksTag represents a row from 'django.books_tags'.
@@ -13,6 +14,16 @@ type BooksTag struct {
 	TagID  int64 `json:"tag_id"`  // tag_id
 	// xo fields
 	_exists, _deleted bool
+}
+
+// scanBooksTag reads a [BooksTag] from a row.
+func scanBooksTag(s rowScanner) (*BooksTag, error) {
+	var v BooksTag
+	if err := s.Scan(&v.ID, &v.BookID, &v.TagID); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
 }
 
 // Exists returns true when the [BooksTag] exists in the database.
@@ -140,14 +151,7 @@ func BooksTagByID(ctx context.Context, db DB, id int64) (*BooksTag, error) {
 		`FROM django.books_tags ` +
 		`WHERE id = ?`
 	// run
-	logf(sqlstr, id)
-	bt := BooksTag{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, id).Scan(&bt.ID, &bt.BookID, &bt.TagID); err != nil {
-		return nil, logerror(err)
-	}
-	return &bt, nil
+	return queryRow(ctx, db, scanBooksTag, sqlstr, id)
 }
 
 // BooksTagByBookIDTagID retrieves a row from 'django.books_tags' as a [BooksTag].
@@ -160,48 +164,22 @@ func BooksTagByBookIDTagID(ctx context.Context, db DB, bookID, tagID int64) (*Bo
 		`FROM django.books_tags ` +
 		`WHERE book_id = ? AND tag_id = ?`
 	// run
-	logf(sqlstr, bookID, tagID)
-	bt := BooksTag{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, bookID, tagID).Scan(&bt.ID, &bt.BookID, &bt.TagID); err != nil {
-		return nil, logerror(err)
-	}
-	return &bt, nil
+	return queryRow(ctx, db, scanBooksTag, sqlstr, bookID, tagID)
 }
 
-// BooksTagsByTagID retrieves a row from 'django.books_tags' as a [BooksTag].
+// BooksTagsByTagID returns an iterator over the rows of 'django.books_tags' as [BooksTag].
+// The iterator holds a connection until the loop ends. To run another query
+// for each row, read the rows with [Collect] first.
 //
 // Generated from index 'books_tags_tag_id_8d70b40a_fk_tags_tag_id'.
-func BooksTagsByTagID(ctx context.Context, db DB, tagID int64) ([]*BooksTag, error) {
+func BooksTagsByTagID(ctx context.Context, db DB, tagID int64) iter.Seq2[*BooksTag, error] {
 	// query
 	const sqlstr = `SELECT ` +
 		`id, book_id, tag_id ` +
 		`FROM django.books_tags ` +
 		`WHERE tag_id = ?`
 	// run
-	logf(sqlstr, tagID)
-	rows, err := db.QueryContext(ctx, sqlstr, tagID)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// process
-	var res []*BooksTag
-	for rows.Next() {
-		bt := BooksTag{
-			_exists: true,
-		}
-		// scan
-		if err := rows.Scan(&bt.ID, &bt.BookID, &bt.TagID); err != nil {
-			return nil, logerror(err)
-		}
-		res = append(res, &bt)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scanBooksTag, sqlstr, tagID)
 }
 
 // Book returns the [Book] associated with the [BooksTag]'s (BookID).

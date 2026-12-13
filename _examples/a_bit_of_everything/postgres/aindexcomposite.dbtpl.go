@@ -5,6 +5,7 @@ package postgres
 import (
 	"context"
 	"database/sql"
+	"iter"
 )
 
 // AIndexComposite represents a row from 'public.a_index_composite'.
@@ -13,34 +14,26 @@ type AIndexComposite struct {
 	AKey2 sql.NullInt64 `json:"a_key2"` // a_key2
 }
 
-// AIndexCompositeByAKey1AKey2 retrieves a row from 'public.a_index_composite' as a [AIndexComposite].
+// scanAIndexComposite reads a [AIndexComposite] from a row.
+func scanAIndexComposite(s rowScanner) (*AIndexComposite, error) {
+	var v AIndexComposite
+	if err := s.Scan(&v.AKey1, &v.AKey2); err != nil {
+		return nil, err
+	}
+	return &v, nil
+}
+
+// AIndexCompositeByAKey1AKey2 returns an iterator over the rows of 'public.a_index_composite' as [AIndexComposite].
+// The iterator holds a connection until the loop ends. To run another query
+// for each row, read the rows with [Collect] first.
 //
 // Generated from index 'a_index_composite_idx'.
-func AIndexCompositeByAKey1AKey2(ctx context.Context, db DB, aKey1, aKey2 sql.NullInt64) ([]*AIndexComposite, error) {
+func AIndexCompositeByAKey1AKey2(ctx context.Context, db DB, aKey1, aKey2 sql.NullInt64) iter.Seq2[*AIndexComposite, error] {
 	// query
 	const sqlstr = `SELECT ` +
 		`a_key1, a_key2 ` +
 		`FROM public.a_index_composite ` +
 		`WHERE a_key1 = $1 AND a_key2 = $2`
 	// run
-	logf(sqlstr, aKey1, aKey2)
-	rows, err := db.QueryContext(ctx, sqlstr, aKey1, aKey2)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// process
-	var res []*AIndexComposite
-	for rows.Next() {
-		aic := AIndexComposite{}
-		// scan
-		if err := rows.Scan(&aic.AKey1, &aic.AKey2); err != nil {
-			return nil, logerror(err)
-		}
-		res = append(res, &aic)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scanAIndexComposite, sqlstr, aKey1, aKey2)
 }

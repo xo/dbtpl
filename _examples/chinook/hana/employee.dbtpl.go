@@ -5,6 +5,7 @@ package hana
 import (
 	"context"
 	"database/sql"
+	"iter"
 )
 
 // Employee represents a row from 'chinook.employee'.
@@ -26,6 +27,16 @@ type Employee struct {
 	Email      sql.NullString `json:"email"`       // email
 	// xo fields
 	_exists, _deleted bool
+}
+
+// scanEmployee reads a [Employee] from a row.
+func scanEmployee(s rowScanner) (*Employee, error) {
+	var v Employee
+	if err := s.Scan(&v.EmployeeID, &v.LastName, &v.FirstName, &v.Title, &v.ReportsTo, &v.BirthDate, &v.HireDate, &v.Address, &v.City, &v.State, &v.Country, &v.PostalCode, &v.Phone, &v.Fax, &v.Email); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
 }
 
 // Exists returns true when the [Employee] exists in the database.
@@ -145,48 +156,22 @@ func EmployeeByEmployeeID(ctx context.Context, db DB, employeeID int) (*Employee
 		`FROM chinook.employee ` +
 		`WHERE employee_id = ?`
 	// run
-	logf(sqlstr, employeeID)
-	e := Employee{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, employeeID).Scan(&e.EmployeeID, &e.LastName, &e.FirstName, &e.Title, &e.ReportsTo, &e.BirthDate, &e.HireDate, &e.Address, &e.City, &e.State, &e.Country, &e.PostalCode, &e.Phone, &e.Fax, &e.Email); err != nil {
-		return nil, logerror(err)
-	}
-	return &e, nil
+	return queryRow(ctx, db, scanEmployee, sqlstr, employeeID)
 }
 
-// EmployeeByReportsTo retrieves a row from 'chinook.employee' as a [Employee].
+// EmployeeByReportsTo returns an iterator over the rows of 'chinook.employee' as [Employee].
+// The iterator holds a connection until the loop ends. To run another query
+// for each row, read the rows with [Collect] first.
 //
 // Generated from index 'employee_reports_to_idx'.
-func EmployeeByReportsTo(ctx context.Context, db DB, reportsTo sql.NullInt64) ([]*Employee, error) {
+func EmployeeByReportsTo(ctx context.Context, db DB, reportsTo sql.NullInt64) iter.Seq2[*Employee, error] {
 	// query
 	const sqlstr = `SELECT ` +
 		`employee_id, last_name, first_name, title, reports_to, birth_date, hire_date, address, city, state, country, postal_code, phone, fax, email ` +
 		`FROM chinook.employee ` +
 		`WHERE reports_to = ?`
 	// run
-	logf(sqlstr, reportsTo)
-	rows, err := db.QueryContext(ctx, sqlstr, reportsTo)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// process
-	var res []*Employee
-	for rows.Next() {
-		e := Employee{
-			_exists: true,
-		}
-		// scan
-		if err := rows.Scan(&e.EmployeeID, &e.LastName, &e.FirstName, &e.Title, &e.ReportsTo, &e.BirthDate, &e.HireDate, &e.Address, &e.City, &e.State, &e.Country, &e.PostalCode, &e.Phone, &e.Fax, &e.Email); err != nil {
-			return nil, logerror(err)
-		}
-		res = append(res, &e)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scanEmployee, sqlstr, reportsTo)
 }
 
 // Employee returns the [Employee] associated with the [Employee]'s (ReportsTo).

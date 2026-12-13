@@ -4,6 +4,7 @@ package mysql
 
 import (
 	"context"
+	"iter"
 )
 
 // AuthUserGroup represents a row from 'django.auth_user_groups'.
@@ -13,6 +14,16 @@ type AuthUserGroup struct {
 	GroupID int   `json:"group_id"` // group_id
 	// xo fields
 	_exists, _deleted bool
+}
+
+// scanAuthUserGroup reads a [AuthUserGroup] from a row.
+func scanAuthUserGroup(s rowScanner) (*AuthUserGroup, error) {
+	var v AuthUserGroup
+	if err := s.Scan(&v.ID, &v.UserID, &v.GroupID); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
 }
 
 // Exists returns true when the [AuthUserGroup] exists in the database.
@@ -140,48 +151,22 @@ func AuthUserGroupByID(ctx context.Context, db DB, id int64) (*AuthUserGroup, er
 		`FROM django.auth_user_groups ` +
 		`WHERE id = ?`
 	// run
-	logf(sqlstr, id)
-	aug := AuthUserGroup{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, id).Scan(&aug.ID, &aug.UserID, &aug.GroupID); err != nil {
-		return nil, logerror(err)
-	}
-	return &aug, nil
+	return queryRow(ctx, db, scanAuthUserGroup, sqlstr, id)
 }
 
-// AuthUserGroupsByGroupID retrieves a row from 'django.auth_user_groups' as a [AuthUserGroup].
+// AuthUserGroupsByGroupID returns an iterator over the rows of 'django.auth_user_groups' as [AuthUserGroup].
+// The iterator holds a connection until the loop ends. To run another query
+// for each row, read the rows with [Collect] first.
 //
 // Generated from index 'auth_user_groups_group_id_97559544_fk_auth_group_id'.
-func AuthUserGroupsByGroupID(ctx context.Context, db DB, groupID int) ([]*AuthUserGroup, error) {
+func AuthUserGroupsByGroupID(ctx context.Context, db DB, groupID int) iter.Seq2[*AuthUserGroup, error] {
 	// query
 	const sqlstr = `SELECT ` +
 		`id, user_id, group_id ` +
 		`FROM django.auth_user_groups ` +
 		`WHERE group_id = ?`
 	// run
-	logf(sqlstr, groupID)
-	rows, err := db.QueryContext(ctx, sqlstr, groupID)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// process
-	var res []*AuthUserGroup
-	for rows.Next() {
-		aug := AuthUserGroup{
-			_exists: true,
-		}
-		// scan
-		if err := rows.Scan(&aug.ID, &aug.UserID, &aug.GroupID); err != nil {
-			return nil, logerror(err)
-		}
-		res = append(res, &aug)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scanAuthUserGroup, sqlstr, groupID)
 }
 
 // AuthUserGroupByUserIDGroupID retrieves a row from 'django.auth_user_groups' as a [AuthUserGroup].
@@ -194,14 +179,7 @@ func AuthUserGroupByUserIDGroupID(ctx context.Context, db DB, userID, groupID in
 		`FROM django.auth_user_groups ` +
 		`WHERE user_id = ? AND group_id = ?`
 	// run
-	logf(sqlstr, userID, groupID)
-	aug := AuthUserGroup{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, userID, groupID).Scan(&aug.ID, &aug.UserID, &aug.GroupID); err != nil {
-		return nil, logerror(err)
-	}
-	return &aug, nil
+	return queryRow(ctx, db, scanAuthUserGroup, sqlstr, userID, groupID)
 }
 
 // AuthGroup returns the [AuthGroup] associated with the [AuthUserGroup]'s (GroupID).

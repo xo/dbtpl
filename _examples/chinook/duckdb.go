@@ -27,7 +27,7 @@ func init() {
 		}
 		fmt.Printf("track %d: %q, on %q by %q\n", t.TrackID, t.Name, a.Title, ar.Name.String)
 		// the lines of an invoice, by the index on the invoice
-		lines, err := models.InvoiceLineByInvoiceID(ctx, db, 1)
+		lines, err := models.Collect(models.InvoiceLineByInvoiceID(ctx, db, 1))
 		if err != nil {
 			return err
 		}

@@ -14,6 +14,15 @@ type SalesByCountry struct {
 	Sales   sql.NullFloat64 `json:"sales"`   // sales
 }
 
+// scanSalesByCountry reads a [SalesByCountry] from a row.
+func scanSalesByCountry(s rowScanner) (*SalesByCountry, error) {
+	var v SalesByCountry
+	if err := s.Scan(&v.Country, &v.Orders, &v.Sales); err != nil {
+		return nil, err
+	}
+	return &v, nil
+}
+
 // SalesByCountryByCountry retrieves a row from 'northwind.sales_by_country' as a [SalesByCountry].
 //
 // Generated from index 'sales_by_country_country_idx'.
@@ -24,10 +33,5 @@ func SalesByCountryByCountry(ctx context.Context, db DB, country sql.NullString)
 		`FROM northwind.sales_by_country ` +
 		`WHERE country = ?`
 	// run
-	logf(sqlstr, country)
-	sbc := SalesByCountry{}
-	if err := db.QueryRowContext(ctx, sqlstr, country).Scan(&sbc.Country, &sbc.Orders, &sbc.Sales); err != nil {
-		return nil, logerror(err)
-	}
-	return &sbc, nil
+	return queryRow(ctx, db, scanSalesByCountry, sqlstr, country)
 }

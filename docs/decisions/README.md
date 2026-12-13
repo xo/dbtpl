@@ -28,7 +28,7 @@ prints the row to add.
 | [D017](D017-the-northwind-example-runs-on-nine-databases.md) | The northwind example runs on nine databases | Decided |
 | [D018](D018-generated-code-uses-the-types-of-the-driver.md) | Generated code uses the types of the driver where it must | Decided |
 | [D019](D019-the-booktest-example-reads-the-booktest-fixture.md) | The booktest example reads the booktest fixture of dbmeta | Decided |
-| [D020](D020-a-table-function-returns-its-rows.md) | A function that returns a table returns its rows | Decided |
+| [D020](D020-a-table-function-returns-its-rows.md) | A function that returns a table returns its rows | Amended by D030 |
 | [D021](D021-duckdb-is-tested.md) | DuckDB is tested | Decided |
 | [D022](D022-an-insert-reads-the-key-by-a-unique-index.md) | An insert reads the key again by a unique index | Decided |
 | [D023](D023-a-sqlite-function-column-takes-the-type-of-the-function.md) | A SQLite function column takes the type of the function | Decided |
@@ -38,3 +38,4 @@ prints the row to add.
 | [D027](D027-a-mermaid-template-draws-the-schema-for-zuzu.md) | A Mermaid template draws the schema for zuzu | Decided |
 | [D028](D028-the-chinook-example-runs-on-nine-databases.md) | The chinook example runs on nine databases | Decided |
 | [D029](D029-reserved-words-and-table-functions-come-from-dbmeta.md) | Reserved words and table functions come from dbmeta | Decided |
+| [D030](D030-a-func-that-reads-many-rows-returns-an-iterator.md) | A func that reads many rows returns an iterator | Decided. Amends D020 |

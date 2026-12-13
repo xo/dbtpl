@@ -5,6 +5,7 @@ package mysql
 import (
 	"context"
 	"database/sql"
+	"iter"
 )
 
 // AForeignKeyComposite represents a row from 'a_bit_of_everything.a_foreign_key_composite'.
@@ -13,36 +14,28 @@ type AForeignKeyComposite struct {
 	AKey2 sql.NullInt64 `json:"a_key2"` // a_key2
 }
 
-// AForeignKeyCompositeByAKey1AKey2 retrieves a row from 'a_bit_of_everything.a_foreign_key_composite' as a [AForeignKeyComposite].
+// scanAForeignKeyComposite reads a [AForeignKeyComposite] from a row.
+func scanAForeignKeyComposite(s rowScanner) (*AForeignKeyComposite, error) {
+	var v AForeignKeyComposite
+	if err := s.Scan(&v.AKey1, &v.AKey2); err != nil {
+		return nil, err
+	}
+	return &v, nil
+}
+
+// AForeignKeyCompositeByAKey1AKey2 returns an iterator over the rows of 'a_bit_of_everything.a_foreign_key_composite' as [AForeignKeyComposite].
+// The iterator holds a connection until the loop ends. To run another query
+// for each row, read the rows with [Collect] first.
 //
 // Generated from index 'a_key1'.
-func AForeignKeyCompositeByAKey1AKey2(ctx context.Context, db DB, aKey1, aKey2 sql.NullInt64) ([]*AForeignKeyComposite, error) {
+func AForeignKeyCompositeByAKey1AKey2(ctx context.Context, db DB, aKey1, aKey2 sql.NullInt64) iter.Seq2[*AForeignKeyComposite, error] {
 	// query
 	const sqlstr = `SELECT ` +
 		`a_key1, a_key2 ` +
 		`FROM a_bit_of_everything.a_foreign_key_composite ` +
 		`WHERE a_key1 = ? AND a_key2 = ?`
 	// run
-	logf(sqlstr, aKey1, aKey2)
-	rows, err := db.QueryContext(ctx, sqlstr, aKey1, aKey2)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// process
-	var res []*AForeignKeyComposite
-	for rows.Next() {
-		afkc := AForeignKeyComposite{}
-		// scan
-		if err := rows.Scan(&afkc.AKey1, &afkc.AKey2); err != nil {
-			return nil, logerror(err)
-		}
-		res = append(res, &afkc)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scanAForeignKeyComposite, sqlstr, aKey1, aKey2)
 }
 
 // APrimaryComposite returns the [APrimaryComposite] associated with the [AForeignKeyComposite]'s (AKey1, AKey2).

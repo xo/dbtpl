@@ -4,6 +4,7 @@ package mysql
 
 import (
 	"context"
+	"iter"
 	"time"
 )
 
@@ -14,6 +15,16 @@ type DjangoSession struct {
 	ExpireDate  time.Time `json:"expire_date"`  // expire_date
 	// xo fields
 	_exists, _deleted bool
+}
+
+// scanDjangoSession reads a [DjangoSession] from a row.
+func scanDjangoSession(s rowScanner) (*DjangoSession, error) {
+	var v DjangoSession
+	if err := s.Scan(&v.SessionKey, &v.SessionData, &v.ExpireDate); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
 }
 
 // Exists returns true when the [DjangoSession] exists in the database.
@@ -134,46 +145,20 @@ func DjangoSessionBySessionKey(ctx context.Context, db DB, sessionKey string) (*
 		`FROM django.django_session ` +
 		`WHERE session_key = ?`
 	// run
-	logf(sqlstr, sessionKey)
-	ds := DjangoSession{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, sessionKey).Scan(&ds.SessionKey, &ds.SessionData, &ds.ExpireDate); err != nil {
-		return nil, logerror(err)
-	}
-	return &ds, nil
+	return queryRow(ctx, db, scanDjangoSession, sqlstr, sessionKey)
 }
 
-// DjangoSessionByExpireDate retrieves a row from 'django.django_session' as a [DjangoSession].
+// DjangoSessionByExpireDate returns an iterator over the rows of 'django.django_session' as [DjangoSession].
+// The iterator holds a connection until the loop ends. To run another query
+// for each row, read the rows with [Collect] first.
 //
 // Generated from index 'django_session_expire_date_a5c62663'.
-func DjangoSessionByExpireDate(ctx context.Context, db DB, expireDate time.Time) ([]*DjangoSession, error) {
+func DjangoSessionByExpireDate(ctx context.Context, db DB, expireDate time.Time) iter.Seq2[*DjangoSession, error] {
 	// query
 	const sqlstr = `SELECT ` +
 		`session_key, session_data, expire_date ` +
 		`FROM django.django_session ` +
 		`WHERE expire_date = ?`
 	// run
-	logf(sqlstr, expireDate)
-	rows, err := db.QueryContext(ctx, sqlstr, expireDate)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// process
-	var res []*DjangoSession
-	for rows.Next() {
-		ds := DjangoSession{
-			_exists: true,
-		}
-		// scan
-		if err := rows.Scan(&ds.SessionKey, &ds.SessionData, &ds.ExpireDate); err != nil {
-			return nil, logerror(err)
-		}
-		res = append(res, &ds)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scanDjangoSession, sqlstr, expireDate)
 }

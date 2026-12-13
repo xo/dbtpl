@@ -26,6 +26,16 @@ type Customer struct {
 	_exists, _deleted bool
 }
 
+// scanCustomer reads a [Customer] from a row.
+func scanCustomer(s rowScanner) (*Customer, error) {
+	var v Customer
+	if err := s.Scan(&v.Customerid, &v.Firstname, &v.Lastname, &v.Company, &v.Address, &v.City, &v.State, &v.Country, &v.Postalcode, &v.Phone, &v.Fax, &v.Email, &v.Supportrepid); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
+}
+
 // Exists returns true when the [Customer] exists in the database.
 func (c *Customer) Exists() bool {
 	return c._exists
@@ -151,14 +161,7 @@ func CustomerByCustomerid(ctx context.Context, db DB, customerid int) (*Customer
 		`FROM chinook.customer ` +
 		`WHERE customerid = :1`
 	// run
-	logf(sqlstr, customerid)
-	c := Customer{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, customerid).Scan(&c.Customerid, &c.Firstname, &c.Lastname, &c.Company, &c.Address, &c.City, &c.State, &c.Country, &c.Postalcode, &c.Phone, &c.Fax, &c.Email, &c.Supportrepid); err != nil {
-		return nil, logerror(err)
-	}
-	return &c, nil
+	return queryRow(ctx, db, scanCustomer, sqlstr, customerid)
 }
 
 // Employee returns the [Employee] associated with the [Customer]'s (Supportrepid).

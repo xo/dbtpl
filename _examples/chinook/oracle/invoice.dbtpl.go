@@ -23,6 +23,16 @@ type Invoice struct {
 	_exists, _deleted bool
 }
 
+// scanInvoice reads a [Invoice] from a row.
+func scanInvoice(s rowScanner) (*Invoice, error) {
+	var v Invoice
+	if err := s.Scan(&v.Invoiceid, &v.Customerid, &v.Invoicedate, &v.Billingaddress, &v.Billingcity, &v.Billingstate, &v.Billingcountry, &v.Billingpostalcode, &v.Total); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
+}
+
 // Exists returns true when the [Invoice] exists in the database.
 func (i *Invoice) Exists() bool {
 	return i._exists
@@ -148,14 +158,7 @@ func InvoiceByInvoiceid(ctx context.Context, db DB, invoiceid int) (*Invoice, er
 		`FROM chinook.invoice ` +
 		`WHERE invoiceid = :1`
 	// run
-	logf(sqlstr, invoiceid)
-	i := Invoice{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, invoiceid).Scan(&i.Invoiceid, &i.Customerid, &i.Invoicedate, &i.Billingaddress, &i.Billingcity, &i.Billingstate, &i.Billingcountry, &i.Billingpostalcode, &i.Total); err != nil {
-		return nil, logerror(err)
-	}
-	return &i, nil
+	return queryRow(ctx, db, scanInvoice, sqlstr, invoiceid)
 }
 
 // Customer returns the [Customer] associated with the [Invoice]'s (Customerid).

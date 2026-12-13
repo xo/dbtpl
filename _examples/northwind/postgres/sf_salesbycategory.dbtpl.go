@@ -4,6 +4,7 @@ package postgres
 
 import (
 	"context"
+	"iter"
 )
 
 // SalesByCategoryFuncResult is a row that the function 'public.sales_by_category(character varying, character varying) (character varying, numeric)' returns.
@@ -13,27 +14,19 @@ type SalesByCategoryFuncResult struct {
 }
 
 // SalesByCategoryFunc calls the stored function 'public.sales_by_category(character varying, character varying) (character varying, numeric)' on db.
-func SalesByCategoryFunc(ctx context.Context, db DB, categoryName, ordYear string) ([]*SalesByCategoryFuncResult, error) {
+// It returns an iterator over the rows, which holds a connection until the
+// loop ends. To run another query for each row, read the rows with [Collect]
+// first.
+func SalesByCategoryFunc(ctx context.Context, db DB, categoryName, ordYear string) iter.Seq2[*SalesByCategoryFuncResult, error] {
 	// call public.sales_by_category
 	const sqlstr = `SELECT * FROM public.sales_by_category($1, $2)`
 	// run
-	logf(sqlstr, categoryName, ordYear)
-	rows, err := db.QueryContext(ctx, sqlstr, categoryName, ordYear)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// load results
-	var res []*SalesByCategoryFuncResult
-	for rows.Next() {
-		var r SalesByCategoryFuncResult
-		if err := rows.Scan(&r.ProductName, &r.TotalPurchase); err != nil {
-			return nil, logerror(err)
+	scan := func(s rowScanner) (*SalesByCategoryFuncResult, error) {
+		var v SalesByCategoryFuncResult
+		if err := s.Scan(&v.ProductName, &v.TotalPurchase); err != nil {
+			return nil, err
 		}
-		res = append(res, &r)
+		return &v, nil
 	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scan, sqlstr, categoryName, ordYear)
 }

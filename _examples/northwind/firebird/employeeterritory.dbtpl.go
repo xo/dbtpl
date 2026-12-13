@@ -4,6 +4,7 @@ package firebird
 
 import (
 	"context"
+	"iter"
 )
 
 // EmployeeTerritory represents a row from 'employee_territories'.
@@ -12,6 +13,16 @@ type EmployeeTerritory struct {
 	TerritoryID string `json:"territory_id"` // territory_id
 	// xo fields
 	_exists, _deleted bool
+}
+
+// scanEmployeeTerritory reads a [EmployeeTerritory] from a row.
+func scanEmployeeTerritory(s rowScanner) (*EmployeeTerritory, error) {
+	var v EmployeeTerritory
+	if err := s.Scan(&v.EmployeeID, &v.TerritoryID); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
 }
 
 // Exists returns true when the [EmployeeTerritory] exists in the database.
@@ -72,72 +83,34 @@ func (et *EmployeeTerritory) Delete(ctx context.Context, db DB) error {
 	return nil
 }
 
-// EmployeeTerritoriesByEmployeeID retrieves a row from 'employee_territories' as a [EmployeeTerritory].
+// EmployeeTerritoriesByEmployeeID returns an iterator over the rows of 'employee_territories' as [EmployeeTerritory].
+// The iterator holds a connection until the loop ends. To run another query
+// for each row, read the rows with [Collect] first.
 //
 // Generated from index 'fk_employee_territories_employees'.
-func EmployeeTerritoriesByEmployeeID(ctx context.Context, db DB, employeeID int) ([]*EmployeeTerritory, error) {
+func EmployeeTerritoriesByEmployeeID(ctx context.Context, db DB, employeeID int) iter.Seq2[*EmployeeTerritory, error] {
 	// query
 	const sqlstr = `SELECT ` +
 		`employee_id, territory_id ` +
 		`FROM employee_territories ` +
 		`WHERE employee_id = ?`
 	// run
-	logf(sqlstr, employeeID)
-	rows, err := db.QueryContext(ctx, sqlstr, employeeID)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// process
-	var res []*EmployeeTerritory
-	for rows.Next() {
-		et := EmployeeTerritory{
-			_exists: true,
-		}
-		// scan
-		if err := rows.Scan(&et.EmployeeID, &et.TerritoryID); err != nil {
-			return nil, logerror(err)
-		}
-		res = append(res, &et)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scanEmployeeTerritory, sqlstr, employeeID)
 }
 
-// EmployeeTerritoriesByTerritoryID retrieves a row from 'employee_territories' as a [EmployeeTerritory].
+// EmployeeTerritoriesByTerritoryID returns an iterator over the rows of 'employee_territories' as [EmployeeTerritory].
+// The iterator holds a connection until the loop ends. To run another query
+// for each row, read the rows with [Collect] first.
 //
 // Generated from index 'fk_employee_territories_territories'.
-func EmployeeTerritoriesByTerritoryID(ctx context.Context, db DB, territoryID string) ([]*EmployeeTerritory, error) {
+func EmployeeTerritoriesByTerritoryID(ctx context.Context, db DB, territoryID string) iter.Seq2[*EmployeeTerritory, error] {
 	// query
 	const sqlstr = `SELECT ` +
 		`employee_id, territory_id ` +
 		`FROM employee_territories ` +
 		`WHERE territory_id = ?`
 	// run
-	logf(sqlstr, territoryID)
-	rows, err := db.QueryContext(ctx, sqlstr, territoryID)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// process
-	var res []*EmployeeTerritory
-	for rows.Next() {
-		et := EmployeeTerritory{
-			_exists: true,
-		}
-		// scan
-		if err := rows.Scan(&et.EmployeeID, &et.TerritoryID); err != nil {
-			return nil, logerror(err)
-		}
-		res = append(res, &et)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scanEmployeeTerritory, sqlstr, territoryID)
 }
 
 // EmployeeTerritoryByEmployeeIDTerritoryID retrieves a row from 'employee_territories' as a [EmployeeTerritory].
@@ -150,14 +123,7 @@ func EmployeeTerritoryByEmployeeIDTerritoryID(ctx context.Context, db DB, employ
 		`FROM employee_territories ` +
 		`WHERE employee_id = ? AND territory_id = ?`
 	// run
-	logf(sqlstr, employeeID, territoryID)
-	et := EmployeeTerritory{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, employeeID, territoryID).Scan(&et.EmployeeID, &et.TerritoryID); err != nil {
-		return nil, logerror(err)
-	}
-	return &et, nil
+	return queryRow(ctx, db, scanEmployeeTerritory, sqlstr, employeeID, territoryID)
 }
 
 // Employee returns the [Employee] associated with the [EmployeeTerritory]'s (EmployeeID).

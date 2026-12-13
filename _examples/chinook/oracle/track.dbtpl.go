@@ -22,6 +22,16 @@ type Track struct {
 	_exists, _deleted bool
 }
 
+// scanTrack reads a [Track] from a row.
+func scanTrack(s rowScanner) (*Track, error) {
+	var v Track
+	if err := s.Scan(&v.Trackid, &v.Name, &v.Albumid, &v.Mediatypeid, &v.Genreid, &v.Composer, &v.Milliseconds, &v.Bytes, &v.Unitprice); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
+}
+
 // Exists returns true when the [Track] exists in the database.
 func (t *Track) Exists() bool {
 	return t._exists
@@ -147,14 +157,7 @@ func TrackByTrackid(ctx context.Context, db DB, trackid int) (*Track, error) {
 		`FROM chinook.track ` +
 		`WHERE trackid = :1`
 	// run
-	logf(sqlstr, trackid)
-	t := Track{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, trackid).Scan(&t.Trackid, &t.Name, &t.Albumid, &t.Mediatypeid, &t.Genreid, &t.Composer, &t.Milliseconds, &t.Bytes, &t.Unitprice); err != nil {
-		return nil, logerror(err)
-	}
-	return &t, nil
+	return queryRow(ctx, db, scanTrack, sqlstr, trackid)
 }
 
 // Album returns the [Album] associated with the [Track]'s (Albumid).

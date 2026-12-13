@@ -4,6 +4,7 @@ package hana
 
 import (
 	"context"
+	"iter"
 
 	hdb "github.com/SAP/go-hdb/driver"
 )
@@ -15,27 +16,19 @@ type SalesByCategoryForYearResult struct {
 }
 
 // SalesByCategoryForYear calls the stored function 'northwind.sales_by_category_for_year(nvarchar, nvarchar) (nvarchar, decimal)' on db.
-func SalesByCategoryForYear(ctx context.Context, db DB, categoryNameIn, ordYear string) ([]*SalesByCategoryForYearResult, error) {
+// It returns an iterator over the rows, which holds a connection until the
+// loop ends. To run another query for each row, read the rows with [Collect]
+// first.
+func SalesByCategoryForYear(ctx context.Context, db DB, categoryNameIn, ordYear string) iter.Seq2[*SalesByCategoryForYearResult, error] {
 	// call northwind.sales_by_category_for_year
 	const sqlstr = `SELECT * FROM northwind.sales_by_category_for_year(?, ?)`
 	// run
-	logf(sqlstr, categoryNameIn, ordYear)
-	rows, err := db.QueryContext(ctx, sqlstr, categoryNameIn, ordYear)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// load results
-	var res []*SalesByCategoryForYearResult
-	for rows.Next() {
-		var r SalesByCategoryForYearResult
-		if err := rows.Scan(&r.ProductName, &r.TotalPurchase); err != nil {
-			return nil, logerror(err)
+	scan := func(s rowScanner) (*SalesByCategoryForYearResult, error) {
+		var v SalesByCategoryForYearResult
+		if err := s.Scan(&v.ProductName, &v.TotalPurchase); err != nil {
+			return nil, err
 		}
-		res = append(res, &r)
+		return &v, nil
 	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scan, sqlstr, categoryNameIn, ordYear)
 }

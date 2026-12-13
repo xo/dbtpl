@@ -114,53 +114,32 @@ func (err ErrInvalid{{ $e.GoName }}) Error() string {
 
 {{ define "index" }}
 {{- $i := .Data -}}
+{{ if $i.IsUnique -}}
 // {{ func_name_context $i }} retrieves a row from '{{ schema $i.Table.SQLName }}' as a [{{ $i.Table.GoName }}].
+{{- else -}}
+// {{ func_name_context $i }} returns an iterator over the rows of '{{ schema $i.Table.SQLName }}' as [{{ $i.Table.GoName }}].
+// The iterator holds a connection until the loop ends. To run another query
+// for each row, read the rows with [Collect] first.
+{{- end }}
 //
 // Generated from index '{{ $i.SQLName }}'.
 {{ func_context $i }} {
 	// query
 	{{ sqlstr "index" $i }}
 	// run
-	logf(sqlstr, {{ params $i.Fields false }})
 {{- if $i.IsUnique }}
-	{{ short $i.Table }} := {{ $i.Table.GoName }}{
-	{{- if $i.Table.PrimaryKeys }}
-		_exists: true,
-	{{ end -}}
-	}
-	if err := {{ db "QueryRow"  $i }}.Scan({{ names (print "&" (short $i.Table) ".") $i.Table }}); err != nil {
-		return nil, logerror(err)
-	}
-	return &{{ short $i.Table }}, nil
+	return {{ query_call "queryRow" (print "scan" $i.Table.GoName) $i }}
 {{- else }}
-	rows, err := {{ db "Query" $i }}
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// process
-	var res []*{{ $i.Table.GoName }}
-	for rows.Next() {
-		{{ short $i.Table }} := {{ $i.Table.GoName }}{
-		{{- if $i.Table.PrimaryKeys }}
-			_exists: true,
-		{{ end -}}
-		}
-		// scan
-		if err := rows.Scan({{ names_ignore (print "&" (short $i.Table) ".")  $i.Table }}); err != nil {
-			return nil, logerror(err)
-		}
-		res = append(res, &{{ short $i.Table }})
-	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return {{ query_call "queryRows" (print "scan" $i.Table.GoName) $i }}
 {{- end }}
 }
 
 {{ if context_both -}}
+{{ if $i.IsUnique -}}
 // {{ func_name $i }} retrieves a row from '{{ schema $i.Table.SQLName }}' as a [{{ $i.Table.GoName }}].
+{{- else -}}
+// {{ func_name $i }} returns an iterator over the rows of '{{ schema $i.Table.SQLName }}' as [{{ $i.Table.GoName }}].
+{{- end }}
 //
 // Generated from index '{{ $i.SQLName }}'.
 {{ func $i }} {
@@ -183,30 +162,24 @@ type {{ result_name $p }} struct {
 
 {{ end -}}
 // {{ func_name_context $p }} calls the stored {{ $p.Type }} '{{ $p.Signature }}' on db.
+{{- if $p.Table }}
+// It returns an iterator over the rows, which holds a connection until the
+// loop ends. To run another query for each row, read the rows with [Collect]
+// first.
+{{- end }}
 {{ func_context $p }} {
 {{- if $p.Table }}
 	// call {{ schema $p.SQLName }}
 	{{ sqlstr "proc" $p }}
 	// run
-	logf(sqlstr, {{ params $p.Params false }})
-	rows, err := {{ db "Query" $p }}
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// load results
-	var res []*{{ result_name $p }}
-	for rows.Next() {
-		var r {{ result_name $p }}
-		if err := rows.Scan({{ range $i, $r := $p.Returns }}{{ if $i }}, {{ end }}&r.{{ $r.GoName }}{{ end }}); err != nil {
-			return nil, logerror(err)
+	scan := func(s rowScanner) (*{{ result_name $p }}, error) {
+		var v {{ result_name $p }}
+		if err := s.Scan({{ range $i, $r := $p.Returns }}{{ if $i }}, {{ end }}&v.{{ $r.GoName }}{{ end }}); err != nil {
+			return nil, err
 		}
-		res = append(res, &r)
+		return &v, nil
 	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return {{ query_call "queryRows" "scan" $p }}
 {{- else if and (family "mysql") (eq $p.Type "procedure") (not $p.Void) }}
 	// At the moment, the Go MySQL driver does not support stored procedures
 	// with out parameters
@@ -267,6 +240,40 @@ type {{ $t.GoName }} struct {
 	_exists, _deleted bool
 {{ end -}}
 }
+
+{{ if $t.Scan -}}
+// scan{{ $t.GoName }} reads a [{{ $t.GoName }}] from a row.
+func scan{{ $t.GoName }}(s rowScanner) (*{{ $t.GoName }}, error) {
+	var v {{ $t.GoName }}
+	if err := s.Scan({{ names "&v." $t }}); err != nil {
+		return nil, err
+	}
+{{- if $t.PrimaryKeys }}
+	v._exists = true
+{{- end }}
+	return &v, nil
+}
+
+{{ end -}}
+{{ if $t.View -}}
+// {{ func_name_context $t }} returns an iterator over the rows of the view '{{ schema $t.SQLName }}'.
+// The iterator holds a connection until the loop ends. To run another query
+// for each row, read the rows with [Collect] first.
+{{ func_context $t }} {
+	// query
+	{{ sqlstr "all" $t }}
+	// run
+	return {{ query_call "queryRows" (print "scan" $t.GoName) $t }}
+}
+
+{{ if context_both -}}
+// {{ func_name $t }} returns an iterator over the rows of the view '{{ schema $t.SQLName }}'.
+{{ func $t }} {
+	return {{ func_name_context $t }}(context.Background(), db)
+}
+
+{{ end -}}
+{{ end -}}
 
 {{ if $t.PrimaryKeys -}}
 // Exists returns true when the [{{ $t.GoName }}] exists in the database.

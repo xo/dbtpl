@@ -42,7 +42,7 @@ func runSqlserver(ctx context.Context, db *sql.DB) error {
 	if err := bt.Insert(ctx, db); err != nil {
 		return err
 	}
-	books, err := models.BooksByBooksAuthorIDFkey(ctx, db, a.AuthorID)
+	books, err := models.Collect(models.BooksByBooksAuthorIDFkey(ctx, db, a.AuthorID))
 	if err != nil {
 		return err
 	}

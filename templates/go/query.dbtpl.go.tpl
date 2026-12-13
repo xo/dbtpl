@@ -8,44 +8,34 @@
 {{ func_context $q }} {
 	// query
 	{{ querystr $q }}
+{{- if $q.Exec }}
 	// run
 	logf({{ names "" "sqlstr" $q }})
-{{ if $q.Exec -}}
 	return {{ db "Exec" $q }}
-{{- else if $q.Flat -}}
-{{- range $q.Type.Fields -}}
+{{- else if $q.Flat }}
+	// run
+	logf({{ names "" "sqlstr" $q }})
+{{ range $q.Type.Fields -}}
 	var {{ .GoName }} {{ type .Type }}
 {{ end -}}
 	if err := {{ db "QueryRow" $q }}.Scan({{ names "&" $q.Type.Fields }}); err != nil {
 		return {{ zero $q.Type.Fields "logerror(err)" }}
 	}
 	return {{ names "" $q.Type "nil" }}
-{{- else if $q.One -}}
-	var {{ short $q.Type }} {{ type $q.Type.GoName }}
-	if err := {{ db "QueryRow" $q }}.Scan({{ names (print "&" (short $q.Type) ".") $q.Type.Fields }}); err != nil {
-		return nil, logerror(err)
-	}
-	return &{{ short $q.Type }}, nil
-{{- else -}}
-	rows, err := {{ db "Query" $q }}
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// load results
-	var res []*{{ type $q.Type.GoName }}
-	for rows.Next() {
-		var {{ short $q.Type}} {{ type $q.Type.GoName }}
-		// scan
-		if err := rows.Scan({{ names (print "&" (short $q.Type) ".") $q.Type.Fields }}); err != nil {
-			return nil, logerror(err)
+{{- else }}
+	// run
+	scan := func(s rowScanner) (*{{ type $q.Type.GoName }}, error) {
+		var v {{ type $q.Type.GoName }}
+		if err := s.Scan({{ names "&v." $q.Type.Fields }}); err != nil {
+			return nil, err
 		}
-		res = append(res, &{{ short $q.Type }})
+		return &v, nil
 	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+{{- if $q.One }}
+	return {{ query_call "queryRow" "scan" $q }}
+{{- else }}
+	return {{ query_call "queryRows" "scan" $q }}
+{{- end }}
 {{- end }}
 }
 

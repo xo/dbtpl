@@ -16,6 +16,16 @@ type Shipper struct {
 	_exists, _deleted bool
 }
 
+// scanShipper reads a [Shipper] from a row.
+func scanShipper(s rowScanner) (*Shipper, error) {
+	var v Shipper
+	if err := s.Scan(&v.ShipperID, &v.CompanyName, &v.Phone); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
+}
+
 // Exists returns true when the [Shipper] exists in the database.
 func (s *Shipper) Exists() bool {
 	return s._exists
@@ -143,12 +153,5 @@ func ShipperByShipperID(ctx context.Context, db DB, shipperID int) (*Shipper, er
 		`FROM northwind.shippers ` +
 		`WHERE shipper_id = :1`
 	// run
-	logf(sqlstr, shipperID)
-	s := Shipper{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, shipperID).Scan(&s.ShipperID, &s.CompanyName, &s.Phone); err != nil {
-		return nil, logerror(err)
-	}
-	return &s, nil
+	return queryRow(ctx, db, scanShipper, sqlstr, shipperID)
 }

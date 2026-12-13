@@ -4,6 +4,7 @@ package hana
 
 import (
 	"context"
+	"iter"
 
 	hdb "github.com/SAP/go-hdb/driver"
 )
@@ -15,27 +16,19 @@ type TenMostExpensiveProductsResult struct {
 }
 
 // TenMostExpensiveProducts calls the stored function 'northwind.ten_most_expensive_products() (nvarchar, decimal)' on db.
-func TenMostExpensiveProducts(ctx context.Context, db DB) ([]*TenMostExpensiveProductsResult, error) {
+// It returns an iterator over the rows, which holds a connection until the
+// loop ends. To run another query for each row, read the rows with [Collect]
+// first.
+func TenMostExpensiveProducts(ctx context.Context, db DB) iter.Seq2[*TenMostExpensiveProductsResult, error] {
 	// call northwind.ten_most_expensive_products
 	const sqlstr = `SELECT * FROM northwind.ten_most_expensive_products()`
 	// run
-	logf(sqlstr)
-	rows, err := db.QueryContext(ctx, sqlstr)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// load results
-	var res []*TenMostExpensiveProductsResult
-	for rows.Next() {
-		var r TenMostExpensiveProductsResult
-		if err := rows.Scan(&r.TenMostExpensiveProducts, &r.UnitPrice); err != nil {
-			return nil, logerror(err)
+	scan := func(s rowScanner) (*TenMostExpensiveProductsResult, error) {
+		var v TenMostExpensiveProductsResult
+		if err := s.Scan(&v.TenMostExpensiveProducts, &v.UnitPrice); err != nil {
+			return nil, err
 		}
-		res = append(res, &r)
+		return &v, nil
 	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scan, sqlstr)
 }

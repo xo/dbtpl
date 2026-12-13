@@ -5,6 +5,7 @@ package mysql
 import (
 	"context"
 	"database/sql"
+	"iter"
 )
 
 // AForeignKey represents a row from 'a_bit_of_everything.a_foreign_key'.
@@ -12,36 +13,28 @@ type AForeignKey struct {
 	AKey sql.NullInt64 `json:"a_key"` // a_key
 }
 
-// AForeignKeyByAKey retrieves a row from 'a_bit_of_everything.a_foreign_key' as a [AForeignKey].
+// scanAForeignKey reads a [AForeignKey] from a row.
+func scanAForeignKey(s rowScanner) (*AForeignKey, error) {
+	var v AForeignKey
+	if err := s.Scan(&v.AKey); err != nil {
+		return nil, err
+	}
+	return &v, nil
+}
+
+// AForeignKeyByAKey returns an iterator over the rows of 'a_bit_of_everything.a_foreign_key' as [AForeignKey].
+// The iterator holds a connection until the loop ends. To run another query
+// for each row, read the rows with [Collect] first.
 //
 // Generated from index 'a_key'.
-func AForeignKeyByAKey(ctx context.Context, db DB, aKey sql.NullInt64) ([]*AForeignKey, error) {
+func AForeignKeyByAKey(ctx context.Context, db DB, aKey sql.NullInt64) iter.Seq2[*AForeignKey, error] {
 	// query
 	const sqlstr = `SELECT ` +
 		`a_key ` +
 		`FROM a_bit_of_everything.a_foreign_key ` +
 		`WHERE a_key = ?`
 	// run
-	logf(sqlstr, aKey)
-	rows, err := db.QueryContext(ctx, sqlstr, aKey)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// process
-	var res []*AForeignKey
-	for rows.Next() {
-		afk := AForeignKey{}
-		// scan
-		if err := rows.Scan(&afk.AKey); err != nil {
-			return nil, logerror(err)
-		}
-		res = append(res, &afk)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scanAForeignKey, sqlstr, aKey)
 }
 
 // APrimary returns the [APrimary] associated with the [AForeignKey]'s (AKey).

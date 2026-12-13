@@ -5,6 +5,7 @@ package mariadb
 import (
 	"context"
 	"database/sql"
+	"iter"
 )
 
 // Customer represents a row from 'chinook.Customer'.
@@ -24,6 +25,16 @@ type Customer struct {
 	SupportRepID sql.NullInt64  `json:"SupportRepId"` // SupportRepId
 	// xo fields
 	_exists, _deleted bool
+}
+
+// scanCustomer reads a [Customer] from a row.
+func scanCustomer(s rowScanner) (*Customer, error) {
+	var v Customer
+	if err := s.Scan(&v.CustomerID, &v.FirstName, &v.LastName, &v.Company, &v.Address, &v.City, &v.State, &v.Country, &v.PostalCode, &v.Phone, &v.Fax, &v.Email, &v.SupportRepID); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
 }
 
 // Exists returns true when the [Customer] exists in the database.
@@ -134,38 +145,19 @@ func (c *Customer) Delete(ctx context.Context, db DB) error {
 	return nil
 }
 
-// CustomerBySupportRepID retrieves a row from 'chinook.Customer' as a [Customer].
+// CustomerBySupportRepID returns an iterator over the rows of 'chinook.Customer' as [Customer].
+// The iterator holds a connection until the loop ends. To run another query
+// for each row, read the rows with [Collect] first.
 //
 // Generated from index 'IFK_CustomerSupportRepId'.
-func CustomerBySupportRepID(ctx context.Context, db DB, supportRepID sql.NullInt64) ([]*Customer, error) {
+func CustomerBySupportRepID(ctx context.Context, db DB, supportRepID sql.NullInt64) iter.Seq2[*Customer, error] {
 	// query
 	const sqlstr = `SELECT ` +
 		`CustomerId, FirstName, LastName, Company, Address, City, State, Country, PostalCode, Phone, Fax, Email, SupportRepId ` +
 		`FROM chinook.Customer ` +
 		`WHERE SupportRepId = ?`
 	// run
-	logf(sqlstr, supportRepID)
-	rows, err := db.QueryContext(ctx, sqlstr, supportRepID)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// process
-	var res []*Customer
-	for rows.Next() {
-		c := Customer{
-			_exists: true,
-		}
-		// scan
-		if err := rows.Scan(&c.CustomerID, &c.FirstName, &c.LastName, &c.Company, &c.Address, &c.City, &c.State, &c.Country, &c.PostalCode, &c.Phone, &c.Fax, &c.Email, &c.SupportRepID); err != nil {
-			return nil, logerror(err)
-		}
-		res = append(res, &c)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scanCustomer, sqlstr, supportRepID)
 }
 
 // CustomerByCustomerID retrieves a row from 'chinook.Customer' as a [Customer].
@@ -178,14 +170,7 @@ func CustomerByCustomerID(ctx context.Context, db DB, customerID int) (*Customer
 		`FROM chinook.Customer ` +
 		`WHERE CustomerId = ?`
 	// run
-	logf(sqlstr, customerID)
-	c := Customer{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, customerID).Scan(&c.CustomerID, &c.FirstName, &c.LastName, &c.Company, &c.Address, &c.City, &c.State, &c.Country, &c.PostalCode, &c.Phone, &c.Fax, &c.Email, &c.SupportRepID); err != nil {
-		return nil, logerror(err)
-	}
-	return &c, nil
+	return queryRow(ctx, db, scanCustomer, sqlstr, customerID)
 }
 
 // Employee returns the [Employee] associated with the [Customer]'s (SupportRepID).

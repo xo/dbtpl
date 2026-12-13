@@ -496,36 +496,24 @@ And add the following just before the `{{ end }}` that closes the
 `{{ define "typedef" }}` block, where `$t` is the table:
 
 ```go
-{{- if $t.PrimaryKeys }}
+{{- if and $t.PrimaryKeys $t.Scan }}
 
-// GetMostRecent{{ $t.GoName }} returns the n most recent rows of
-// '{{ schema $t.SQLName }}', newest first, by created_at.
-func GetMostRecent{{ $t.GoName }}(ctx context.Context, db DB, n int) ([]*{{ $t.GoName }}, error) {
+// GetMostRecent{{ $t.GoName }} returns an iterator over the n most recent rows
+// of '{{ schema $t.SQLName }}', newest first, by created_at.
+func GetMostRecent{{ $t.GoName }}(ctx context.Context, db DB, n int) iter.Seq2[*{{ $t.GoName }}, error] {
 	const sqlstr = `SELECT ` +
 		`{{ range $i, $f := $t.Fields }}{{ if $i }}, {{ end }}{{ $f.SQLName }}{{ end }} ` +
 		`FROM {{ schema $t.SQLName }} ` +
 		`ORDER BY created_at DESC LIMIT $1`
-	logf(sqlstr, n)
-	rows, err := db.QueryContext(ctx, sqlstr, n)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	var res []*{{ $t.GoName }}
-	for rows.Next() {
-		{{ short $t }} := {{ $t.GoName }}{_exists: true}
-		if err := rows.Scan({{ names (print "&" (short $t) ".") $t }}); err != nil {
-			return nil, logerror(err)
-		}
-		res = append(res, &{{ short $t }})
-	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scan{{ $t.GoName }}, sqlstr, n)
 }
 {{- end }}
 ```
+
+`queryRows` and `scan{{ $t.GoName }}` are funcs of the generated package.
+`queryRows` runs the query and returns the iterator. `scan{{ $t.GoName }}`
+reads one row, and the template writes it for each table that has an index.
+`$t.Scan` is true for such a table.
 
 We can then use the templates with `dbtpl` to generate our "model" code:
 
@@ -541,9 +529,8 @@ db, err := dburl.Open("postgres://user:pass@localhost/dbname")
 if err != nil { /* ... */ }
 
 // retrieve the 15 most recent users
-users, err := models.GetMostRecentUser(context.Background(), db, 15)
-if err != nil { /* ... */ }
-for _, user := range users {
+for user, err := range models.GetMostRecentUser(context.Background(), db, 15) {
+    if err != nil { /* ... */ }
     log.Printf("got user: %+v", user)
 }
 ```
@@ -607,6 +594,45 @@ db, err := dburl.Open("moderncsqlite:mydatabase.sqlite3")
 
 The generated `Time` type writes a time in the first of `TimestampFormats`, so
 it needs no option of the driver to read the time back.
+
+## About Iterators
+
+A Go func that can read many rows returns an iterator,
+`iter.Seq2[*T, error]`. These funcs are the funcs of an index that is not
+unique, of a function that returns a table, of a view, and of query mode
+without `-1`. A func that reads one row returns `(*T, error)`, with
+`sql.ErrNoRows` when there is no row.
+
+Read the rows one at a time with a loop:
+
+```go
+for book, err := range models.BooksByTitleYear(ctx, db, "a title", 2016) {
+	if err != nil {
+		return err
+	}
+	fmt.Println(book.Title)
+}
+```
+
+The iterator holds its connection until the loop ends. Do not run another
+query on the same `db` inside the loop, such as a foreign key method. On a
+pool of one connection, or on a transaction, that query can block or fail.
+Read the rows with `Collect` first. `Collect` reads all the rows into a slice
+and frees the connection before it returns:
+
+```go
+books, err := models.Collect(models.BooksByTitleYear(ctx, db, "a title", 2016))
+if err != nil {
+	return err
+}
+for _, book := range books {
+	author, err := book.Author(ctx, db)
+	// ...
+}
+```
+
+In earlier versions of dbtpl, these funcs returned `[]*T`. To update a call,
+wrap it in `Collect`.
 
 ## About Primary Keys
 

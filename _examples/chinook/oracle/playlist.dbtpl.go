@@ -15,6 +15,16 @@ type Playlist struct {
 	_exists, _deleted bool
 }
 
+// scanPlaylist reads a [Playlist] from a row.
+func scanPlaylist(s rowScanner) (*Playlist, error) {
+	var v Playlist
+	if err := s.Scan(&v.Playlistid, &v.Name); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
+}
+
 // Exists returns true when the [Playlist] exists in the database.
 func (p *Playlist) Exists() bool {
 	return p._exists
@@ -140,12 +150,5 @@ func PlaylistByPlaylistid(ctx context.Context, db DB, playlistid int) (*Playlist
 		`FROM chinook.playlist ` +
 		`WHERE playlistid = :1`
 	// run
-	logf(sqlstr, playlistid)
-	p := Playlist{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, playlistid).Scan(&p.Playlistid, &p.Name); err != nil {
-		return nil, logerror(err)
-	}
-	return &p, nil
+	return queryRow(ctx, db, scanPlaylist, sqlstr, playlistid)
 }

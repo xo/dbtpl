@@ -5,6 +5,7 @@ package sqlite3
 
 import (
 	"context"
+	"iter"
 )
 
 // Album represents a row from 'Album'.
@@ -14,6 +15,16 @@ type Album struct {
 	ArtistID int    `json:"ArtistId"` // ArtistId
 	// xo fields
 	_exists, _deleted bool
+}
+
+// scanAlbum reads a [Album] from a row.
+func scanAlbum(s rowScanner) (*Album, error) {
+	var v Album
+	if err := s.Scan(&v.AlbumID, &v.Title, &v.ArtistID); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
 }
 
 // Exists returns true when the [Album] exists in the database.
@@ -142,48 +153,22 @@ func AlbumByAlbumID(ctx context.Context, db DB, albumID int) (*Album, error) {
 		`FROM Album ` +
 		`WHERE AlbumId = $1`
 	// run
-	logf(sqlstr, albumID)
-	a := Album{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, albumID).Scan(&a.AlbumID, &a.Title, &a.ArtistID); err != nil {
-		return nil, logerror(err)
-	}
-	return &a, nil
+	return queryRow(ctx, db, scanAlbum, sqlstr, albumID)
 }
 
-// AlbumByArtistID retrieves a row from 'Album' as a [Album].
+// AlbumByArtistID returns an iterator over the rows of 'Album' as [Album].
+// The iterator holds a connection until the loop ends. To run another query
+// for each row, read the rows with [Collect] first.
 //
 // Generated from index 'IFK_AlbumArtistId'.
-func AlbumByArtistID(ctx context.Context, db DB, artistID int) ([]*Album, error) {
+func AlbumByArtistID(ctx context.Context, db DB, artistID int) iter.Seq2[*Album, error] {
 	// query
 	const sqlstr = `SELECT ` +
 		`AlbumId, Title, ArtistId ` +
 		`FROM Album ` +
 		`WHERE ArtistId = $1`
 	// run
-	logf(sqlstr, artistID)
-	rows, err := db.QueryContext(ctx, sqlstr, artistID)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// process
-	var res []*Album
-	for rows.Next() {
-		a := Album{
-			_exists: true,
-		}
-		// scan
-		if err := rows.Scan(&a.AlbumID, &a.Title, &a.ArtistID); err != nil {
-			return nil, logerror(err)
-		}
-		res = append(res, &a)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scanAlbum, sqlstr, artistID)
 }
 
 // Artist returns the [Artist] associated with the [Album]'s (ArtistID).

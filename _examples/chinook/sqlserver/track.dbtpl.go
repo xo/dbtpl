@@ -5,6 +5,7 @@ package sqlserver
 import (
 	"context"
 	"database/sql"
+	"iter"
 )
 
 // Track represents a row from 'dbo.Track'.
@@ -20,6 +21,16 @@ type Track struct {
 	UnitPrice    float64        `json:"UnitPrice"`    // UnitPrice
 	// xo fields
 	_exists, _deleted bool
+}
+
+// scanTrack reads a [Track] from a row.
+func scanTrack(s rowScanner) (*Track, error) {
+	var v Track
+	if err := s.Scan(&v.TrackID, &v.Name, &v.AlbumID, &v.MediaTypeID, &v.GenreID, &v.Composer, &v.Milliseconds, &v.Bytes, &v.UnitPrice); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
 }
 
 // Exists returns true when the [Track] exists in the database.
@@ -137,106 +148,49 @@ func (t *Track) Delete(ctx context.Context, db DB) error {
 	return nil
 }
 
-// TrackByAlbumID retrieves a row from 'dbo.Track' as a [Track].
+// TrackByAlbumID returns an iterator over the rows of 'dbo.Track' as [Track].
+// The iterator holds a connection until the loop ends. To run another query
+// for each row, read the rows with [Collect] first.
 //
 // Generated from index 'IFK_TrackAlbumId'.
-func TrackByAlbumID(ctx context.Context, db DB, albumID sql.NullInt64) ([]*Track, error) {
+func TrackByAlbumID(ctx context.Context, db DB, albumID sql.NullInt64) iter.Seq2[*Track, error] {
 	// query
 	const sqlstr = `SELECT ` +
 		`TrackId, Name, AlbumId, MediaTypeId, GenreId, Composer, Milliseconds, Bytes, UnitPrice ` +
 		`FROM dbo.Track ` +
 		`WHERE AlbumId = @p1`
 	// run
-	logf(sqlstr, albumID)
-	rows, err := db.QueryContext(ctx, sqlstr, albumID)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// process
-	var res []*Track
-	for rows.Next() {
-		t := Track{
-			_exists: true,
-		}
-		// scan
-		if err := rows.Scan(&t.TrackID, &t.Name, &t.AlbumID, &t.MediaTypeID, &t.GenreID, &t.Composer, &t.Milliseconds, &t.Bytes, &t.UnitPrice); err != nil {
-			return nil, logerror(err)
-		}
-		res = append(res, &t)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scanTrack, sqlstr, albumID)
 }
 
-// TrackByGenreID retrieves a row from 'dbo.Track' as a [Track].
+// TrackByGenreID returns an iterator over the rows of 'dbo.Track' as [Track].
+// The iterator holds a connection until the loop ends. To run another query
+// for each row, read the rows with [Collect] first.
 //
 // Generated from index 'IFK_TrackGenreId'.
-func TrackByGenreID(ctx context.Context, db DB, genreID sql.NullInt64) ([]*Track, error) {
+func TrackByGenreID(ctx context.Context, db DB, genreID sql.NullInt64) iter.Seq2[*Track, error] {
 	// query
 	const sqlstr = `SELECT ` +
 		`TrackId, Name, AlbumId, MediaTypeId, GenreId, Composer, Milliseconds, Bytes, UnitPrice ` +
 		`FROM dbo.Track ` +
 		`WHERE GenreId = @p1`
 	// run
-	logf(sqlstr, genreID)
-	rows, err := db.QueryContext(ctx, sqlstr, genreID)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// process
-	var res []*Track
-	for rows.Next() {
-		t := Track{
-			_exists: true,
-		}
-		// scan
-		if err := rows.Scan(&t.TrackID, &t.Name, &t.AlbumID, &t.MediaTypeID, &t.GenreID, &t.Composer, &t.Milliseconds, &t.Bytes, &t.UnitPrice); err != nil {
-			return nil, logerror(err)
-		}
-		res = append(res, &t)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scanTrack, sqlstr, genreID)
 }
 
-// TrackByMediaTypeID retrieves a row from 'dbo.Track' as a [Track].
+// TrackByMediaTypeID returns an iterator over the rows of 'dbo.Track' as [Track].
+// The iterator holds a connection until the loop ends. To run another query
+// for each row, read the rows with [Collect] first.
 //
 // Generated from index 'IFK_TrackMediaTypeId'.
-func TrackByMediaTypeID(ctx context.Context, db DB, mediaTypeID int) ([]*Track, error) {
+func TrackByMediaTypeID(ctx context.Context, db DB, mediaTypeID int) iter.Seq2[*Track, error] {
 	// query
 	const sqlstr = `SELECT ` +
 		`TrackId, Name, AlbumId, MediaTypeId, GenreId, Composer, Milliseconds, Bytes, UnitPrice ` +
 		`FROM dbo.Track ` +
 		`WHERE MediaTypeId = @p1`
 	// run
-	logf(sqlstr, mediaTypeID)
-	rows, err := db.QueryContext(ctx, sqlstr, mediaTypeID)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// process
-	var res []*Track
-	for rows.Next() {
-		t := Track{
-			_exists: true,
-		}
-		// scan
-		if err := rows.Scan(&t.TrackID, &t.Name, &t.AlbumID, &t.MediaTypeID, &t.GenreID, &t.Composer, &t.Milliseconds, &t.Bytes, &t.UnitPrice); err != nil {
-			return nil, logerror(err)
-		}
-		res = append(res, &t)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scanTrack, sqlstr, mediaTypeID)
 }
 
 // TrackByTrackID retrieves a row from 'dbo.Track' as a [Track].
@@ -249,14 +203,7 @@ func TrackByTrackID(ctx context.Context, db DB, trackID int) (*Track, error) {
 		`FROM dbo.Track ` +
 		`WHERE TrackId = @p1`
 	// run
-	logf(sqlstr, trackID)
-	t := Track{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, trackID).Scan(&t.TrackID, &t.Name, &t.AlbumID, &t.MediaTypeID, &t.GenreID, &t.Composer, &t.Milliseconds, &t.Bytes, &t.UnitPrice); err != nil {
-		return nil, logerror(err)
-	}
-	return &t, nil
+	return queryRow(ctx, db, scanTrack, sqlstr, trackID)
 }
 
 // Album returns the [Album] associated with the [Track]'s (AlbumID).

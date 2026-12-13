@@ -17,6 +17,16 @@ type HrEvent struct {
 	_exists, _deleted bool
 }
 
+// scanHrEvent reads a [HrEvent] from a row.
+func scanHrEvent(s rowScanner) (*HrEvent, error) {
+	var v HrEvent
+	if err := s.Scan(&v.EventID, &v.HappenedAt, &v.Kind, &v.Detail); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
+}
+
 // Exists returns true when the [HrEvent] exists in the database.
 func (he *HrEvent) Exists() bool {
 	return he._exists
@@ -143,12 +153,5 @@ func HrEventByEventID(ctx context.Context, db DB, eventID int) (*HrEvent, error)
 		`FROM hr_events ` +
 		`WHERE event_id = $1`
 	// run
-	logf(sqlstr, eventID)
-	he := HrEvent{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, eventID).Scan(&he.EventID, &he.HappenedAt, &he.Kind, &he.Detail); err != nil {
-		return nil, logerror(err)
-	}
-	return &he, nil
+	return queryRow(ctx, db, scanHrEvent, sqlstr, eventID)
 }

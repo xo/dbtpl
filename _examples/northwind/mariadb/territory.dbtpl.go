@@ -4,6 +4,7 @@ package mariadb
 
 import (
 	"context"
+	"iter"
 )
 
 // Territory represents a row from 'northwind.territories'.
@@ -13,6 +14,16 @@ type Territory struct {
 	RegionID             int    `json:"region_id"`             // region_id
 	// xo fields
 	_exists, _deleted bool
+}
+
+// scanTerritory reads a [Territory] from a row.
+func scanTerritory(s rowScanner) (*Territory, error) {
+	var v Territory
+	if err := s.Scan(&v.TerritoryID, &v.TerritoryDescription, &v.RegionID); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
 }
 
 // Exists returns true when the [Territory] exists in the database.
@@ -133,48 +144,22 @@ func TerritoryByTerritoryID(ctx context.Context, db DB, territoryID string) (*Te
 		`FROM northwind.territories ` +
 		`WHERE territory_id = ?`
 	// run
-	logf(sqlstr, territoryID)
-	t := Territory{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, territoryID).Scan(&t.TerritoryID, &t.TerritoryDescription, &t.RegionID); err != nil {
-		return nil, logerror(err)
-	}
-	return &t, nil
+	return queryRow(ctx, db, scanTerritory, sqlstr, territoryID)
 }
 
-// TerritoriesByRegionID retrieves a row from 'northwind.territories' as a [Territory].
+// TerritoriesByRegionID returns an iterator over the rows of 'northwind.territories' as [Territory].
+// The iterator holds a connection until the loop ends. To run another query
+// for each row, read the rows with [Collect] first.
 //
 // Generated from index 'fk_territories_region'.
-func TerritoriesByRegionID(ctx context.Context, db DB, regionID int) ([]*Territory, error) {
+func TerritoriesByRegionID(ctx context.Context, db DB, regionID int) iter.Seq2[*Territory, error] {
 	// query
 	const sqlstr = `SELECT ` +
 		`territory_id, territory_description, region_id ` +
 		`FROM northwind.territories ` +
 		`WHERE region_id = ?`
 	// run
-	logf(sqlstr, regionID)
-	rows, err := db.QueryContext(ctx, sqlstr, regionID)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// process
-	var res []*Territory
-	for rows.Next() {
-		t := Territory{
-			_exists: true,
-		}
-		// scan
-		if err := rows.Scan(&t.TerritoryID, &t.TerritoryDescription, &t.RegionID); err != nil {
-			return nil, logerror(err)
-		}
-		res = append(res, &t)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scanTerritory, sqlstr, regionID)
 }
 
 // Region returns the [Region] associated with the [Territory]'s (RegionID).

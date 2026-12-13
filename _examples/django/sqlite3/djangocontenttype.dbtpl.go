@@ -15,6 +15,16 @@ type DjangoContentType struct {
 	_exists, _deleted bool
 }
 
+// scanDjangoContentType reads a [DjangoContentType] from a row.
+func scanDjangoContentType(s rowScanner) (*DjangoContentType, error) {
+	var v DjangoContentType
+	if err := s.Scan(&v.ID, &v.AppLabel, &v.Model); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
+}
+
 // Exists returns true when the [DjangoContentType] exists in the database.
 func (dct *DjangoContentType) Exists() bool {
 	return dct._exists
@@ -141,14 +151,7 @@ func DjangoContentTypeByAppLabelModel(ctx context.Context, db DB, appLabel, mode
 		`FROM django_content_type ` +
 		`WHERE app_label = $1 AND model = $2`
 	// run
-	logf(sqlstr, appLabel, model)
-	dct := DjangoContentType{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, appLabel, model).Scan(&dct.ID, &dct.AppLabel, &dct.Model); err != nil {
-		return nil, logerror(err)
-	}
-	return &dct, nil
+	return queryRow(ctx, db, scanDjangoContentType, sqlstr, appLabel, model)
 }
 
 // DjangoContentTypeByID retrieves a row from 'django_content_type' as a [DjangoContentType].
@@ -161,12 +164,5 @@ func DjangoContentTypeByID(ctx context.Context, db DB, id int) (*DjangoContentTy
 		`FROM django_content_type ` +
 		`WHERE id = $1`
 	// run
-	logf(sqlstr, id)
-	dct := DjangoContentType{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, id).Scan(&dct.ID, &dct.AppLabel, &dct.Model); err != nil {
-		return nil, logerror(err)
-	}
-	return &dct, nil
+	return queryRow(ctx, db, scanDjangoContentType, sqlstr, id)
 }

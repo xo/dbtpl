@@ -4,6 +4,7 @@ package sqlserver
 
 import (
 	"context"
+	"iter"
 )
 
 // OrderDetail represents a row from 'dbo.order_details'.
@@ -15,6 +16,16 @@ type OrderDetail struct {
 	Discount  float32 `json:"Discount"`  // Discount
 	// xo fields
 	_exists, _deleted bool
+}
+
+// scanOrderDetail reads a [OrderDetail] from a row.
+func scanOrderDetail(s rowScanner) (*OrderDetail, error) {
+	var v OrderDetail
+	if err := s.Scan(&v.OrderID, &v.ProductID, &v.UnitPrice, &v.Quantity, &v.Discount); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
 }
 
 // Exists returns true when the [OrderDetail] exists in the database.
@@ -132,38 +143,19 @@ func (od *OrderDetail) Delete(ctx context.Context, db DB) error {
 	return nil
 }
 
-// OrderDetailsByOrderID retrieves a row from 'dbo.order_details' as a [OrderDetail].
+// OrderDetailsByOrderID returns an iterator over the rows of 'dbo.order_details' as [OrderDetail].
+// The iterator holds a connection until the loop ends. To run another query
+// for each row, read the rows with [Collect] first.
 //
 // Generated from index 'OrderID'.
-func OrderDetailsByOrderID(ctx context.Context, db DB, orderID int) ([]*OrderDetail, error) {
+func OrderDetailsByOrderID(ctx context.Context, db DB, orderID int) iter.Seq2[*OrderDetail, error] {
 	// query
 	const sqlstr = `SELECT ` +
 		`OrderID, ProductID, UnitPrice, Quantity, Discount ` +
 		`FROM dbo.order_details ` +
 		`WHERE OrderID = @p1`
 	// run
-	logf(sqlstr, orderID)
-	rows, err := db.QueryContext(ctx, sqlstr, orderID)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// process
-	var res []*OrderDetail
-	for rows.Next() {
-		od := OrderDetail{
-			_exists: true,
-		}
-		// scan
-		if err := rows.Scan(&od.OrderID, &od.ProductID, &od.UnitPrice, &od.Quantity, &od.Discount); err != nil {
-			return nil, logerror(err)
-		}
-		res = append(res, &od)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scanOrderDetail, sqlstr, orderID)
 }
 
 // OrderDetailByOrderIDProductID retrieves a row from 'dbo.order_details' as a [OrderDetail].
@@ -176,48 +168,22 @@ func OrderDetailByOrderIDProductID(ctx context.Context, db DB, orderID, productI
 		`FROM dbo.order_details ` +
 		`WHERE OrderID = @p1 AND ProductID = @p2`
 	// run
-	logf(sqlstr, orderID, productID)
-	od := OrderDetail{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, orderID, productID).Scan(&od.OrderID, &od.ProductID, &od.UnitPrice, &od.Quantity, &od.Discount); err != nil {
-		return nil, logerror(err)
-	}
-	return &od, nil
+	return queryRow(ctx, db, scanOrderDetail, sqlstr, orderID, productID)
 }
 
-// OrderDetailsByProductID retrieves a row from 'dbo.order_details' as a [OrderDetail].
+// OrderDetailsByProductID returns an iterator over the rows of 'dbo.order_details' as [OrderDetail].
+// The iterator holds a connection until the loop ends. To run another query
+// for each row, read the rows with [Collect] first.
 //
 // Generated from index 'ProductID'.
-func OrderDetailsByProductID(ctx context.Context, db DB, productID int) ([]*OrderDetail, error) {
+func OrderDetailsByProductID(ctx context.Context, db DB, productID int) iter.Seq2[*OrderDetail, error] {
 	// query
 	const sqlstr = `SELECT ` +
 		`OrderID, ProductID, UnitPrice, Quantity, Discount ` +
 		`FROM dbo.order_details ` +
 		`WHERE ProductID = @p1`
 	// run
-	logf(sqlstr, productID)
-	rows, err := db.QueryContext(ctx, sqlstr, productID)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// process
-	var res []*OrderDetail
-	for rows.Next() {
-		od := OrderDetail{
-			_exists: true,
-		}
-		// scan
-		if err := rows.Scan(&od.OrderID, &od.ProductID, &od.UnitPrice, &od.Quantity, &od.Discount); err != nil {
-			return nil, logerror(err)
-		}
-		res = append(res, &od)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scanOrderDetail, sqlstr, productID)
 }
 
 // Order returns the [Order] associated with the [OrderDetail]'s (OrderID).

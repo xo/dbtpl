@@ -13,6 +13,15 @@ type AUniqueIndexComposite struct {
 	AKey2 sql.NullInt64 `json:"a_key2"` // a_key2
 }
 
+// scanAUniqueIndexComposite reads a [AUniqueIndexComposite] from a row.
+func scanAUniqueIndexComposite(s rowScanner) (*AUniqueIndexComposite, error) {
+	var v AUniqueIndexComposite
+	if err := s.Scan(&v.AKey1, &v.AKey2); err != nil {
+		return nil, err
+	}
+	return &v, nil
+}
+
 // AUniqueIndexCompositeByAKey1AKey2 retrieves a row from 'public.a_unique_index_composite' as a [AUniqueIndexComposite].
 //
 // Generated from index 'a_unique_index_composite_a_key1_a_key2_key'.
@@ -23,10 +32,5 @@ func AUniqueIndexCompositeByAKey1AKey2(ctx context.Context, db DB, aKey1, aKey2 
 		`FROM public.a_unique_index_composite ` +
 		`WHERE a_key1 = $1 AND a_key2 = $2`
 	// run
-	logf(sqlstr, aKey1, aKey2)
-	auic := AUniqueIndexComposite{}
-	if err := db.QueryRowContext(ctx, sqlstr, aKey1, aKey2).Scan(&auic.AKey1, &auic.AKey2); err != nil {
-		return nil, logerror(err)
-	}
-	return &auic, nil
+	return queryRow(ctx, db, scanAUniqueIndexComposite, sqlstr, aKey1, aKey2)
 }

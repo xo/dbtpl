@@ -5,6 +5,7 @@ package duckdb
 import (
 	"context"
 	"database/sql"
+	"iter"
 )
 
 // Order represents a row from 'main.orders'.
@@ -25,6 +26,16 @@ type Order struct {
 	ShipCountry    sql.NullString  `json:"ship_country"`     // ship_country
 	// xo fields
 	_exists, _deleted bool
+}
+
+// scanOrder reads a [Order] from a row.
+func scanOrder(s rowScanner) (*Order, error) {
+	var v Order
+	if err := s.Scan(&v.OrderID, &v.CustomerID, &v.EmployeeID, &v.OrderDate, &v.RequiredDate, &v.ShippedDate, &v.ShipVia, &v.Freight, &v.ShipName, &v.ShipAddress, &v.ShipCity, &v.ShipRegion, &v.ShipPostalCode, &v.ShipCountry); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
 }
 
 // Exists returns true when the [Order] exists in the database.
@@ -136,106 +147,49 @@ func (o *Order) Delete(ctx context.Context, db DB) error {
 	return nil
 }
 
-// OrdersByCustomerID retrieves a row from 'main.orders' as a [Order].
+// OrdersByCustomerID returns an iterator over the rows of 'main.orders' as [Order].
+// The iterator holds a connection until the loop ends. To run another query
+// for each row, read the rows with [Collect] first.
 //
 // Generated from index 'orders_customer_id_idx'.
-func OrdersByCustomerID(ctx context.Context, db DB, customerID sql.NullString) ([]*Order, error) {
+func OrdersByCustomerID(ctx context.Context, db DB, customerID sql.NullString) iter.Seq2[*Order, error] {
 	// query
 	const sqlstr = `SELECT ` +
 		`order_id, customer_id, employee_id, order_date, required_date, shipped_date, ship_via, freight, ship_name, ship_address, ship_city, ship_region, ship_postal_code, ship_country ` +
 		`FROM main.orders ` +
 		`WHERE customer_id = ?`
 	// run
-	logf(sqlstr, customerID)
-	rows, err := db.QueryContext(ctx, sqlstr, customerID)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// process
-	var res []*Order
-	for rows.Next() {
-		o := Order{
-			_exists: true,
-		}
-		// scan
-		if err := rows.Scan(&o.OrderID, &o.CustomerID, &o.EmployeeID, &o.OrderDate, &o.RequiredDate, &o.ShippedDate, &o.ShipVia, &o.Freight, &o.ShipName, &o.ShipAddress, &o.ShipCity, &o.ShipRegion, &o.ShipPostalCode, &o.ShipCountry); err != nil {
-			return nil, logerror(err)
-		}
-		res = append(res, &o)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scanOrder, sqlstr, customerID)
 }
 
-// OrdersByEmployeeID retrieves a row from 'main.orders' as a [Order].
+// OrdersByEmployeeID returns an iterator over the rows of 'main.orders' as [Order].
+// The iterator holds a connection until the loop ends. To run another query
+// for each row, read the rows with [Collect] first.
 //
 // Generated from index 'orders_employee_id_idx'.
-func OrdersByEmployeeID(ctx context.Context, db DB, employeeID sql.NullInt64) ([]*Order, error) {
+func OrdersByEmployeeID(ctx context.Context, db DB, employeeID sql.NullInt64) iter.Seq2[*Order, error] {
 	// query
 	const sqlstr = `SELECT ` +
 		`order_id, customer_id, employee_id, order_date, required_date, shipped_date, ship_via, freight, ship_name, ship_address, ship_city, ship_region, ship_postal_code, ship_country ` +
 		`FROM main.orders ` +
 		`WHERE employee_id = ?`
 	// run
-	logf(sqlstr, employeeID)
-	rows, err := db.QueryContext(ctx, sqlstr, employeeID)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// process
-	var res []*Order
-	for rows.Next() {
-		o := Order{
-			_exists: true,
-		}
-		// scan
-		if err := rows.Scan(&o.OrderID, &o.CustomerID, &o.EmployeeID, &o.OrderDate, &o.RequiredDate, &o.ShippedDate, &o.ShipVia, &o.Freight, &o.ShipName, &o.ShipAddress, &o.ShipCity, &o.ShipRegion, &o.ShipPostalCode, &o.ShipCountry); err != nil {
-			return nil, logerror(err)
-		}
-		res = append(res, &o)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scanOrder, sqlstr, employeeID)
 }
 
-// OrdersByOrderDate retrieves a row from 'main.orders' as a [Order].
+// OrdersByOrderDate returns an iterator over the rows of 'main.orders' as [Order].
+// The iterator holds a connection until the loop ends. To run another query
+// for each row, read the rows with [Collect] first.
 //
 // Generated from index 'orders_order_date_idx'.
-func OrdersByOrderDate(ctx context.Context, db DB, orderDate sql.NullTime) ([]*Order, error) {
+func OrdersByOrderDate(ctx context.Context, db DB, orderDate sql.NullTime) iter.Seq2[*Order, error] {
 	// query
 	const sqlstr = `SELECT ` +
 		`order_id, customer_id, employee_id, order_date, required_date, shipped_date, ship_via, freight, ship_name, ship_address, ship_city, ship_region, ship_postal_code, ship_country ` +
 		`FROM main.orders ` +
 		`WHERE order_date = ?`
 	// run
-	logf(sqlstr, orderDate)
-	rows, err := db.QueryContext(ctx, sqlstr, orderDate)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// process
-	var res []*Order
-	for rows.Next() {
-		o := Order{
-			_exists: true,
-		}
-		// scan
-		if err := rows.Scan(&o.OrderID, &o.CustomerID, &o.EmployeeID, &o.OrderDate, &o.RequiredDate, &o.ShippedDate, &o.ShipVia, &o.Freight, &o.ShipName, &o.ShipAddress, &o.ShipCity, &o.ShipRegion, &o.ShipPostalCode, &o.ShipCountry); err != nil {
-			return nil, logerror(err)
-		}
-		res = append(res, &o)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scanOrder, sqlstr, orderDate)
 }
 
 // OrderByOrderID retrieves a row from 'main.orders' as a [Order].
@@ -248,116 +202,52 @@ func OrderByOrderID(ctx context.Context, db DB, orderID int) (*Order, error) {
 		`FROM main.orders ` +
 		`WHERE order_id = ?`
 	// run
-	logf(sqlstr, orderID)
-	o := Order{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, orderID).Scan(&o.OrderID, &o.CustomerID, &o.EmployeeID, &o.OrderDate, &o.RequiredDate, &o.ShippedDate, &o.ShipVia, &o.Freight, &o.ShipName, &o.ShipAddress, &o.ShipCity, &o.ShipRegion, &o.ShipPostalCode, &o.ShipCountry); err != nil {
-		return nil, logerror(err)
-	}
-	return &o, nil
+	return queryRow(ctx, db, scanOrder, sqlstr, orderID)
 }
 
-// OrdersByShipPostalCode retrieves a row from 'main.orders' as a [Order].
+// OrdersByShipPostalCode returns an iterator over the rows of 'main.orders' as [Order].
+// The iterator holds a connection until the loop ends. To run another query
+// for each row, read the rows with [Collect] first.
 //
 // Generated from index 'orders_ship_postal_code_idx'.
-func OrdersByShipPostalCode(ctx context.Context, db DB, shipPostalCode sql.NullString) ([]*Order, error) {
+func OrdersByShipPostalCode(ctx context.Context, db DB, shipPostalCode sql.NullString) iter.Seq2[*Order, error] {
 	// query
 	const sqlstr = `SELECT ` +
 		`order_id, customer_id, employee_id, order_date, required_date, shipped_date, ship_via, freight, ship_name, ship_address, ship_city, ship_region, ship_postal_code, ship_country ` +
 		`FROM main.orders ` +
 		`WHERE ship_postal_code = ?`
 	// run
-	logf(sqlstr, shipPostalCode)
-	rows, err := db.QueryContext(ctx, sqlstr, shipPostalCode)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// process
-	var res []*Order
-	for rows.Next() {
-		o := Order{
-			_exists: true,
-		}
-		// scan
-		if err := rows.Scan(&o.OrderID, &o.CustomerID, &o.EmployeeID, &o.OrderDate, &o.RequiredDate, &o.ShippedDate, &o.ShipVia, &o.Freight, &o.ShipName, &o.ShipAddress, &o.ShipCity, &o.ShipRegion, &o.ShipPostalCode, &o.ShipCountry); err != nil {
-			return nil, logerror(err)
-		}
-		res = append(res, &o)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scanOrder, sqlstr, shipPostalCode)
 }
 
-// OrdersByShippedDate retrieves a row from 'main.orders' as a [Order].
+// OrdersByShippedDate returns an iterator over the rows of 'main.orders' as [Order].
+// The iterator holds a connection until the loop ends. To run another query
+// for each row, read the rows with [Collect] first.
 //
 // Generated from index 'orders_shipped_date_idx'.
-func OrdersByShippedDate(ctx context.Context, db DB, shippedDate sql.NullTime) ([]*Order, error) {
+func OrdersByShippedDate(ctx context.Context, db DB, shippedDate sql.NullTime) iter.Seq2[*Order, error] {
 	// query
 	const sqlstr = `SELECT ` +
 		`order_id, customer_id, employee_id, order_date, required_date, shipped_date, ship_via, freight, ship_name, ship_address, ship_city, ship_region, ship_postal_code, ship_country ` +
 		`FROM main.orders ` +
 		`WHERE shipped_date = ?`
 	// run
-	logf(sqlstr, shippedDate)
-	rows, err := db.QueryContext(ctx, sqlstr, shippedDate)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// process
-	var res []*Order
-	for rows.Next() {
-		o := Order{
-			_exists: true,
-		}
-		// scan
-		if err := rows.Scan(&o.OrderID, &o.CustomerID, &o.EmployeeID, &o.OrderDate, &o.RequiredDate, &o.ShippedDate, &o.ShipVia, &o.Freight, &o.ShipName, &o.ShipAddress, &o.ShipCity, &o.ShipRegion, &o.ShipPostalCode, &o.ShipCountry); err != nil {
-			return nil, logerror(err)
-		}
-		res = append(res, &o)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scanOrder, sqlstr, shippedDate)
 }
 
-// OrdersByShipVia retrieves a row from 'main.orders' as a [Order].
+// OrdersByShipVia returns an iterator over the rows of 'main.orders' as [Order].
+// The iterator holds a connection until the loop ends. To run another query
+// for each row, read the rows with [Collect] first.
 //
 // Generated from index 'orders_shippers_orders_idx'.
-func OrdersByShipVia(ctx context.Context, db DB, shipVia sql.NullInt64) ([]*Order, error) {
+func OrdersByShipVia(ctx context.Context, db DB, shipVia sql.NullInt64) iter.Seq2[*Order, error] {
 	// query
 	const sqlstr = `SELECT ` +
 		`order_id, customer_id, employee_id, order_date, required_date, shipped_date, ship_via, freight, ship_name, ship_address, ship_city, ship_region, ship_postal_code, ship_country ` +
 		`FROM main.orders ` +
 		`WHERE ship_via = ?`
 	// run
-	logf(sqlstr, shipVia)
-	rows, err := db.QueryContext(ctx, sqlstr, shipVia)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// process
-	var res []*Order
-	for rows.Next() {
-		o := Order{
-			_exists: true,
-		}
-		// scan
-		if err := rows.Scan(&o.OrderID, &o.CustomerID, &o.EmployeeID, &o.OrderDate, &o.RequiredDate, &o.ShippedDate, &o.ShipVia, &o.Freight, &o.ShipName, &o.ShipAddress, &o.ShipCity, &o.ShipRegion, &o.ShipPostalCode, &o.ShipCountry); err != nil {
-			return nil, logerror(err)
-		}
-		res = append(res, &o)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scanOrder, sqlstr, shipVia)
 }
 
 // Customer returns the [Customer] associated with the [Order]'s (CustomerID).

@@ -18,6 +18,16 @@ type DjangoMigration struct {
 	_exists, _deleted bool
 }
 
+// scanDjangoMigration reads a [DjangoMigration] from a row.
+func scanDjangoMigration(s rowScanner) (*DjangoMigration, error) {
+	var v DjangoMigration
+	if err := s.Scan(&v.ID, &v.App, &v.Name, &v.Applied); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
+}
+
 // Exists returns true when the [DjangoMigration] exists in the database.
 func (dm *DjangoMigration) Exists() bool {
 	return dm._exists
@@ -158,12 +168,5 @@ func DjangoMigrationByID(ctx context.Context, db DB, id int64) (*DjangoMigration
 		`FROM django.django_migrations ` +
 		`WHERE id = @p1`
 	// run
-	logf(sqlstr, id)
-	dm := DjangoMigration{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, id).Scan(&dm.ID, &dm.App, &dm.Name, &dm.Applied); err != nil {
-		return nil, logerror(err)
-	}
-	return &dm, nil
+	return queryRow(ctx, db, scanDjangoMigration, sqlstr, id)
 }

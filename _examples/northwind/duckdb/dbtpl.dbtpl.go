@@ -7,6 +7,7 @@ import (
 	"database/sql"
 	"fmt"
 	"io"
+	"iter"
 )
 
 var (
@@ -75,6 +76,68 @@ type DB interface {
 	ExecContext(context.Context, string, ...any) (sql.Result, error)
 	QueryContext(context.Context, string, ...any) (*sql.Rows, error)
 	QueryRowContext(context.Context, string, ...any) *sql.Row
+}
+
+// rowScanner is a [sql.Row] or a [sql.Rows].
+type rowScanner interface {
+	Scan(...any) error
+}
+
+// queryRows returns an iterator over the rows of sqlstr, which scan reads.
+//
+// The query runs when a loop over the iterator starts, and again for each new
+// loop. The iterator holds a connection until the loop ends. A break, a
+// return or a panic in the loop releases it. Do not run another query on db
+// inside the loop, because it needs a second connection: read the rows with
+// [Collect] first. An error is yielded once, with a nil row, and ends the
+// loop.
+func queryRows[T any](ctx context.Context, db DB, scan func(rowScanner) (*T, error), sqlstr string, args ...any) iter.Seq2[*T, error] {
+	return func(yield func(*T, error) bool) {
+		logf(sqlstr, args...)
+		rows, err := db.QueryContext(ctx, sqlstr, args...)
+		if err != nil {
+			yield(nil, logerror(err))
+			return
+		}
+		defer rows.Close()
+		for rows.Next() {
+			v, err := scan(rows)
+			if err != nil {
+				yield(nil, logerror(err))
+				return
+			}
+			if !yield(v, nil) {
+				return
+			}
+		}
+		if err := rows.Err(); err != nil {
+			yield(nil, logerror(err))
+		}
+	}
+}
+
+// queryRow reads the first row of sqlstr with scan. When there is no row,
+// the error is [sql.ErrNoRows].
+func queryRow[T any](ctx context.Context, db DB, scan func(rowScanner) (*T, error), sqlstr string, args ...any) (*T, error) {
+	logf(sqlstr, args...)
+	v, err := scan(db.QueryRowContext(ctx, sqlstr, args...))
+	if err != nil {
+		return nil, logerror(err)
+	}
+	return v, nil
+}
+
+// Collect reads all the rows of seq into a slice, and releases the connection
+// before it returns. When a row fails, it returns a nil slice and the error.
+func Collect[T any](seq iter.Seq2[T, error]) ([]T, error) {
+	var res []T
+	for v, err := range seq {
+		if err != nil {
+			return nil, err
+		}
+		res = append(res, v)
+	}
+	return res, nil
 }
 
 // Error is an error.

@@ -5,6 +5,7 @@ package mariadb
 import (
 	"context"
 	"database/sql"
+	"iter"
 	"time"
 )
 
@@ -21,6 +22,16 @@ type Invoice struct {
 	Total             float64        `json:"Total"`             // Total
 	// xo fields
 	_exists, _deleted bool
+}
+
+// scanInvoice reads a [Invoice] from a row.
+func scanInvoice(s rowScanner) (*Invoice, error) {
+	var v Invoice
+	if err := s.Scan(&v.InvoiceID, &v.CustomerID, &v.InvoiceDate, &v.BillingAddress, &v.BillingCity, &v.BillingState, &v.BillingCountry, &v.BillingPostalCode, &v.Total); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
 }
 
 // Exists returns true when the [Invoice] exists in the database.
@@ -131,38 +142,19 @@ func (i *Invoice) Delete(ctx context.Context, db DB) error {
 	return nil
 }
 
-// InvoiceByCustomerID retrieves a row from 'chinook.Invoice' as a [Invoice].
+// InvoiceByCustomerID returns an iterator over the rows of 'chinook.Invoice' as [Invoice].
+// The iterator holds a connection until the loop ends. To run another query
+// for each row, read the rows with [Collect] first.
 //
 // Generated from index 'IFK_InvoiceCustomerId'.
-func InvoiceByCustomerID(ctx context.Context, db DB, customerID int) ([]*Invoice, error) {
+func InvoiceByCustomerID(ctx context.Context, db DB, customerID int) iter.Seq2[*Invoice, error] {
 	// query
 	const sqlstr = `SELECT ` +
 		`InvoiceId, CustomerId, InvoiceDate, BillingAddress, BillingCity, BillingState, BillingCountry, BillingPostalCode, Total ` +
 		`FROM chinook.Invoice ` +
 		`WHERE CustomerId = ?`
 	// run
-	logf(sqlstr, customerID)
-	rows, err := db.QueryContext(ctx, sqlstr, customerID)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// process
-	var res []*Invoice
-	for rows.Next() {
-		i := Invoice{
-			_exists: true,
-		}
-		// scan
-		if err := rows.Scan(&i.InvoiceID, &i.CustomerID, &i.InvoiceDate, &i.BillingAddress, &i.BillingCity, &i.BillingState, &i.BillingCountry, &i.BillingPostalCode, &i.Total); err != nil {
-			return nil, logerror(err)
-		}
-		res = append(res, &i)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scanInvoice, sqlstr, customerID)
 }
 
 // InvoiceByInvoiceID retrieves a row from 'chinook.Invoice' as a [Invoice].
@@ -175,14 +167,7 @@ func InvoiceByInvoiceID(ctx context.Context, db DB, invoiceID int) (*Invoice, er
 		`FROM chinook.Invoice ` +
 		`WHERE InvoiceId = ?`
 	// run
-	logf(sqlstr, invoiceID)
-	i := Invoice{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, invoiceID).Scan(&i.InvoiceID, &i.CustomerID, &i.InvoiceDate, &i.BillingAddress, &i.BillingCity, &i.BillingState, &i.BillingCountry, &i.BillingPostalCode, &i.Total); err != nil {
-		return nil, logerror(err)
-	}
-	return &i, nil
+	return queryRow(ctx, db, scanInvoice, sqlstr, invoiceID)
 }
 
 // Customer returns the [Customer] associated with the [Invoice]'s (CustomerID).

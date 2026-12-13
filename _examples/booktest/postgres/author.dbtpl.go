@@ -5,6 +5,7 @@ package postgres
 
 import (
 	"context"
+	"iter"
 )
 
 // Author represents a row from 'public.authors'.
@@ -13,6 +14,16 @@ type Author struct {
 	Name     string `json:"name"`      // name
 	// xo fields
 	_exists, _deleted bool
+}
+
+// scanAuthor reads a [Author] from a row.
+func scanAuthor(s rowScanner) (*Author, error) {
+	var v Author
+	if err := s.Scan(&v.AuthorID, &v.Name); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
 }
 
 // Exists returns true when the [Author] exists in the database.
@@ -124,38 +135,19 @@ func (a *Author) Delete(ctx context.Context, db DB) error {
 	return nil
 }
 
-// AuthorsByName retrieves a row from 'public.authors' as a [Author].
+// AuthorsByName returns an iterator over the rows of 'public.authors' as [Author].
+// The iterator holds a connection until the loop ends. To run another query
+// for each row, read the rows with [Collect] first.
 //
 // Generated from index 'authors_name_idx'.
-func AuthorsByName(ctx context.Context, db DB, name string) ([]*Author, error) {
+func AuthorsByName(ctx context.Context, db DB, name string) iter.Seq2[*Author, error] {
 	// query
 	const sqlstr = `SELECT ` +
 		`author_id, name ` +
 		`FROM public.authors ` +
 		`WHERE name = $1`
 	// run
-	logf(sqlstr, name)
-	rows, err := db.QueryContext(ctx, sqlstr, name)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// process
-	var res []*Author
-	for rows.Next() {
-		a := Author{
-			_exists: true,
-		}
-		// scan
-		if err := rows.Scan(&a.AuthorID, &a.Name); err != nil {
-			return nil, logerror(err)
-		}
-		res = append(res, &a)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scanAuthor, sqlstr, name)
 }
 
 // AuthorByAuthorID retrieves a row from 'public.authors' as a [Author].
@@ -168,12 +160,5 @@ func AuthorByAuthorID(ctx context.Context, db DB, authorID int) (*Author, error)
 		`FROM public.authors ` +
 		`WHERE author_id = $1`
 	// run
-	logf(sqlstr, authorID)
-	a := Author{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, authorID).Scan(&a.AuthorID, &a.Name); err != nil {
-		return nil, logerror(err)
-	}
-	return &a, nil
+	return queryRow(ctx, db, scanAuthor, sqlstr, authorID)
 }

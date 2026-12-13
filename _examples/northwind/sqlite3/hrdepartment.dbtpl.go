@@ -5,6 +5,7 @@ package sqlite3
 import (
 	"context"
 	"database/sql"
+	"iter"
 )
 
 // HrDepartment represents a row from 'hr_departments'.
@@ -29,6 +30,16 @@ type HrDepartment struct {
 	UpdatedAt        *Time           `json:"updated_at"`         // updated_at
 	// xo fields
 	_exists, _deleted bool
+}
+
+// scanHrDepartment reads a [HrDepartment] from a row.
+func scanHrDepartment(s rowScanner) (*HrDepartment, error) {
+	var v HrDepartment
+	if err := s.Scan(&v.DepartmentID, &v.Code, &v.Name, &v.Budget, &v.HeadCount, &v.CostPerHead, &v.IsActive, &v.Tags, &v.Settings, &v.OfficeStreet, &v.OfficeCity, &v.OfficePostalCode, &v.OfficeCountry, &v.Network, &v.OpenedOn, &v.ReviewEvery, &v.CreatedAt, &v.UpdatedAt); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
 }
 
 // Exists returns true when the [HrDepartment] exists in the database.
@@ -147,38 +158,19 @@ func (hd *HrDepartment) Delete(ctx context.Context, db DB) error {
 	return nil
 }
 
-// HrDepartmentsByName retrieves a row from 'hr_departments' as a [HrDepartment].
+// HrDepartmentsByName returns an iterator over the rows of 'hr_departments' as [HrDepartment].
+// The iterator holds a connection until the loop ends. To run another query
+// for each row, read the rows with [Collect] first.
 //
 // Generated from index 'hr_departments_active_idx'.
-func HrDepartmentsByName(ctx context.Context, db DB, name string) ([]*HrDepartment, error) {
+func HrDepartmentsByName(ctx context.Context, db DB, name string) iter.Seq2[*HrDepartment, error] {
 	// query
 	const sqlstr = `SELECT ` +
 		`department_id, code, name, budget, head_count, cost_per_head, is_active, tags, settings, office_street, office_city, office_postal_code, office_country, network, opened_on, review_every, created_at, updated_at ` +
 		`FROM hr_departments ` +
 		`WHERE name = $1`
 	// run
-	logf(sqlstr, name)
-	rows, err := db.QueryContext(ctx, sqlstr, name)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// process
-	var res []*HrDepartment
-	for rows.Next() {
-		hd := HrDepartment{
-			_exists: true,
-		}
-		// scan
-		if err := rows.Scan(&hd.DepartmentID, &hd.Code, &hd.Name, &hd.Budget, &hd.HeadCount, &hd.CostPerHead, &hd.IsActive, &hd.Tags, &hd.Settings, &hd.OfficeStreet, &hd.OfficeCity, &hd.OfficePostalCode, &hd.OfficeCountry, &hd.Network, &hd.OpenedOn, &hd.ReviewEvery, &hd.CreatedAt, &hd.UpdatedAt); err != nil {
-			return nil, logerror(err)
-		}
-		res = append(res, &hd)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scanHrDepartment, sqlstr, name)
 }
 
 // HrDepartmentByDepartmentID retrieves a row from 'hr_departments' as a [HrDepartment].
@@ -191,14 +183,7 @@ func HrDepartmentByDepartmentID(ctx context.Context, db DB, departmentID int) (*
 		`FROM hr_departments ` +
 		`WHERE department_id = $1`
 	// run
-	logf(sqlstr, departmentID)
-	hd := HrDepartment{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, departmentID).Scan(&hd.DepartmentID, &hd.Code, &hd.Name, &hd.Budget, &hd.HeadCount, &hd.CostPerHead, &hd.IsActive, &hd.Tags, &hd.Settings, &hd.OfficeStreet, &hd.OfficeCity, &hd.OfficePostalCode, &hd.OfficeCountry, &hd.Network, &hd.OpenedOn, &hd.ReviewEvery, &hd.CreatedAt, &hd.UpdatedAt); err != nil {
-		return nil, logerror(err)
-	}
-	return &hd, nil
+	return queryRow(ctx, db, scanHrDepartment, sqlstr, departmentID)
 }
 
 // HrDepartmentByCode retrieves a row from 'hr_departments' as a [HrDepartment].
@@ -211,12 +196,5 @@ func HrDepartmentByCode(ctx context.Context, db DB, code string) (*HrDepartment,
 		`FROM hr_departments ` +
 		`WHERE code = $1`
 	// run
-	logf(sqlstr, code)
-	hd := HrDepartment{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, code).Scan(&hd.DepartmentID, &hd.Code, &hd.Name, &hd.Budget, &hd.HeadCount, &hd.CostPerHead, &hd.IsActive, &hd.Tags, &hd.Settings, &hd.OfficeStreet, &hd.OfficeCity, &hd.OfficePostalCode, &hd.OfficeCountry, &hd.Network, &hd.OpenedOn, &hd.ReviewEvery, &hd.CreatedAt, &hd.UpdatedAt); err != nil {
-		return nil, logerror(err)
-	}
-	return &hd, nil
+	return queryRow(ctx, db, scanHrDepartment, sqlstr, code)
 }

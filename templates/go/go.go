@@ -489,6 +489,11 @@ func emitSchema(ctx context.Context, schema xo.Schema, emit func(xo.Template)) e
 		if err != nil {
 			return err
 		}
+		if i >= len(schema.Tables) {
+			table.View, table.AllFunc = true, "All"+camelExport(t.Name)
+			taken[table.AllFunc] = true
+		}
+		table.Scan = table.View || len(t.Indexes) != 0
 		converted[i], taken[table.GoName] = table, true
 	}
 	for _, e := range schema.Enums {
@@ -993,6 +998,7 @@ func (f *Funcs) FuncMap() template.FuncMap {
 		"foreign_key_guard":   f.foreign_key_guard,
 		"foreign_key":         f.foreign_key_none,
 		"db":                  f.db,
+		"query_call":          f.query_call,
 		"db_prefix":           f.db_prefix,
 		"db_update":           f.db_update,
 		"db_named":            f.db_named,
@@ -1137,6 +1143,9 @@ func (f *Funcs) func_name_none(v any) string {
 	case Query:
 		return x.Name
 	case Table:
+		if x.View {
+			return x.AllFunc
+		}
 		return x.GoName
 	case ForeignKey:
 		return x.GoName
@@ -1166,6 +1175,9 @@ func (f *Funcs) func_name_context(v any) string {
 	case Query:
 		return nameContext(f.context_both(), x.Name)
 	case Table:
+		if x.View {
+			return nameContext(f.context_both(), x.AllFunc)
+		}
 		return nameContext(f.context_both(), x.GoName)
 	case ForeignKey:
 		return nameContext(f.context_both(), x.GoName)
@@ -1184,6 +1196,8 @@ func (f *Funcs) func_name_context(v any) string {
 // funcfn builds a func definition.
 func (f *Funcs) funcfn(name string, context bool, v any) string {
 	var p, r []string
+	// seq is the type of the rows of a func that returns an iterator
+	var seq string
 	if context {
 		p = append(p, "ctx context.Context")
 	}
@@ -1205,7 +1219,7 @@ func (f *Funcs) funcfn(name string, context bool, v any) string {
 		case x.One:
 			r = append(r, "*"+x.Type.GoName)
 		default:
-			r = append(r, "[]*"+x.Type.GoName)
+			seq = x.Type.GoName
 		}
 	case Proc:
 		// params
@@ -1213,7 +1227,7 @@ func (f *Funcs) funcfn(name string, context bool, v any) string {
 		// returns
 		switch {
 		case x.Table:
-			r = append(r, "[]*"+f.result_name(x))
+			seq = f.result_name(x)
 		case !x.Void:
 			for _, ret := range x.Returns {
 				r = append(r, f.typefn(ret.Type))
@@ -1223,13 +1237,19 @@ func (f *Funcs) funcfn(name string, context bool, v any) string {
 		// params
 		p = append(p, f.params(x.Fields, true))
 		// returns
-		rt := "*" + x.Table.GoName
 		if !x.IsUnique {
-			rt = "[]" + rt
+			seq = x.Table.GoName
+			break
 		}
-		r = append(r, rt)
+		r = append(r, "*"+x.Table.GoName)
+	case Table:
+		// the func that reads all the rows of a view
+		seq = x.GoName
 	default:
 		return fmt.Sprintf("[[ UNSUPPORTED TYPE 3: %T ]]", v)
+	}
+	if seq != "" {
+		return fmt.Sprintf("func %s(%s) iter.Seq2[*%s, error]", name, strings.Join(p, ", "), seq)
 	}
 	r = append(r, "error")
 	return fmt.Sprintf("func %s(%s) (%s)", name, strings.Join(p, ", "), strings.Join(r, ", "))
@@ -1359,6 +1379,34 @@ func (f *Funcs) db(name string, v ...any) string {
 	}
 	p = append(p, "sqlstr")
 	return fmt.Sprintf("db.%s(%s)", name, f.names("", append(p, v...)...))
+}
+
+// query_call generates a call of fn, which is queryRows or queryRow, that
+// reads the rows of sqlstr with the func scan and the params of v.
+func (f *Funcs) query_call(fn, scan string, v any) string {
+	var p []string
+	if f.contextfn() {
+		p = append(p, "ctx")
+	}
+	p = append(p, "db", scan, "sqlstr")
+	switch x := v.(type) {
+	case Index:
+		p = append(p, f.params(x.Fields, false))
+	case Proc:
+		if s := f.params(x.Params, false); s != "" {
+			p = append(p, s)
+		}
+	case Query:
+		if s := f.names("", x); s != "" {
+			p = append(p, s)
+		}
+	case Table:
+		// the rows of a table or view take no params
+		return fmt.Sprintf("%s(%s)", fn, strings.Join(p, ", "))
+	default:
+		return fmt.Sprintf("[[ UNSUPPORTED TYPE 32: %T ]]", v)
+	}
+	return fmt.Sprintf("%s(%s)", fn, strings.Join(p, ", "))
 }
 
 // db_prefix generates a db.<name>Context(ctx, sqlstr, <prefix>.param, ...).
@@ -1633,6 +1681,8 @@ func (f *Funcs) sqlstr(typ string, v any) string {
 		lines = f.sqlstr_proc(v)
 	case "index":
 		lines = f.sqlstr_index(v)
+	case "all":
+		lines = f.sqlstr_all(v)
 	default:
 		return fmt.Sprintf("const sqlstr = `UNKNOWN QUERY TYPE: %s`", typ)
 	}
@@ -1953,6 +2003,23 @@ func (f *Funcs) sqlstr_index(v any) []string {
 		}
 	}
 	return []string{fmt.Sprintf("[[ UNSUPPORTED TYPE 26: %T ]]", v)}
+}
+
+// sqlstr_all builds a SELECT of all the rows of a table or view.
+func (f *Funcs) sqlstr_all(v any) []string {
+	switch x := v.(type) {
+	case Table:
+		var fields []string
+		for _, z := range x.Fields {
+			fields = append(fields, f.colname(z))
+		}
+		return []string{
+			"SELECT ",
+			strings.Join(fields, ", ") + " ",
+			"FROM " + f.schemafn(x.SQLName),
+		}
+	}
+	return []string{fmt.Sprintf("[[ UNSUPPORTED TYPE 31: %T ]]", v)}
 }
 
 // sqlstr_proc builds a stored procedure call.
@@ -2534,6 +2601,13 @@ type Table struct {
 	Unique      []Field
 	Manual      bool
 	Comment     string
+	// View is true for a view, which gets a func that reads all its rows.
+	View bool
+	// AllFunc is the name of the func that reads all the rows of a view.
+	AllFunc string
+	// Scan is true when a func reads rows of the table, so that its scan
+	// func is written.
+	Scan bool
 }
 
 // ForeignKey is a foreign key template.

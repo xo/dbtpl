@@ -5,6 +5,7 @@ package sqlserver
 import (
 	"context"
 	"database/sql"
+	"iter"
 )
 
 // Supplier represents a row from 'dbo.Suppliers'.
@@ -23,6 +24,16 @@ type Supplier struct {
 	HomePage     sql.NullString `json:"HomePage"`     // HomePage
 	// xo fields
 	_exists, _deleted bool
+}
+
+// scanSupplier reads a [Supplier] from a row.
+func scanSupplier(s rowScanner) (*Supplier, error) {
+	var v Supplier
+	if err := s.Scan(&v.SupplierID, &v.CompanyName, &v.ContactName, &v.ContactTitle, &v.Address, &v.City, &v.Region, &v.PostalCode, &v.Country, &v.Phone, &v.Fax, &v.HomePage); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
 }
 
 // Exists returns true when the [Supplier] exists in the database.
@@ -155,38 +166,19 @@ func (s *Supplier) Delete(ctx context.Context, db DB) error {
 	return nil
 }
 
-// SuppliersByCompanyName retrieves a row from 'dbo.Suppliers' as a [Supplier].
+// SuppliersByCompanyName returns an iterator over the rows of 'dbo.Suppliers' as [Supplier].
+// The iterator holds a connection until the loop ends. To run another query
+// for each row, read the rows with [Collect] first.
 //
 // Generated from index 'CompanyName'.
-func SuppliersByCompanyName(ctx context.Context, db DB, companyName string) ([]*Supplier, error) {
+func SuppliersByCompanyName(ctx context.Context, db DB, companyName string) iter.Seq2[*Supplier, error] {
 	// query
 	const sqlstr = `SELECT ` +
 		`SupplierID, CompanyName, ContactName, ContactTitle, Address, City, Region, PostalCode, Country, Phone, Fax, HomePage ` +
 		`FROM dbo.Suppliers ` +
 		`WHERE CompanyName = @p1`
 	// run
-	logf(sqlstr, companyName)
-	rows, err := db.QueryContext(ctx, sqlstr, companyName)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// process
-	var res []*Supplier
-	for rows.Next() {
-		s := Supplier{
-			_exists: true,
-		}
-		// scan
-		if err := rows.Scan(&s.SupplierID, &s.CompanyName, &s.ContactName, &s.ContactTitle, &s.Address, &s.City, &s.Region, &s.PostalCode, &s.Country, &s.Phone, &s.Fax, &s.HomePage); err != nil {
-			return nil, logerror(err)
-		}
-		res = append(res, &s)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scanSupplier, sqlstr, companyName)
 }
 
 // SupplierBySupplierID retrieves a row from 'dbo.Suppliers' as a [Supplier].
@@ -199,46 +191,20 @@ func SupplierBySupplierID(ctx context.Context, db DB, supplierID int) (*Supplier
 		`FROM dbo.Suppliers ` +
 		`WHERE SupplierID = @p1`
 	// run
-	logf(sqlstr, supplierID)
-	s := Supplier{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, supplierID).Scan(&s.SupplierID, &s.CompanyName, &s.ContactName, &s.ContactTitle, &s.Address, &s.City, &s.Region, &s.PostalCode, &s.Country, &s.Phone, &s.Fax, &s.HomePage); err != nil {
-		return nil, logerror(err)
-	}
-	return &s, nil
+	return queryRow(ctx, db, scanSupplier, sqlstr, supplierID)
 }
 
-// SuppliersByPostalCode retrieves a row from 'dbo.Suppliers' as a [Supplier].
+// SuppliersByPostalCode returns an iterator over the rows of 'dbo.Suppliers' as [Supplier].
+// The iterator holds a connection until the loop ends. To run another query
+// for each row, read the rows with [Collect] first.
 //
 // Generated from index 'PostalCode'.
-func SuppliersByPostalCode(ctx context.Context, db DB, postalCode sql.NullString) ([]*Supplier, error) {
+func SuppliersByPostalCode(ctx context.Context, db DB, postalCode sql.NullString) iter.Seq2[*Supplier, error] {
 	// query
 	const sqlstr = `SELECT ` +
 		`SupplierID, CompanyName, ContactName, ContactTitle, Address, City, Region, PostalCode, Country, Phone, Fax, HomePage ` +
 		`FROM dbo.Suppliers ` +
 		`WHERE PostalCode = @p1`
 	// run
-	logf(sqlstr, postalCode)
-	rows, err := db.QueryContext(ctx, sqlstr, postalCode)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// process
-	var res []*Supplier
-	for rows.Next() {
-		s := Supplier{
-			_exists: true,
-		}
-		// scan
-		if err := rows.Scan(&s.SupplierID, &s.CompanyName, &s.ContactName, &s.ContactTitle, &s.Address, &s.City, &s.Region, &s.PostalCode, &s.Country, &s.Phone, &s.Fax, &s.HomePage); err != nil {
-			return nil, logerror(err)
-		}
-		res = append(res, &s)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scanSupplier, sqlstr, postalCode)
 }

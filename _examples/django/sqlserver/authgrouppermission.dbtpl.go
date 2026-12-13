@@ -5,6 +5,7 @@ package sqlserver
 import (
 	"context"
 	"database/sql"
+	"iter"
 )
 
 // AuthGroupPermission represents a row from 'django.auth_group_permissions'.
@@ -14,6 +15,16 @@ type AuthGroupPermission struct {
 	PermissionID int   `json:"permission_id"` // permission_id
 	// xo fields
 	_exists, _deleted bool
+}
+
+// scanAuthGroupPermission reads a [AuthGroupPermission] from a row.
+func scanAuthGroupPermission(s rowScanner) (*AuthGroupPermission, error) {
+	var v AuthGroupPermission
+	if err := s.Scan(&v.ID, &v.GroupID, &v.PermissionID); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
 }
 
 // Exists returns true when the [AuthGroupPermission] exists in the database.
@@ -146,38 +157,19 @@ func (agp *AuthGroupPermission) Delete(ctx context.Context, db DB) error {
 	return nil
 }
 
-// AuthGroupPermissionsByGroupID retrieves a row from 'django.auth_group_permissions' as a [AuthGroupPermission].
+// AuthGroupPermissionsByGroupID returns an iterator over the rows of 'django.auth_group_permissions' as [AuthGroupPermission].
+// The iterator holds a connection until the loop ends. To run another query
+// for each row, read the rows with [Collect] first.
 //
 // Generated from index 'auth_group_permissions_group_id_b120cbf9'.
-func AuthGroupPermissionsByGroupID(ctx context.Context, db DB, groupID int) ([]*AuthGroupPermission, error) {
+func AuthGroupPermissionsByGroupID(ctx context.Context, db DB, groupID int) iter.Seq2[*AuthGroupPermission, error] {
 	// query
 	const sqlstr = `SELECT ` +
 		`id, group_id, permission_id ` +
 		`FROM django.auth_group_permissions ` +
 		`WHERE group_id = @p1`
 	// run
-	logf(sqlstr, groupID)
-	rows, err := db.QueryContext(ctx, sqlstr, groupID)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// process
-	var res []*AuthGroupPermission
-	for rows.Next() {
-		agp := AuthGroupPermission{
-			_exists: true,
-		}
-		// scan
-		if err := rows.Scan(&agp.ID, &agp.GroupID, &agp.PermissionID); err != nil {
-			return nil, logerror(err)
-		}
-		res = append(res, &agp)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scanAuthGroupPermission, sqlstr, groupID)
 }
 
 // AuthGroupPermissionByGroupIDPermissionID retrieves a row from 'django.auth_group_permissions' as a [AuthGroupPermission].
@@ -190,14 +182,7 @@ func AuthGroupPermissionByGroupIDPermissionID(ctx context.Context, db DB, groupI
 		`FROM django.auth_group_permissions ` +
 		`WHERE group_id = @p1 AND permission_id = @p2`
 	// run
-	logf(sqlstr, groupID, permissionID)
-	agp := AuthGroupPermission{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, groupID, permissionID).Scan(&agp.ID, &agp.GroupID, &agp.PermissionID); err != nil {
-		return nil, logerror(err)
-	}
-	return &agp, nil
+	return queryRow(ctx, db, scanAuthGroupPermission, sqlstr, groupID, permissionID)
 }
 
 // AuthGroupPermissionByID retrieves a row from 'django.auth_group_permissions' as a [AuthGroupPermission].
@@ -210,48 +195,22 @@ func AuthGroupPermissionByID(ctx context.Context, db DB, id int64) (*AuthGroupPe
 		`FROM django.auth_group_permissions ` +
 		`WHERE id = @p1`
 	// run
-	logf(sqlstr, id)
-	agp := AuthGroupPermission{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, id).Scan(&agp.ID, &agp.GroupID, &agp.PermissionID); err != nil {
-		return nil, logerror(err)
-	}
-	return &agp, nil
+	return queryRow(ctx, db, scanAuthGroupPermission, sqlstr, id)
 }
 
-// AuthGroupPermissionsByPermissionID retrieves a row from 'django.auth_group_permissions' as a [AuthGroupPermission].
+// AuthGroupPermissionsByPermissionID returns an iterator over the rows of 'django.auth_group_permissions' as [AuthGroupPermission].
+// The iterator holds a connection until the loop ends. To run another query
+// for each row, read the rows with [Collect] first.
 //
 // Generated from index 'auth_group_permissions_permission_id_84c5c92e'.
-func AuthGroupPermissionsByPermissionID(ctx context.Context, db DB, permissionID int) ([]*AuthGroupPermission, error) {
+func AuthGroupPermissionsByPermissionID(ctx context.Context, db DB, permissionID int) iter.Seq2[*AuthGroupPermission, error] {
 	// query
 	const sqlstr = `SELECT ` +
 		`id, group_id, permission_id ` +
 		`FROM django.auth_group_permissions ` +
 		`WHERE permission_id = @p1`
 	// run
-	logf(sqlstr, permissionID)
-	rows, err := db.QueryContext(ctx, sqlstr, permissionID)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// process
-	var res []*AuthGroupPermission
-	for rows.Next() {
-		agp := AuthGroupPermission{
-			_exists: true,
-		}
-		// scan
-		if err := rows.Scan(&agp.ID, &agp.GroupID, &agp.PermissionID); err != nil {
-			return nil, logerror(err)
-		}
-		res = append(res, &agp)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scanAuthGroupPermission, sqlstr, permissionID)
 }
 
 // AuthGroup returns the [AuthGroup] associated with the [AuthGroupPermission]'s (GroupID).

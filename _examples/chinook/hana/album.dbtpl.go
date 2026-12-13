@@ -5,6 +5,7 @@ package hana
 
 import (
 	"context"
+	"iter"
 )
 
 // Album represents a row from 'chinook.album'.
@@ -14,6 +15,16 @@ type Album struct {
 	ArtistID int    `json:"artist_id"` // artist_id
 	// xo fields
 	_exists, _deleted bool
+}
+
+// scanAlbum reads a [Album] from a row.
+func scanAlbum(s rowScanner) (*Album, error) {
+	var v Album
+	if err := s.Scan(&v.AlbumID, &v.Title, &v.ArtistID); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
 }
 
 // Exists returns true when the [Album] exists in the database.
@@ -123,38 +134,19 @@ func (a *Album) Delete(ctx context.Context, db DB) error {
 	return nil
 }
 
-// AlbumByArtistID retrieves a row from 'chinook.album' as a [Album].
+// AlbumByArtistID returns an iterator over the rows of 'chinook.album' as [Album].
+// The iterator holds a connection until the loop ends. To run another query
+// for each row, read the rows with [Collect] first.
 //
 // Generated from index 'album_artist_id_idx'.
-func AlbumByArtistID(ctx context.Context, db DB, artistID int) ([]*Album, error) {
+func AlbumByArtistID(ctx context.Context, db DB, artistID int) iter.Seq2[*Album, error] {
 	// query
 	const sqlstr = `SELECT ` +
 		`album_id, title, artist_id ` +
 		`FROM chinook.album ` +
 		`WHERE artist_id = ?`
 	// run
-	logf(sqlstr, artistID)
-	rows, err := db.QueryContext(ctx, sqlstr, artistID)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// process
-	var res []*Album
-	for rows.Next() {
-		a := Album{
-			_exists: true,
-		}
-		// scan
-		if err := rows.Scan(&a.AlbumID, &a.Title, &a.ArtistID); err != nil {
-			return nil, logerror(err)
-		}
-		res = append(res, &a)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scanAlbum, sqlstr, artistID)
 }
 
 // AlbumByAlbumID retrieves a row from 'chinook.album' as a [Album].
@@ -167,14 +159,7 @@ func AlbumByAlbumID(ctx context.Context, db DB, albumID int) (*Album, error) {
 		`FROM chinook.album ` +
 		`WHERE album_id = ?`
 	// run
-	logf(sqlstr, albumID)
-	a := Album{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, albumID).Scan(&a.AlbumID, &a.Title, &a.ArtistID); err != nil {
-		return nil, logerror(err)
-	}
-	return &a, nil
+	return queryRow(ctx, db, scanAlbum, sqlstr, albumID)
 }
 
 // Artist returns the [Artist] associated with the [Album]'s (ArtistID).

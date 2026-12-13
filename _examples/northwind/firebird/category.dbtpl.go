@@ -5,6 +5,7 @@ package firebird
 import (
 	"context"
 	"database/sql"
+	"iter"
 )
 
 // Category represents a row from 'categories'.
@@ -15,6 +16,16 @@ type Category struct {
 	Picture      []byte         `json:"picture"`       // picture
 	// xo fields
 	_exists, _deleted bool
+}
+
+// scanCategory reads a [Category] from a row.
+func scanCategory(s rowScanner) (*Category, error) {
+	var v Category
+	if err := s.Scan(&v.CategoryID, &v.CategoryName, &v.Description, &v.Picture); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
 }
 
 // Exists returns true when the [Category] exists in the database.
@@ -124,38 +135,19 @@ func (c *Category) Delete(ctx context.Context, db DB) error {
 	return nil
 }
 
-// CategoriesByCategoryName retrieves a row from 'categories' as a [Category].
+// CategoriesByCategoryName returns an iterator over the rows of 'categories' as [Category].
+// The iterator holds a connection until the loop ends. To run another query
+// for each row, read the rows with [Collect] first.
 //
 // Generated from index 'categories_category_name_idx'.
-func CategoriesByCategoryName(ctx context.Context, db DB, categoryName string) ([]*Category, error) {
+func CategoriesByCategoryName(ctx context.Context, db DB, categoryName string) iter.Seq2[*Category, error] {
 	// query
 	const sqlstr = `SELECT ` +
 		`category_id, category_name, description, picture ` +
 		`FROM categories ` +
 		`WHERE category_name = ?`
 	// run
-	logf(sqlstr, categoryName)
-	rows, err := db.QueryContext(ctx, sqlstr, categoryName)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// process
-	var res []*Category
-	for rows.Next() {
-		c := Category{
-			_exists: true,
-		}
-		// scan
-		if err := rows.Scan(&c.CategoryID, &c.CategoryName, &c.Description, &c.Picture); err != nil {
-			return nil, logerror(err)
-		}
-		res = append(res, &c)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scanCategory, sqlstr, categoryName)
 }
 
 // CategoryByCategoryID retrieves a row from 'categories' as a [Category].
@@ -168,12 +160,5 @@ func CategoryByCategoryID(ctx context.Context, db DB, categoryID int) (*Category
 		`FROM categories ` +
 		`WHERE category_id = ?`
 	// run
-	logf(sqlstr, categoryID)
-	c := Category{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, categoryID).Scan(&c.CategoryID, &c.CategoryName, &c.Description, &c.Picture); err != nil {
-		return nil, logerror(err)
-	}
-	return &c, nil
+	return queryRow(ctx, db, scanCategory, sqlstr, categoryID)
 }

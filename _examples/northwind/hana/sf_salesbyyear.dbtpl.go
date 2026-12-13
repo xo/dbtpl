@@ -4,6 +4,7 @@ package hana
 
 import (
 	"context"
+	"iter"
 	"time"
 
 	hdb "github.com/SAP/go-hdb/driver"
@@ -18,27 +19,19 @@ type SalesByYearResult struct {
 }
 
 // SalesByYear calls the stored function 'northwind.sales_by_year(timestamp, timestamp) (timestamp, integer, decimal, nvarchar)' on db.
-func SalesByYear(ctx context.Context, db DB, beginningDate, endingDate time.Time) ([]*SalesByYearResult, error) {
+// It returns an iterator over the rows, which holds a connection until the
+// loop ends. To run another query for each row, read the rows with [Collect]
+// first.
+func SalesByYear(ctx context.Context, db DB, beginningDate, endingDate time.Time) iter.Seq2[*SalesByYearResult, error] {
 	// call northwind.sales_by_year
 	const sqlstr = `SELECT * FROM northwind.sales_by_year(?, ?)`
 	// run
-	logf(sqlstr, beginningDate, endingDate)
-	rows, err := db.QueryContext(ctx, sqlstr, beginningDate, endingDate)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// load results
-	var res []*SalesByYearResult
-	for rows.Next() {
-		var r SalesByYearResult
-		if err := rows.Scan(&r.ShippedDate, &r.OrderID, &r.Subtotal, &r.ShippedYear); err != nil {
-			return nil, logerror(err)
+	scan := func(s rowScanner) (*SalesByYearResult, error) {
+		var v SalesByYearResult
+		if err := s.Scan(&v.ShippedDate, &v.OrderID, &v.Subtotal, &v.ShippedYear); err != nil {
+			return nil, err
 		}
-		res = append(res, &r)
+		return &v, nil
 	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scan, sqlstr, beginningDate, endingDate)
 }

@@ -15,6 +15,16 @@ type CustomerDemographic struct {
 	_exists, _deleted bool
 }
 
+// scanCustomerDemographic reads a [CustomerDemographic] from a row.
+func scanCustomerDemographic(s rowScanner) (*CustomerDemographic, error) {
+	var v CustomerDemographic
+	if err := s.Scan(&v.CustomerTypeID, &v.CustomerDesc); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
+}
+
 // Exists returns true when the [CustomerDemographic] exists in the database.
 func (cd *CustomerDemographic) Exists() bool {
 	return cd._exists
@@ -140,12 +150,5 @@ func CustomerDemographicByCustomerTypeID(ctx context.Context, db DB, customerTyp
 		`FROM northwind.customer_demographics ` +
 		`WHERE customer_type_id = :1`
 	// run
-	logf(sqlstr, customerTypeID)
-	cd := CustomerDemographic{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, customerTypeID).Scan(&cd.CustomerTypeID, &cd.CustomerDesc); err != nil {
-		return nil, logerror(err)
-	}
-	return &cd, nil
+	return queryRow(ctx, db, scanCustomerDemographic, sqlstr, customerTypeID)
 }

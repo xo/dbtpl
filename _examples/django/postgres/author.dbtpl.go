@@ -14,6 +14,16 @@ type Author struct {
 	_exists, _deleted bool
 }
 
+// scanAuthor reads a [Author] from a row.
+func scanAuthor(s rowScanner) (*Author, error) {
+	var v Author
+	if err := s.Scan(&v.AuthorID, &v.Name); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
+}
+
 // Exists returns true when the [Author] exists in the database.
 func (a *Author) Exists() bool {
 	return a._exists
@@ -133,12 +143,5 @@ func AuthorByAuthorID(ctx context.Context, db DB, authorID int64) (*Author, erro
 		`FROM public.authors ` +
 		`WHERE author_id = $1`
 	// run
-	logf(sqlstr, authorID)
-	a := Author{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, authorID).Scan(&a.AuthorID, &a.Name); err != nil {
-		return nil, logerror(err)
-	}
-	return &a, nil
+	return queryRow(ctx, db, scanAuthor, sqlstr, authorID)
 }

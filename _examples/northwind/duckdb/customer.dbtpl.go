@@ -5,6 +5,7 @@ package duckdb
 import (
 	"context"
 	"database/sql"
+	"iter"
 )
 
 // Customer represents a row from 'main.customers'.
@@ -22,6 +23,16 @@ type Customer struct {
 	Fax          sql.NullString `json:"fax"`           // fax
 	// xo fields
 	_exists, _deleted bool
+}
+
+// scanCustomer reads a [Customer] from a row.
+func scanCustomer(s rowScanner) (*Customer, error) {
+	var v Customer
+	if err := s.Scan(&v.CustomerID, &v.CompanyName, &v.ContactName, &v.ContactTitle, &v.Address, &v.City, &v.Region, &v.PostalCode, &v.Country, &v.Phone, &v.Fax); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
 }
 
 // Exists returns true when the [Customer] exists in the database.
@@ -133,72 +144,34 @@ func (c *Customer) Delete(ctx context.Context, db DB) error {
 	return nil
 }
 
-// CustomersByCity retrieves a row from 'main.customers' as a [Customer].
+// CustomersByCity returns an iterator over the rows of 'main.customers' as [Customer].
+// The iterator holds a connection until the loop ends. To run another query
+// for each row, read the rows with [Collect] first.
 //
 // Generated from index 'customers_city_idx'.
-func CustomersByCity(ctx context.Context, db DB, city sql.NullString) ([]*Customer, error) {
+func CustomersByCity(ctx context.Context, db DB, city sql.NullString) iter.Seq2[*Customer, error] {
 	// query
 	const sqlstr = `SELECT ` +
 		`customer_id, company_name, contact_name, contact_title, address, city, region, postal_code, country, phone, fax ` +
 		`FROM main.customers ` +
 		`WHERE city = ?`
 	// run
-	logf(sqlstr, city)
-	rows, err := db.QueryContext(ctx, sqlstr, city)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// process
-	var res []*Customer
-	for rows.Next() {
-		c := Customer{
-			_exists: true,
-		}
-		// scan
-		if err := rows.Scan(&c.CustomerID, &c.CompanyName, &c.ContactName, &c.ContactTitle, &c.Address, &c.City, &c.Region, &c.PostalCode, &c.Country, &c.Phone, &c.Fax); err != nil {
-			return nil, logerror(err)
-		}
-		res = append(res, &c)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scanCustomer, sqlstr, city)
 }
 
-// CustomersByCompanyName retrieves a row from 'main.customers' as a [Customer].
+// CustomersByCompanyName returns an iterator over the rows of 'main.customers' as [Customer].
+// The iterator holds a connection until the loop ends. To run another query
+// for each row, read the rows with [Collect] first.
 //
 // Generated from index 'customers_company_name_idx'.
-func CustomersByCompanyName(ctx context.Context, db DB, companyName string) ([]*Customer, error) {
+func CustomersByCompanyName(ctx context.Context, db DB, companyName string) iter.Seq2[*Customer, error] {
 	// query
 	const sqlstr = `SELECT ` +
 		`customer_id, company_name, contact_name, contact_title, address, city, region, postal_code, country, phone, fax ` +
 		`FROM main.customers ` +
 		`WHERE company_name = ?`
 	// run
-	logf(sqlstr, companyName)
-	rows, err := db.QueryContext(ctx, sqlstr, companyName)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// process
-	var res []*Customer
-	for rows.Next() {
-		c := Customer{
-			_exists: true,
-		}
-		// scan
-		if err := rows.Scan(&c.CustomerID, &c.CompanyName, &c.ContactName, &c.ContactTitle, &c.Address, &c.City, &c.Region, &c.PostalCode, &c.Country, &c.Phone, &c.Fax); err != nil {
-			return nil, logerror(err)
-		}
-		res = append(res, &c)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scanCustomer, sqlstr, companyName)
 }
 
 // CustomerByCustomerID retrieves a row from 'main.customers' as a [Customer].
@@ -211,80 +184,35 @@ func CustomerByCustomerID(ctx context.Context, db DB, customerID string) (*Custo
 		`FROM main.customers ` +
 		`WHERE customer_id = ?`
 	// run
-	logf(sqlstr, customerID)
-	c := Customer{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, customerID).Scan(&c.CustomerID, &c.CompanyName, &c.ContactName, &c.ContactTitle, &c.Address, &c.City, &c.Region, &c.PostalCode, &c.Country, &c.Phone, &c.Fax); err != nil {
-		return nil, logerror(err)
-	}
-	return &c, nil
+	return queryRow(ctx, db, scanCustomer, sqlstr, customerID)
 }
 
-// CustomersByPostalCode retrieves a row from 'main.customers' as a [Customer].
+// CustomersByPostalCode returns an iterator over the rows of 'main.customers' as [Customer].
+// The iterator holds a connection until the loop ends. To run another query
+// for each row, read the rows with [Collect] first.
 //
 // Generated from index 'customers_postal_code_idx'.
-func CustomersByPostalCode(ctx context.Context, db DB, postalCode sql.NullString) ([]*Customer, error) {
+func CustomersByPostalCode(ctx context.Context, db DB, postalCode sql.NullString) iter.Seq2[*Customer, error] {
 	// query
 	const sqlstr = `SELECT ` +
 		`customer_id, company_name, contact_name, contact_title, address, city, region, postal_code, country, phone, fax ` +
 		`FROM main.customers ` +
 		`WHERE postal_code = ?`
 	// run
-	logf(sqlstr, postalCode)
-	rows, err := db.QueryContext(ctx, sqlstr, postalCode)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// process
-	var res []*Customer
-	for rows.Next() {
-		c := Customer{
-			_exists: true,
-		}
-		// scan
-		if err := rows.Scan(&c.CustomerID, &c.CompanyName, &c.ContactName, &c.ContactTitle, &c.Address, &c.City, &c.Region, &c.PostalCode, &c.Country, &c.Phone, &c.Fax); err != nil {
-			return nil, logerror(err)
-		}
-		res = append(res, &c)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scanCustomer, sqlstr, postalCode)
 }
 
-// CustomersByRegion retrieves a row from 'main.customers' as a [Customer].
+// CustomersByRegion returns an iterator over the rows of 'main.customers' as [Customer].
+// The iterator holds a connection until the loop ends. To run another query
+// for each row, read the rows with [Collect] first.
 //
 // Generated from index 'customers_region_idx'.
-func CustomersByRegion(ctx context.Context, db DB, region sql.NullString) ([]*Customer, error) {
+func CustomersByRegion(ctx context.Context, db DB, region sql.NullString) iter.Seq2[*Customer, error] {
 	// query
 	const sqlstr = `SELECT ` +
 		`customer_id, company_name, contact_name, contact_title, address, city, region, postal_code, country, phone, fax ` +
 		`FROM main.customers ` +
 		`WHERE region = ?`
 	// run
-	logf(sqlstr, region)
-	rows, err := db.QueryContext(ctx, sqlstr, region)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// process
-	var res []*Customer
-	for rows.Next() {
-		c := Customer{
-			_exists: true,
-		}
-		// scan
-		if err := rows.Scan(&c.CustomerID, &c.CompanyName, &c.ContactName, &c.ContactTitle, &c.Address, &c.City, &c.Region, &c.PostalCode, &c.Country, &c.Phone, &c.Fax); err != nil {
-			return nil, logerror(err)
-		}
-		res = append(res, &c)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scanCustomer, sqlstr, region)
 }

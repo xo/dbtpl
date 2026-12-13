@@ -15,6 +15,16 @@ type Genre struct {
 	_exists, _deleted bool
 }
 
+// scanGenre reads a [Genre] from a row.
+func scanGenre(s rowScanner) (*Genre, error) {
+	var v Genre
+	if err := s.Scan(&v.Genreid, &v.Name); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
+}
+
 // Exists returns true when the [Genre] exists in the database.
 func (g *Genre) Exists() bool {
 	return g._exists
@@ -140,12 +150,5 @@ func GenreByGenreid(ctx context.Context, db DB, genreid int) (*Genre, error) {
 		`FROM chinook.genre ` +
 		`WHERE genreid = :1`
 	// run
-	logf(sqlstr, genreid)
-	g := Genre{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, genreid).Scan(&g.Genreid, &g.Name); err != nil {
-		return nil, logerror(err)
-	}
-	return &g, nil
+	return queryRow(ctx, db, scanGenre, sqlstr, genreid)
 }

@@ -4,6 +4,7 @@ package hana
 
 import (
 	"context"
+	"iter"
 )
 
 // CustOrderHistResult is a row that the function 'northwind.cust_order_hist(nvarchar) (nvarchar, bigint)' returns.
@@ -13,27 +14,19 @@ type CustOrderHistResult struct {
 }
 
 // CustOrderHist calls the stored function 'northwind.cust_order_hist(nvarchar) (nvarchar, bigint)' on db.
-func CustOrderHist(ctx context.Context, db DB, customerIDIn string) ([]*CustOrderHistResult, error) {
+// It returns an iterator over the rows, which holds a connection until the
+// loop ends. To run another query for each row, read the rows with [Collect]
+// first.
+func CustOrderHist(ctx context.Context, db DB, customerIDIn string) iter.Seq2[*CustOrderHistResult, error] {
 	// call northwind.cust_order_hist
 	const sqlstr = `SELECT * FROM northwind.cust_order_hist(?)`
 	// run
-	logf(sqlstr, customerIDIn)
-	rows, err := db.QueryContext(ctx, sqlstr, customerIDIn)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// load results
-	var res []*CustOrderHistResult
-	for rows.Next() {
-		var r CustOrderHistResult
-		if err := rows.Scan(&r.ProductName, &r.Total); err != nil {
-			return nil, logerror(err)
+	scan := func(s rowScanner) (*CustOrderHistResult, error) {
+		var v CustOrderHistResult
+		if err := s.Scan(&v.ProductName, &v.Total); err != nil {
+			return nil, err
 		}
-		res = append(res, &r)
+		return &v, nil
 	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scan, sqlstr, customerIDIn)
 }

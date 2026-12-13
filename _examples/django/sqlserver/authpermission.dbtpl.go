@@ -5,6 +5,7 @@ package sqlserver
 import (
 	"context"
 	"database/sql"
+	"iter"
 )
 
 // AuthPermission represents a row from 'django.auth_permission'.
@@ -15,6 +16,16 @@ type AuthPermission struct {
 	Codename      string `json:"codename"`        // codename
 	// xo fields
 	_exists, _deleted bool
+}
+
+// scanAuthPermission reads a [AuthPermission] from a row.
+func scanAuthPermission(s rowScanner) (*AuthPermission, error) {
+	var v AuthPermission
+	if err := s.Scan(&v.ID, &v.Name, &v.ContentTypeID, &v.Codename); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
 }
 
 // Exists returns true when the [AuthPermission] exists in the database.
@@ -147,38 +158,19 @@ func (ap *AuthPermission) Delete(ctx context.Context, db DB) error {
 	return nil
 }
 
-// AuthPermissionByContentTypeID retrieves a row from 'django.auth_permission' as a [AuthPermission].
+// AuthPermissionByContentTypeID returns an iterator over the rows of 'django.auth_permission' as [AuthPermission].
+// The iterator holds a connection until the loop ends. To run another query
+// for each row, read the rows with [Collect] first.
 //
 // Generated from index 'auth_permission_content_type_id_2f476e4b'.
-func AuthPermissionByContentTypeID(ctx context.Context, db DB, contentTypeID int) ([]*AuthPermission, error) {
+func AuthPermissionByContentTypeID(ctx context.Context, db DB, contentTypeID int) iter.Seq2[*AuthPermission, error] {
 	// query
 	const sqlstr = `SELECT ` +
 		`id, name, content_type_id, codename ` +
 		`FROM django.auth_permission ` +
 		`WHERE content_type_id = @p1`
 	// run
-	logf(sqlstr, contentTypeID)
-	rows, err := db.QueryContext(ctx, sqlstr, contentTypeID)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// process
-	var res []*AuthPermission
-	for rows.Next() {
-		ap := AuthPermission{
-			_exists: true,
-		}
-		// scan
-		if err := rows.Scan(&ap.ID, &ap.Name, &ap.ContentTypeID, &ap.Codename); err != nil {
-			return nil, logerror(err)
-		}
-		res = append(res, &ap)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scanAuthPermission, sqlstr, contentTypeID)
 }
 
 // AuthPermissionByContentTypeIDCodename retrieves a row from 'django.auth_permission' as a [AuthPermission].
@@ -191,14 +183,7 @@ func AuthPermissionByContentTypeIDCodename(ctx context.Context, db DB, contentTy
 		`FROM django.auth_permission ` +
 		`WHERE content_type_id = @p1 AND codename = @p2`
 	// run
-	logf(sqlstr, contentTypeID, codename)
-	ap := AuthPermission{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, contentTypeID, codename).Scan(&ap.ID, &ap.Name, &ap.ContentTypeID, &ap.Codename); err != nil {
-		return nil, logerror(err)
-	}
-	return &ap, nil
+	return queryRow(ctx, db, scanAuthPermission, sqlstr, contentTypeID, codename)
 }
 
 // AuthPermissionByID retrieves a row from 'django.auth_permission' as a [AuthPermission].
@@ -211,14 +196,7 @@ func AuthPermissionByID(ctx context.Context, db DB, id int) (*AuthPermission, er
 		`FROM django.auth_permission ` +
 		`WHERE id = @p1`
 	// run
-	logf(sqlstr, id)
-	ap := AuthPermission{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, id).Scan(&ap.ID, &ap.Name, &ap.ContentTypeID, &ap.Codename); err != nil {
-		return nil, logerror(err)
-	}
-	return &ap, nil
+	return queryRow(ctx, db, scanAuthPermission, sqlstr, id)
 }
 
 // DjangoContentType returns the [DjangoContentType] associated with the [AuthPermission]'s (ContentTypeID).

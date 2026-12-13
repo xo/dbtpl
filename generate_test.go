@@ -8,6 +8,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -20,7 +21,8 @@ import (
 // give one func, and an index on an expression, which gives none. editions
 // has a key of two columns, which is not the rowid, a nullable foreign key
 // and columns whose names start with a digit. printings refers to editions
-// with its key columns in another order than the key has.
+// with its key columns in another order than the key has. book_titles is a
+// view, which gets a func that reads all its rows.
 const generateSchema = `
 CREATE TABLE authors (
   author_id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -52,6 +54,7 @@ CREATE TABLE printings (
   book_id INTEGER NOT NULL,
   FOREIGN KEY (number, book_id) REFERENCES editions (number, book_id)
 );
+CREATE VIEW book_titles AS SELECT book_id, title FROM books;
 `
 
 // generateQuery is the query of the generation test, in the form query mode
@@ -190,10 +193,38 @@ func TestGenerateSQLite(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(out, ".dbtpl.go")); err == nil {
 		t.Error("dbtpl wrote .dbtpl.go for a query with no type")
 	}
-	if err := os.WriteFile(filepath.Join(out, "go.mod"), []byte("module models\n\ngo 1.24\n"), 0o644); err != nil {
+	// a func that can return many rows returns an iterator, and a func that
+	// returns one row does not
+	for name, want := range map[string]string{
+		"book.dbtpl.go":        "func BooksByAuthorID(ctx context.Context, db DB, authorID int) iter.Seq2[*Book, error] {",
+		"booktitle.dbtpl.go":   "func AllBookTitles(ctx context.Context, db DB) iter.Seq2[*BookTitle, error] {",
+		"authortitle.dbtpl.go": "func AuthorTitlesByYear(ctx context.Context, db DB, year int) iter.Seq2[*AuthorTitle, error] {",
+		"bookcount.dbtpl.go":   "func GetBookCount(ctx context.Context, db DB) (*BookCount, error) {",
+	} {
+		if got := read(t, filepath.Join(out, name)); !strings.Contains(got, want) {
+			t.Errorf("%s has no %q:\n%s", name, want, got)
+		}
+	}
+	if !strings.Contains(book, "func BookByIsbn(ctx context.Context, db DB, isbn string) (*Book, error) {") {
+		t.Errorf("book.dbtpl.go does not return one row from a unique index:\n%s", book)
+	}
+	// the generated package is tested against the database, with the driver
+	// that dbtpl links
+	version := output(t, ".", "go", "list", "-m", "-f", "{{ .Version }}", "modernc.org/sqlite")
+	mod := "module models\n\ngo 1.24\n\nrequire modernc.org/sqlite " + strings.TrimSpace(version) + "\n"
+	if err := os.WriteFile(filepath.Join(out, "go.mod"), []byte(mod), 0o644); err != nil {
 		t.Fatal(err)
 	}
+	if err := os.WriteFile(filepath.Join(out, "go.sum"), []byte(read(t, "go.sum")), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	test := strings.Replace(generatedTest, "DBFILE", strconv.Quote(dbfile), 1)
+	if err := os.WriteFile(filepath.Join(out, "models_test.go"), []byte(test), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("GOFLAGS", "-mod=mod")
 	run(t, out, nil, "go", "vet", ".")
+	run(t, out, nil, "go", "test", "-count=1", ".")
 	// an import with an alias keeps the alias, which the templates read
 	// through yaegi
 	aliased := filepath.Join(dir, "aliased")
@@ -255,6 +286,121 @@ func TestGenerateSQLite(t *testing.T) {
 	if got := read(t, filepath.Join(mermaid, "dbtpl.dbtpl.mmd")); strings.Contains(got, "zuzu.pack") {
 		t.Errorf("dbtpl.dbtpl.mmd has zuzu.pack with --no-mermaid-pack:\n%s", got)
 	}
+}
+
+// generatedTest is a test of the package that dbtpl generates for
+// generateSchema. It opens the database with one connection, so that an
+// iterator that keeps its connection blocks the next query until the
+// deadline. DBFILE is the path of the database.
+const generatedTest = `package models
+
+import (
+	"context"
+	"database/sql"
+	"errors"
+	"testing"
+	"time"
+
+	_ "modernc.org/sqlite"
+)
+
+func TestIterators(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	db, err := sql.Open("sqlite", DBFILE)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	db.SetMaxOpenConns(1)
+	a := &Author{Name: "an author"}
+	if err := a.Insert(ctx, db); err != nil {
+		t.Fatal(err)
+	}
+	for _, title := range []string{"one", "two", "three"} {
+		b := &Book{AuthorID: a.AuthorID, Isbn: title, Title: title, Year: 2000}
+		if err := b.Insert(ctx, db); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// a loop reads every row, and each row exists
+	n := 0
+	for b, err := range BooksByAuthorID(ctx, db, a.AuthorID) {
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !b.Exists() {
+			t.Errorf("book %d does not exist", b.BookID)
+		}
+		n++
+	}
+	if n != 3 {
+		t.Errorf("the loop read %d books, want 3", n)
+	}
+	// a break releases the connection, so the next query does not block
+	for _, err := range BooksByAuthorID(ctx, db, a.AuthorID) {
+		if err != nil {
+			t.Fatal(err)
+		}
+		break
+	}
+	// after Collect, a query for each row does not block
+	books, err := Collect(BooksByAuthorID(ctx, db, a.AuthorID))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(books) != 3 || books[0] == books[1] || books[1] == books[2] {
+		t.Fatalf("Collect read %d books, which must be 3 rows each of its own", len(books))
+	}
+	for _, b := range books {
+		author, err := b.Author(ctx, db)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if author.Name != a.Name {
+			t.Errorf("the author of book %d is %q, want %q", b.BookID, author.Name, a.Name)
+		}
+	}
+	// a view has a func that reads all its rows
+	titles, err := Collect(AllBookTitles(ctx, db))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(titles) != 3 {
+		t.Errorf("AllBookTitles read %d rows, want 3", len(titles))
+	}
+	// a unique index that finds no row returns sql.ErrNoRows
+	if _, err := BookByIsbn(ctx, db, "none"); !errors.Is(err, sql.ErrNoRows) {
+		t.Errorf("BookByIsbn of no row returned %v, want sql.ErrNoRows", err)
+	}
+	// a query that fails yields its error once, with no row
+	if err := db.Close(); err != nil {
+		t.Fatal(err)
+	}
+	n = 0
+	for b, err := range BooksByAuthorID(ctx, db, a.AuthorID) {
+		if b != nil || err == nil {
+			t.Errorf("the loop yielded %v and %v, want no row and an error", b, err)
+		}
+		n++
+	}
+	if n != 1 {
+		t.Errorf("the loop yielded %d times, want 1", n)
+	}
+}
+`
+
+// output runs a command in a folder and returns its standard output. It fails
+// the test when the command fails.
+func output(t *testing.T, dir, name string, args ...string) string {
+	t.Helper()
+	cmd := exec.CommandContext(t.Context(), name, args...)
+	cmd.Dir = dir
+	buf, err := cmd.Output()
+	if err != nil {
+		t.Fatalf("%s %s: %v", name, strings.Join(args, " "), err)
+	}
+	return string(buf)
 }
 
 // fail runs a command in a folder that must fail, and returns its output.

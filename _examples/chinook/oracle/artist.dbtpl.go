@@ -15,6 +15,16 @@ type Artist struct {
 	_exists, _deleted bool
 }
 
+// scanArtist reads a [Artist] from a row.
+func scanArtist(s rowScanner) (*Artist, error) {
+	var v Artist
+	if err := s.Scan(&v.Artistid, &v.Name); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
+}
+
 // Exists returns true when the [Artist] exists in the database.
 func (a *Artist) Exists() bool {
 	return a._exists
@@ -140,12 +150,5 @@ func ArtistByArtistid(ctx context.Context, db DB, artistid int) (*Artist, error)
 		`FROM chinook.artist ` +
 		`WHERE artistid = :1`
 	// run
-	logf(sqlstr, artistid)
-	a := Artist{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, artistid).Scan(&a.Artistid, &a.Name); err != nil {
-		return nil, logerror(err)
-	}
-	return &a, nil
+	return queryRow(ctx, db, scanArtist, sqlstr, artistid)
 }

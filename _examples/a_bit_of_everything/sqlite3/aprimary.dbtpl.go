@@ -13,6 +13,16 @@ type APrimary struct {
 	_exists, _deleted bool
 }
 
+// scanAPrimary reads a [APrimary] from a row.
+func scanAPrimary(s rowScanner) (*APrimary, error) {
+	var v APrimary
+	if err := s.Scan(&v.AKey); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
+}
+
 // Exists returns true when the [APrimary] exists in the database.
 func (ap *APrimary) Exists() bool {
 	return ap._exists
@@ -88,12 +98,5 @@ func APrimaryByAKey(ctx context.Context, db DB, aKey int) (*APrimary, error) {
 		`FROM a_primary ` +
 		`WHERE a_key = $1`
 	// run
-	logf(sqlstr, aKey)
-	ap := APrimary{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, aKey).Scan(&ap.AKey); err != nil {
-		return nil, logerror(err)
-	}
-	return &ap, nil
+	return queryRow(ctx, db, scanAPrimary, sqlstr, aKey)
 }

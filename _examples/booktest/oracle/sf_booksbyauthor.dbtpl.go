@@ -4,6 +4,7 @@ package oracle
 
 import (
 	"context"
+	"iter"
 )
 
 // BooksByAuthorResult is a row that the function 'booktest.books_by_author(number) (integer, nvarchar2)' returns.
@@ -13,27 +14,19 @@ type BooksByAuthorResult struct {
 }
 
 // BooksByAuthor calls the stored function 'booktest.books_by_author(number) (integer, nvarchar2)' on db.
-func BooksByAuthor(ctx context.Context, db DB, pAuthorID int) ([]*BooksByAuthorResult, error) {
+// It returns an iterator over the rows, which holds a connection until the
+// loop ends. To run another query for each row, read the rows with [Collect]
+// first.
+func BooksByAuthor(ctx context.Context, db DB, pAuthorID int) iter.Seq2[*BooksByAuthorResult, error] {
 	// call booktest.books_by_author
 	const sqlstr = `SELECT * FROM TABLE(booktest.books_by_author(:1))`
 	// run
-	logf(sqlstr, pAuthorID)
-	rows, err := db.QueryContext(ctx, sqlstr, pAuthorID)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// load results
-	var res []*BooksByAuthorResult
-	for rows.Next() {
-		var r BooksByAuthorResult
-		if err := rows.Scan(&r.BookID, &r.Title); err != nil {
-			return nil, logerror(err)
+	scan := func(s rowScanner) (*BooksByAuthorResult, error) {
+		var v BooksByAuthorResult
+		if err := s.Scan(&v.BookID, &v.Title); err != nil {
+			return nil, err
 		}
-		res = append(res, &r)
+		return &v, nil
 	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scan, sqlstr, pAuthorID)
 }

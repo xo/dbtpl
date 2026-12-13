@@ -4,6 +4,7 @@ package postgres
 
 import (
 	"context"
+	"iter"
 )
 
 // CustOrdersDetailResult is a row that the function 'public.cust_orders_detail(integer) (character varying, numeric, smallint, integer, numeric)' returns.
@@ -16,27 +17,19 @@ type CustOrdersDetailResult struct {
 }
 
 // CustOrdersDetail calls the stored function 'public.cust_orders_detail(integer) (character varying, numeric, smallint, integer, numeric)' on db.
-func CustOrdersDetail(ctx context.Context, db DB, orderID int) ([]*CustOrdersDetailResult, error) {
+// It returns an iterator over the rows, which holds a connection until the
+// loop ends. To run another query for each row, read the rows with [Collect]
+// first.
+func CustOrdersDetail(ctx context.Context, db DB, orderID int) iter.Seq2[*CustOrdersDetailResult, error] {
 	// call public.cust_orders_detail
 	const sqlstr = `SELECT * FROM public.cust_orders_detail($1)`
 	// run
-	logf(sqlstr, orderID)
-	rows, err := db.QueryContext(ctx, sqlstr, orderID)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// load results
-	var res []*CustOrdersDetailResult
-	for rows.Next() {
-		var r CustOrdersDetailResult
-		if err := rows.Scan(&r.ProductName, &r.UnitPrice, &r.Quantity, &r.Discount, &r.ExtendedPrice); err != nil {
-			return nil, logerror(err)
+	scan := func(s rowScanner) (*CustOrdersDetailResult, error) {
+		var v CustOrdersDetailResult
+		if err := s.Scan(&v.ProductName, &v.UnitPrice, &v.Quantity, &v.Discount, &v.ExtendedPrice); err != nil {
+			return nil, err
 		}
-		res = append(res, &r)
+		return &v, nil
 	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scan, sqlstr, orderID)
 }

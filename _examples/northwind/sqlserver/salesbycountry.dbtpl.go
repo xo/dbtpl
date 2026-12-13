@@ -5,6 +5,7 @@ package sqlserver
 import (
 	"context"
 	"database/sql"
+	"iter"
 )
 
 // create view dbo.sales_by_country with schemabinding as   select c.Country, count_big(*) as lines, sum(od.UnitPrice * od.Quantity) as gross   from dbo.Customers c     join dbo.Orders o on o.CustomerID = c.CustomerID     join dbo.order_details od on od.OrderID = o.OrderID   group by c.Country;
@@ -12,6 +13,27 @@ type SalesByCountry struct {
 	Country sql.NullString `json:"Country"` // Country
 	Lines   sql.NullInt64  `json:"lines"`   // lines
 	Gross   sql.NullString `json:"gross"`   // gross
+}
+
+// scanSalesByCountry reads a [SalesByCountry] from a row.
+func scanSalesByCountry(s rowScanner) (*SalesByCountry, error) {
+	var v SalesByCountry
+	if err := s.Scan(&v.Country, &v.Lines, &v.Gross); err != nil {
+		return nil, err
+	}
+	return &v, nil
+}
+
+// AllSalesByCountry returns an iterator over the rows of the view 'dbo.sales_by_country'.
+// The iterator holds a connection until the loop ends. To run another query
+// for each row, read the rows with [Collect] first.
+func AllSalesByCountry(ctx context.Context, db DB) iter.Seq2[*SalesByCountry, error] {
+	// query
+	const sqlstr = `SELECT ` +
+		`Country, lines, gross ` +
+		`FROM dbo.sales_by_country`
+	// run
+	return queryRows(ctx, db, scanSalesByCountry, sqlstr)
 }
 
 // SalesByCountryByCountry retrieves a row from 'dbo.sales_by_country' as a [SalesByCountry].
@@ -24,10 +46,5 @@ func SalesByCountryByCountry(ctx context.Context, db DB, country sql.NullString)
 		`FROM dbo.sales_by_country ` +
 		`WHERE Country = @p1`
 	// run
-	logf(sqlstr, country)
-	sbc := SalesByCountry{}
-	if err := db.QueryRowContext(ctx, sqlstr, country).Scan(&sbc.Country, &sbc.Lines, &sbc.Gross); err != nil {
-		return nil, logerror(err)
-	}
-	return &sbc, nil
+	return queryRow(ctx, db, scanSalesByCountry, sqlstr, country)
 }

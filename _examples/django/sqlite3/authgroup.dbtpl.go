@@ -15,6 +15,16 @@ type AuthGroup struct {
 	_exists, _deleted bool
 }
 
+// scanAuthGroup reads a [AuthGroup] from a row.
+func scanAuthGroup(s rowScanner) (*AuthGroup, error) {
+	var v AuthGroup
+	if err := s.Scan(&v.ID, &v.Name); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
+}
+
 // Exists returns true when the [AuthGroup] exists in the database.
 func (ag *AuthGroup) Exists() bool {
 	return ag._exists
@@ -141,14 +151,7 @@ func AuthGroupByID(ctx context.Context, db DB, id int) (*AuthGroup, error) {
 		`FROM auth_group ` +
 		`WHERE id = $1`
 	// run
-	logf(sqlstr, id)
-	ag := AuthGroup{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, id).Scan(&ag.ID, &ag.Name); err != nil {
-		return nil, logerror(err)
-	}
-	return &ag, nil
+	return queryRow(ctx, db, scanAuthGroup, sqlstr, id)
 }
 
 // AuthGroupByName retrieves a row from 'auth_group' as a [AuthGroup].
@@ -161,12 +164,5 @@ func AuthGroupByName(ctx context.Context, db DB, name string) (*AuthGroup, error
 		`FROM auth_group ` +
 		`WHERE name = $1`
 	// run
-	logf(sqlstr, name)
-	ag := AuthGroup{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, name).Scan(&ag.ID, &ag.Name); err != nil {
-		return nil, logerror(err)
-	}
-	return &ag, nil
+	return queryRow(ctx, db, scanAuthGroup, sqlstr, name)
 }

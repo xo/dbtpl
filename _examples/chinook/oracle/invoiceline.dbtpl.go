@@ -17,6 +17,16 @@ type Invoiceline struct {
 	_exists, _deleted bool
 }
 
+// scanInvoiceline reads a [Invoiceline] from a row.
+func scanInvoiceline(s rowScanner) (*Invoiceline, error) {
+	var v Invoiceline
+	if err := s.Scan(&v.Invoicelineid, &v.Invoiceid, &v.Trackid, &v.Unitprice, &v.Quantity); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
+}
+
 // Exists returns true when the [Invoiceline] exists in the database.
 func (i *Invoiceline) Exists() bool {
 	return i._exists
@@ -142,14 +152,7 @@ func InvoicelineByInvoicelineid(ctx context.Context, db DB, invoicelineid int) (
 		`FROM chinook.invoiceline ` +
 		`WHERE invoicelineid = :1`
 	// run
-	logf(sqlstr, invoicelineid)
-	i := Invoiceline{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, invoicelineid).Scan(&i.Invoicelineid, &i.Invoiceid, &i.Trackid, &i.Unitprice, &i.Quantity); err != nil {
-		return nil, logerror(err)
-	}
-	return &i, nil
+	return queryRow(ctx, db, scanInvoiceline, sqlstr, invoicelineid)
 }
 
 // Invoice returns the [Invoice] associated with the [Invoiceline]'s (Invoiceid).

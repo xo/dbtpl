@@ -5,6 +5,7 @@ package sqlserver
 import (
 	"context"
 	"database/sql"
+	"iter"
 )
 
 // AuthUserUserPermission represents a row from 'django.auth_user_user_permissions'.
@@ -14,6 +15,16 @@ type AuthUserUserPermission struct {
 	PermissionID int   `json:"permission_id"` // permission_id
 	// xo fields
 	_exists, _deleted bool
+}
+
+// scanAuthUserUserPermission reads a [AuthUserUserPermission] from a row.
+func scanAuthUserUserPermission(s rowScanner) (*AuthUserUserPermission, error) {
+	var v AuthUserUserPermission
+	if err := s.Scan(&v.ID, &v.UserID, &v.PermissionID); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
 }
 
 // Exists returns true when the [AuthUserUserPermission] exists in the database.
@@ -156,82 +167,37 @@ func AuthUserUserPermissionByID(ctx context.Context, db DB, id int64) (*AuthUser
 		`FROM django.auth_user_user_permissions ` +
 		`WHERE id = @p1`
 	// run
-	logf(sqlstr, id)
-	auup := AuthUserUserPermission{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, id).Scan(&auup.ID, &auup.UserID, &auup.PermissionID); err != nil {
-		return nil, logerror(err)
-	}
-	return &auup, nil
+	return queryRow(ctx, db, scanAuthUserUserPermission, sqlstr, id)
 }
 
-// AuthUserUserPermissionsByPermissionID retrieves a row from 'django.auth_user_user_permissions' as a [AuthUserUserPermission].
+// AuthUserUserPermissionsByPermissionID returns an iterator over the rows of 'django.auth_user_user_permissions' as [AuthUserUserPermission].
+// The iterator holds a connection until the loop ends. To run another query
+// for each row, read the rows with [Collect] first.
 //
 // Generated from index 'auth_user_user_permissions_permission_id_1fbb5f2c'.
-func AuthUserUserPermissionsByPermissionID(ctx context.Context, db DB, permissionID int) ([]*AuthUserUserPermission, error) {
+func AuthUserUserPermissionsByPermissionID(ctx context.Context, db DB, permissionID int) iter.Seq2[*AuthUserUserPermission, error] {
 	// query
 	const sqlstr = `SELECT ` +
 		`id, user_id, permission_id ` +
 		`FROM django.auth_user_user_permissions ` +
 		`WHERE permission_id = @p1`
 	// run
-	logf(sqlstr, permissionID)
-	rows, err := db.QueryContext(ctx, sqlstr, permissionID)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// process
-	var res []*AuthUserUserPermission
-	for rows.Next() {
-		auup := AuthUserUserPermission{
-			_exists: true,
-		}
-		// scan
-		if err := rows.Scan(&auup.ID, &auup.UserID, &auup.PermissionID); err != nil {
-			return nil, logerror(err)
-		}
-		res = append(res, &auup)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scanAuthUserUserPermission, sqlstr, permissionID)
 }
 
-// AuthUserUserPermissionsByUserID retrieves a row from 'django.auth_user_user_permissions' as a [AuthUserUserPermission].
+// AuthUserUserPermissionsByUserID returns an iterator over the rows of 'django.auth_user_user_permissions' as [AuthUserUserPermission].
+// The iterator holds a connection until the loop ends. To run another query
+// for each row, read the rows with [Collect] first.
 //
 // Generated from index 'auth_user_user_permissions_user_id_a95ead1b'.
-func AuthUserUserPermissionsByUserID(ctx context.Context, db DB, userID int) ([]*AuthUserUserPermission, error) {
+func AuthUserUserPermissionsByUserID(ctx context.Context, db DB, userID int) iter.Seq2[*AuthUserUserPermission, error] {
 	// query
 	const sqlstr = `SELECT ` +
 		`id, user_id, permission_id ` +
 		`FROM django.auth_user_user_permissions ` +
 		`WHERE user_id = @p1`
 	// run
-	logf(sqlstr, userID)
-	rows, err := db.QueryContext(ctx, sqlstr, userID)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// process
-	var res []*AuthUserUserPermission
-	for rows.Next() {
-		auup := AuthUserUserPermission{
-			_exists: true,
-		}
-		// scan
-		if err := rows.Scan(&auup.ID, &auup.UserID, &auup.PermissionID); err != nil {
-			return nil, logerror(err)
-		}
-		res = append(res, &auup)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scanAuthUserUserPermission, sqlstr, userID)
 }
 
 // AuthUserUserPermissionByUserIDPermissionID retrieves a row from 'django.auth_user_user_permissions' as a [AuthUserUserPermission].
@@ -244,14 +210,7 @@ func AuthUserUserPermissionByUserIDPermissionID(ctx context.Context, db DB, user
 		`FROM django.auth_user_user_permissions ` +
 		`WHERE user_id = @p1 AND permission_id = @p2`
 	// run
-	logf(sqlstr, userID, permissionID)
-	auup := AuthUserUserPermission{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, userID, permissionID).Scan(&auup.ID, &auup.UserID, &auup.PermissionID); err != nil {
-		return nil, logerror(err)
-	}
-	return &auup, nil
+	return queryRow(ctx, db, scanAuthUserUserPermission, sqlstr, userID, permissionID)
 }
 
 // AuthPermission returns the [AuthPermission] associated with the [AuthUserUserPermission]'s (PermissionID).

@@ -4,6 +4,7 @@ package hana
 
 import (
 	"context"
+	"iter"
 	"time"
 )
 
@@ -16,27 +17,19 @@ type CustOrdersOrdersResult struct {
 }
 
 // CustOrdersOrders calls the stored function 'northwind.cust_orders_orders(nvarchar) (integer, timestamp, timestamp, timestamp)' on db.
-func CustOrdersOrders(ctx context.Context, db DB, customerIDIn string) ([]*CustOrdersOrdersResult, error) {
+// It returns an iterator over the rows, which holds a connection until the
+// loop ends. To run another query for each row, read the rows with [Collect]
+// first.
+func CustOrdersOrders(ctx context.Context, db DB, customerIDIn string) iter.Seq2[*CustOrdersOrdersResult, error] {
 	// call northwind.cust_orders_orders
 	const sqlstr = `SELECT * FROM northwind.cust_orders_orders(?)`
 	// run
-	logf(sqlstr, customerIDIn)
-	rows, err := db.QueryContext(ctx, sqlstr, customerIDIn)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// load results
-	var res []*CustOrdersOrdersResult
-	for rows.Next() {
-		var r CustOrdersOrdersResult
-		if err := rows.Scan(&r.OrderID, &r.OrderDate, &r.RequiredDate, &r.ShippedDate); err != nil {
-			return nil, logerror(err)
+	scan := func(s rowScanner) (*CustOrdersOrdersResult, error) {
+		var v CustOrdersOrdersResult
+		if err := s.Scan(&v.OrderID, &v.OrderDate, &v.RequiredDate, &v.ShippedDate); err != nil {
+			return nil, err
 		}
-		res = append(res, &r)
+		return &v, nil
 	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scan, sqlstr, customerIDIn)
 }

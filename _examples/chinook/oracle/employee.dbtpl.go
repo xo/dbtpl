@@ -28,6 +28,16 @@ type Employee struct {
 	_exists, _deleted bool
 }
 
+// scanEmployee reads a [Employee] from a row.
+func scanEmployee(s rowScanner) (*Employee, error) {
+	var v Employee
+	if err := s.Scan(&v.Employeeid, &v.Lastname, &v.Firstname, &v.Title, &v.Reportsto, &v.Birthdate, &v.Hiredate, &v.Address, &v.City, &v.State, &v.Country, &v.Postalcode, &v.Phone, &v.Fax, &v.Email); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
+}
+
 // Exists returns true when the [Employee] exists in the database.
 func (e *Employee) Exists() bool {
 	return e._exists
@@ -153,14 +163,7 @@ func EmployeeByEmployeeid(ctx context.Context, db DB, employeeid int) (*Employee
 		`FROM chinook.employee ` +
 		`WHERE employeeid = :1`
 	// run
-	logf(sqlstr, employeeid)
-	e := Employee{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, employeeid).Scan(&e.Employeeid, &e.Lastname, &e.Firstname, &e.Title, &e.Reportsto, &e.Birthdate, &e.Hiredate, &e.Address, &e.City, &e.State, &e.Country, &e.Postalcode, &e.Phone, &e.Fax, &e.Email); err != nil {
-		return nil, logerror(err)
-	}
-	return &e, nil
+	return queryRow(ctx, db, scanEmployee, sqlstr, employeeid)
 }
 
 // Employee returns the [Employee] associated with the [Employee]'s (Reportsto).

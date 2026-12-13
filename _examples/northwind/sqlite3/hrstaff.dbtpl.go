@@ -5,6 +5,7 @@ package sqlite3
 import (
 	"context"
 	"database/sql"
+	"iter"
 )
 
 // HrStaff represents a row from 'hr_staff'.
@@ -22,6 +23,16 @@ type HrStaff struct {
 	Notes        sql.NullString  `json:"notes"`         // notes
 	// xo fields
 	_exists, _deleted bool
+}
+
+// scanHrStaff reads a [HrStaff] from a row.
+func scanHrStaff(s rowScanner) (*HrStaff, error) {
+	var v HrStaff
+	if err := s.Scan(&v.StaffID, &v.EmployeeID, &v.DepartmentID, &v.Email, &v.Status, &v.Salary, &v.Rating, &v.Photo, &v.Started, &v.Ended, &v.Notes); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
 }
 
 // Exists returns true when the [HrStaff] exists in the database.
@@ -133,38 +144,19 @@ func (hs *HrStaff) Delete(ctx context.Context, db DB) error {
 	return nil
 }
 
-// HrStaffByDepartmentIDStatus retrieves a row from 'hr_staff' as a [HrStaff].
+// HrStaffByDepartmentIDStatus returns an iterator over the rows of 'hr_staff' as [HrStaff].
+// The iterator holds a connection until the loop ends. To run another query
+// for each row, read the rows with [Collect] first.
 //
 // Generated from index 'hr_staff_department_idx'.
-func HrStaffByDepartmentIDStatus(ctx context.Context, db DB, departmentID int, status string) ([]*HrStaff, error) {
+func HrStaffByDepartmentIDStatus(ctx context.Context, db DB, departmentID int, status string) iter.Seq2[*HrStaff, error] {
 	// query
 	const sqlstr = `SELECT ` +
 		`staff_id, employee_id, department_id, email, status, salary, rating, photo, started, ended, notes ` +
 		`FROM hr_staff ` +
 		`WHERE department_id = $1 AND status = $2`
 	// run
-	logf(sqlstr, departmentID, status)
-	rows, err := db.QueryContext(ctx, sqlstr, departmentID, status)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// process
-	var res []*HrStaff
-	for rows.Next() {
-		hs := HrStaff{
-			_exists: true,
-		}
-		// scan
-		if err := rows.Scan(&hs.StaffID, &hs.EmployeeID, &hs.DepartmentID, &hs.Email, &hs.Status, &hs.Salary, &hs.Rating, &hs.Photo, &hs.Started, &hs.Ended, &hs.Notes); err != nil {
-			return nil, logerror(err)
-		}
-		res = append(res, &hs)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scanHrStaff, sqlstr, departmentID, status)
 }
 
 // HrStaffByStaffID retrieves a row from 'hr_staff' as a [HrStaff].
@@ -177,14 +169,7 @@ func HrStaffByStaffID(ctx context.Context, db DB, staffID string) (*HrStaff, err
 		`FROM hr_staff ` +
 		`WHERE staff_id = $1`
 	// run
-	logf(sqlstr, staffID)
-	hs := HrStaff{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, staffID).Scan(&hs.StaffID, &hs.EmployeeID, &hs.DepartmentID, &hs.Email, &hs.Status, &hs.Salary, &hs.Rating, &hs.Photo, &hs.Started, &hs.Ended, &hs.Notes); err != nil {
-		return nil, logerror(err)
-	}
-	return &hs, nil
+	return queryRow(ctx, db, scanHrStaff, sqlstr, staffID)
 }
 
 // HrStaffByEmail retrieves a row from 'hr_staff' as a [HrStaff].
@@ -197,14 +182,7 @@ func HrStaffByEmail(ctx context.Context, db DB, email string) (*HrStaff, error) 
 		`FROM hr_staff ` +
 		`WHERE email = $1`
 	// run
-	logf(sqlstr, email)
-	hs := HrStaff{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, email).Scan(&hs.StaffID, &hs.EmployeeID, &hs.DepartmentID, &hs.Email, &hs.Status, &hs.Salary, &hs.Rating, &hs.Photo, &hs.Started, &hs.Ended, &hs.Notes); err != nil {
-		return nil, logerror(err)
-	}
-	return &hs, nil
+	return queryRow(ctx, db, scanHrStaff, sqlstr, email)
 }
 
 // HrDepartment returns the [HrDepartment] associated with the [HrStaff]'s (DepartmentID).

@@ -15,6 +15,16 @@ type Territory struct {
 	_exists, _deleted bool
 }
 
+// scanTerritory reads a [Territory] from a row.
+func scanTerritory(s rowScanner) (*Territory, error) {
+	var v Territory
+	if err := s.Scan(&v.TerritoryID, &v.TerritoryDescription, &v.RegionID); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
+}
+
 // Exists returns true when the [Territory] exists in the database.
 func (t *Territory) Exists() bool {
 	return t._exists
@@ -134,14 +144,7 @@ func TerritoryByTerritoryID(ctx context.Context, db DB, territoryID string) (*Te
 		`FROM public.territories ` +
 		`WHERE territory_id = $1`
 	// run
-	logf(sqlstr, territoryID)
-	t := Territory{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, territoryID).Scan(&t.TerritoryID, &t.TerritoryDescription, &t.RegionID); err != nil {
-		return nil, logerror(err)
-	}
-	return &t, nil
+	return queryRow(ctx, db, scanTerritory, sqlstr, territoryID)
 }
 
 // Region returns the [Region] associated with the [Territory]'s (RegionID).

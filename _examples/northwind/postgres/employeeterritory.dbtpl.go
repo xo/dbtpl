@@ -14,6 +14,16 @@ type EmployeeTerritory struct {
 	_exists, _deleted bool
 }
 
+// scanEmployeeTerritory reads a [EmployeeTerritory] from a row.
+func scanEmployeeTerritory(s rowScanner) (*EmployeeTerritory, error) {
+	var v EmployeeTerritory
+	if err := s.Scan(&v.EmployeeID, &v.TerritoryID); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
+}
+
 // Exists returns true when the [EmployeeTerritory] exists in the database.
 func (et *EmployeeTerritory) Exists() bool {
 	return et._exists
@@ -82,14 +92,7 @@ func EmployeeTerritoryByEmployeeIDTerritoryID(ctx context.Context, db DB, employ
 		`FROM public.employee_territories ` +
 		`WHERE employee_id = $1 AND territory_id = $2`
 	// run
-	logf(sqlstr, employeeID, territoryID)
-	et := EmployeeTerritory{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, employeeID, territoryID).Scan(&et.EmployeeID, &et.TerritoryID); err != nil {
-		return nil, logerror(err)
-	}
-	return &et, nil
+	return queryRow(ctx, db, scanEmployeeTerritory, sqlstr, employeeID, territoryID)
 }
 
 // Employee returns the [Employee] associated with the [EmployeeTerritory]'s (EmployeeID).

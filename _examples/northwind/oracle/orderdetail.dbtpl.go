@@ -4,6 +4,7 @@ package oracle
 
 import (
 	"context"
+	"iter"
 )
 
 // OrderDetail represents a row from 'northwind.order_details'.
@@ -15,6 +16,16 @@ type OrderDetail struct {
 	Discount  float32 `json:"discount"`   // discount
 	// xo fields
 	_exists, _deleted bool
+}
+
+// scanOrderDetail reads a [OrderDetail] from a row.
+func scanOrderDetail(s rowScanner) (*OrderDetail, error) {
+	var v OrderDetail
+	if err := s.Scan(&v.OrderID, &v.ProductID, &v.UnitPrice, &v.Quantity, &v.Discount); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
 }
 
 // Exists returns true when the [OrderDetail] exists in the database.
@@ -132,72 +143,34 @@ func (od *OrderDetail) Delete(ctx context.Context, db DB) error {
 	return nil
 }
 
-// OrderDetailsByOrderID retrieves a row from 'northwind.order_details' as a [OrderDetail].
+// OrderDetailsByOrderID returns an iterator over the rows of 'northwind.order_details' as [OrderDetail].
+// The iterator holds a connection until the loop ends. To run another query
+// for each row, read the rows with [Collect] first.
 //
 // Generated from index 'order_details_order_id_idx'.
-func OrderDetailsByOrderID(ctx context.Context, db DB, orderID int) ([]*OrderDetail, error) {
+func OrderDetailsByOrderID(ctx context.Context, db DB, orderID int) iter.Seq2[*OrderDetail, error] {
 	// query
 	const sqlstr = `SELECT ` +
 		`order_id, product_id, unit_price, quantity, discount ` +
 		`FROM northwind.order_details ` +
 		`WHERE order_id = :1`
 	// run
-	logf(sqlstr, orderID)
-	rows, err := db.QueryContext(ctx, sqlstr, orderID)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// process
-	var res []*OrderDetail
-	for rows.Next() {
-		od := OrderDetail{
-			_exists: true,
-		}
-		// scan
-		if err := rows.Scan(&od.OrderID, &od.ProductID, &od.UnitPrice, &od.Quantity, &od.Discount); err != nil {
-			return nil, logerror(err)
-		}
-		res = append(res, &od)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scanOrderDetail, sqlstr, orderID)
 }
 
-// OrderDetailsByProductID retrieves a row from 'northwind.order_details' as a [OrderDetail].
+// OrderDetailsByProductID returns an iterator over the rows of 'northwind.order_details' as [OrderDetail].
+// The iterator holds a connection until the loop ends. To run another query
+// for each row, read the rows with [Collect] first.
 //
 // Generated from index 'order_details_product_id_idx'.
-func OrderDetailsByProductID(ctx context.Context, db DB, productID int) ([]*OrderDetail, error) {
+func OrderDetailsByProductID(ctx context.Context, db DB, productID int) iter.Seq2[*OrderDetail, error] {
 	// query
 	const sqlstr = `SELECT ` +
 		`order_id, product_id, unit_price, quantity, discount ` +
 		`FROM northwind.order_details ` +
 		`WHERE product_id = :1`
 	// run
-	logf(sqlstr, productID)
-	rows, err := db.QueryContext(ctx, sqlstr, productID)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// process
-	var res []*OrderDetail
-	for rows.Next() {
-		od := OrderDetail{
-			_exists: true,
-		}
-		// scan
-		if err := rows.Scan(&od.OrderID, &od.ProductID, &od.UnitPrice, &od.Quantity, &od.Discount); err != nil {
-			return nil, logerror(err)
-		}
-		res = append(res, &od)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scanOrderDetail, sqlstr, productID)
 }
 
 // OrderDetailByOrderIDProductID retrieves a row from 'northwind.order_details' as a [OrderDetail].
@@ -210,14 +183,7 @@ func OrderDetailByOrderIDProductID(ctx context.Context, db DB, orderID, productI
 		`FROM northwind.order_details ` +
 		`WHERE order_id = :1 AND product_id = :2`
 	// run
-	logf(sqlstr, orderID, productID)
-	od := OrderDetail{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, orderID, productID).Scan(&od.OrderID, &od.ProductID, &od.UnitPrice, &od.Quantity, &od.Discount); err != nil {
-		return nil, logerror(err)
-	}
-	return &od, nil
+	return queryRow(ctx, db, scanOrderDetail, sqlstr, orderID, productID)
 }
 
 // Order returns the [Order] associated with the [OrderDetail]'s (OrderID).

@@ -42,7 +42,7 @@ func init() {
 			return err
 		}
 		// a function that returns a table gives its rows
-		products, err := models.TenMostExpensiveProducts(ctx, db)
+		products, err := models.Collect(models.TenMostExpensiveProducts(ctx, db))
 		if err != nil {
 			return err
 		}

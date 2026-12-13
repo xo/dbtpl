@@ -4,6 +4,7 @@ package postgres
 
 import (
 	"context"
+	"iter"
 )
 
 // PlaylistTrack represents a row from 'public.playlist_track'.
@@ -12,6 +13,16 @@ type PlaylistTrack struct {
 	TrackID    int `json:"track_id"`    // track_id
 	// xo fields
 	_exists, _deleted bool
+}
+
+// scanPlaylistTrack reads a [PlaylistTrack] from a row.
+func scanPlaylistTrack(s rowScanner) (*PlaylistTrack, error) {
+	var v PlaylistTrack
+	if err := s.Scan(&v.PlaylistID, &v.TrackID); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
 }
 
 // Exists returns true when the [PlaylistTrack] exists in the database.
@@ -82,82 +93,37 @@ func PlaylistTrackByPlaylistIDTrackID(ctx context.Context, db DB, playlistID, tr
 		`FROM public.playlist_track ` +
 		`WHERE playlist_id = $1 AND track_id = $2`
 	// run
-	logf(sqlstr, playlistID, trackID)
-	pt := PlaylistTrack{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, playlistID, trackID).Scan(&pt.PlaylistID, &pt.TrackID); err != nil {
-		return nil, logerror(err)
-	}
-	return &pt, nil
+	return queryRow(ctx, db, scanPlaylistTrack, sqlstr, playlistID, trackID)
 }
 
-// PlaylistTrackByPlaylistID retrieves a row from 'public.playlist_track' as a [PlaylistTrack].
+// PlaylistTrackByPlaylistID returns an iterator over the rows of 'public.playlist_track' as [PlaylistTrack].
+// The iterator holds a connection until the loop ends. To run another query
+// for each row, read the rows with [Collect] first.
 //
 // Generated from index 'playlist_track_playlist_id_idx'.
-func PlaylistTrackByPlaylistID(ctx context.Context, db DB, playlistID int) ([]*PlaylistTrack, error) {
+func PlaylistTrackByPlaylistID(ctx context.Context, db DB, playlistID int) iter.Seq2[*PlaylistTrack, error] {
 	// query
 	const sqlstr = `SELECT ` +
 		`playlist_id, track_id ` +
 		`FROM public.playlist_track ` +
 		`WHERE playlist_id = $1`
 	// run
-	logf(sqlstr, playlistID)
-	rows, err := db.QueryContext(ctx, sqlstr, playlistID)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// process
-	var res []*PlaylistTrack
-	for rows.Next() {
-		pt := PlaylistTrack{
-			_exists: true,
-		}
-		// scan
-		if err := rows.Scan(&pt.PlaylistID, &pt.TrackID); err != nil {
-			return nil, logerror(err)
-		}
-		res = append(res, &pt)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scanPlaylistTrack, sqlstr, playlistID)
 }
 
-// PlaylistTrackByTrackID retrieves a row from 'public.playlist_track' as a [PlaylistTrack].
+// PlaylistTrackByTrackID returns an iterator over the rows of 'public.playlist_track' as [PlaylistTrack].
+// The iterator holds a connection until the loop ends. To run another query
+// for each row, read the rows with [Collect] first.
 //
 // Generated from index 'playlist_track_track_id_idx'.
-func PlaylistTrackByTrackID(ctx context.Context, db DB, trackID int) ([]*PlaylistTrack, error) {
+func PlaylistTrackByTrackID(ctx context.Context, db DB, trackID int) iter.Seq2[*PlaylistTrack, error] {
 	// query
 	const sqlstr = `SELECT ` +
 		`playlist_id, track_id ` +
 		`FROM public.playlist_track ` +
 		`WHERE track_id = $1`
 	// run
-	logf(sqlstr, trackID)
-	rows, err := db.QueryContext(ctx, sqlstr, trackID)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// process
-	var res []*PlaylistTrack
-	for rows.Next() {
-		pt := PlaylistTrack{
-			_exists: true,
-		}
-		// scan
-		if err := rows.Scan(&pt.PlaylistID, &pt.TrackID); err != nil {
-			return nil, logerror(err)
-		}
-		res = append(res, &pt)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scanPlaylistTrack, sqlstr, trackID)
 }
 
 // Playlist returns the [Playlist] associated with the [PlaylistTrack]'s (PlaylistID).

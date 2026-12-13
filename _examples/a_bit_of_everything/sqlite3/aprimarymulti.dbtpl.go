@@ -15,6 +15,16 @@ type APrimaryMulti struct {
 	_exists, _deleted bool
 }
 
+// scanAPrimaryMulti reads a [APrimaryMulti] from a row.
+func scanAPrimaryMulti(s rowScanner) (*APrimaryMulti, error) {
+	var v APrimaryMulti
+	if err := s.Scan(&v.AKey, &v.AText); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
+}
+
 // Exists returns true when the [APrimaryMulti] exists in the database.
 func (apm *APrimaryMulti) Exists() bool {
 	return apm._exists
@@ -141,12 +151,5 @@ func APrimaryMultiByAKey(ctx context.Context, db DB, aKey int) (*APrimaryMulti, 
 		`FROM a_primary_multi ` +
 		`WHERE a_key = $1`
 	// run
-	logf(sqlstr, aKey)
-	apm := APrimaryMulti{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, aKey).Scan(&apm.AKey, &apm.AText); err != nil {
-		return nil, logerror(err)
-	}
-	return &apm, nil
+	return queryRow(ctx, db, scanAPrimaryMulti, sqlstr, aKey)
 }

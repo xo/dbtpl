@@ -4,6 +4,7 @@ package postgres
 
 import (
 	"context"
+	"iter"
 
 	"github.com/lib/pq"
 )
@@ -19,7 +20,7 @@ type AuthorBookResult struct {
 }
 
 // AuthorBookResultsByTags runs a custom query, returning results as [AuthorBookResult].
-func AuthorBookResultsByTags(ctx context.Context, db DB, tags pq.StringArray) ([]*AuthorBookResult, error) {
+func AuthorBookResultsByTags(ctx context.Context, db DB, tags pq.StringArray) iter.Seq2[*AuthorBookResult, error] {
 	// query
 	const sqlstr = `SELECT ` +
 		`a.author_id, ` + // ::integer AS author_id
@@ -32,24 +33,12 @@ func AuthorBookResultsByTags(ctx context.Context, db DB, tags pq.StringArray) ([
 		`JOIN authors a ON a.author_id = b.author_id ` +
 		`WHERE b.tags && $1::varchar[]`
 	// run
-	logf(sqlstr, tags)
-	rows, err := db.QueryContext(ctx, sqlstr, tags)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// load results
-	var res []*AuthorBookResult
-	for rows.Next() {
-		var abr AuthorBookResult
-		// scan
-		if err := rows.Scan(&abr.AuthorID, &abr.AuthorName, &abr.BookID, &abr.BookISBN, &abr.BookTitle, &abr.BookTags); err != nil {
-			return nil, logerror(err)
+	scan := func(s rowScanner) (*AuthorBookResult, error) {
+		var v AuthorBookResult
+		if err := s.Scan(&v.AuthorID, &v.AuthorName, &v.BookID, &v.BookISBN, &v.BookTitle, &v.BookTags); err != nil {
+			return nil, err
 		}
-		res = append(res, &abr)
+		return &v, nil
 	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scan, sqlstr, tags)
 }

@@ -15,6 +15,16 @@ type Genre struct {
 	_exists, _deleted bool
 }
 
+// scanGenre reads a [Genre] from a row.
+func scanGenre(s rowScanner) (*Genre, error) {
+	var v Genre
+	if err := s.Scan(&v.GenreID, &v.Name); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
+}
+
 // Exists returns true when the [Genre] exists in the database.
 func (g *Genre) Exists() bool {
 	return g._exists
@@ -141,12 +151,5 @@ func GenreByGenreID(ctx context.Context, db DB, genreID int) (*Genre, error) {
 		`FROM Genre ` +
 		`WHERE GenreId = $1`
 	// run
-	logf(sqlstr, genreID)
-	g := Genre{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, genreID).Scan(&g.GenreID, &g.Name); err != nil {
-		return nil, logerror(err)
-	}
-	return &g, nil
+	return queryRow(ctx, db, scanGenre, sqlstr, genreID)
 }

@@ -5,6 +5,7 @@ package firebird
 import (
 	"context"
 	"database/sql"
+	"iter"
 )
 
 // Product represents a row from 'products'.
@@ -21,6 +22,16 @@ type Product struct {
 	Discontinued    int16           `json:"discontinued"`      // discontinued
 	// xo fields
 	_exists, _deleted bool
+}
+
+// scanProduct reads a [Product] from a row.
+func scanProduct(s rowScanner) (*Product, error) {
+	var v Product
+	if err := s.Scan(&v.ProductID, &v.ProductName, &v.SupplierID, &v.CategoryID, &v.QuantityPerUnit, &v.UnitPrice, &v.UnitsInStock, &v.UnitsOnOrder, &v.ReorderLevel, &v.Discontinued); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
 }
 
 // Exists returns true when the [Product] exists in the database.
@@ -130,72 +141,34 @@ func (p *Product) Delete(ctx context.Context, db DB) error {
 	return nil
 }
 
-// ProductsByCategoryID retrieves a row from 'products' as a [Product].
+// ProductsByCategoryID returns an iterator over the rows of 'products' as [Product].
+// The iterator holds a connection until the loop ends. To run another query
+// for each row, read the rows with [Collect] first.
 //
 // Generated from index 'fk_products_categories'.
-func ProductsByCategoryID(ctx context.Context, db DB, categoryID sql.NullInt64) ([]*Product, error) {
+func ProductsByCategoryID(ctx context.Context, db DB, categoryID sql.NullInt64) iter.Seq2[*Product, error] {
 	// query
 	const sqlstr = `SELECT ` +
 		`product_id, product_name, supplier_id, category_id, quantity_per_unit, unit_price, units_in_stock, units_on_order, reorder_level, discontinued ` +
 		`FROM products ` +
 		`WHERE category_id = ?`
 	// run
-	logf(sqlstr, categoryID)
-	rows, err := db.QueryContext(ctx, sqlstr, categoryID)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// process
-	var res []*Product
-	for rows.Next() {
-		p := Product{
-			_exists: true,
-		}
-		// scan
-		if err := rows.Scan(&p.ProductID, &p.ProductName, &p.SupplierID, &p.CategoryID, &p.QuantityPerUnit, &p.UnitPrice, &p.UnitsInStock, &p.UnitsOnOrder, &p.ReorderLevel, &p.Discontinued); err != nil {
-			return nil, logerror(err)
-		}
-		res = append(res, &p)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scanProduct, sqlstr, categoryID)
 }
 
-// ProductsBySupplierID retrieves a row from 'products' as a [Product].
+// ProductsBySupplierID returns an iterator over the rows of 'products' as [Product].
+// The iterator holds a connection until the loop ends. To run another query
+// for each row, read the rows with [Collect] first.
 //
 // Generated from index 'fk_products_suppliers'.
-func ProductsBySupplierID(ctx context.Context, db DB, supplierID sql.NullInt64) ([]*Product, error) {
+func ProductsBySupplierID(ctx context.Context, db DB, supplierID sql.NullInt64) iter.Seq2[*Product, error] {
 	// query
 	const sqlstr = `SELECT ` +
 		`product_id, product_name, supplier_id, category_id, quantity_per_unit, unit_price, units_in_stock, units_on_order, reorder_level, discontinued ` +
 		`FROM products ` +
 		`WHERE supplier_id = ?`
 	// run
-	logf(sqlstr, supplierID)
-	rows, err := db.QueryContext(ctx, sqlstr, supplierID)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// process
-	var res []*Product
-	for rows.Next() {
-		p := Product{
-			_exists: true,
-		}
-		// scan
-		if err := rows.Scan(&p.ProductID, &p.ProductName, &p.SupplierID, &p.CategoryID, &p.QuantityPerUnit, &p.UnitPrice, &p.UnitsInStock, &p.UnitsOnOrder, &p.ReorderLevel, &p.Discontinued); err != nil {
-			return nil, logerror(err)
-		}
-		res = append(res, &p)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scanProduct, sqlstr, supplierID)
 }
 
 // ProductByProductID retrieves a row from 'products' as a [Product].
@@ -208,48 +181,22 @@ func ProductByProductID(ctx context.Context, db DB, productID int) (*Product, er
 		`FROM products ` +
 		`WHERE product_id = ?`
 	// run
-	logf(sqlstr, productID)
-	p := Product{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, productID).Scan(&p.ProductID, &p.ProductName, &p.SupplierID, &p.CategoryID, &p.QuantityPerUnit, &p.UnitPrice, &p.UnitsInStock, &p.UnitsOnOrder, &p.ReorderLevel, &p.Discontinued); err != nil {
-		return nil, logerror(err)
-	}
-	return &p, nil
+	return queryRow(ctx, db, scanProduct, sqlstr, productID)
 }
 
-// ProductsByProductName retrieves a row from 'products' as a [Product].
+// ProductsByProductName returns an iterator over the rows of 'products' as [Product].
+// The iterator holds a connection until the loop ends. To run another query
+// for each row, read the rows with [Collect] first.
 //
 // Generated from index 'products_product_name_idx'.
-func ProductsByProductName(ctx context.Context, db DB, productName string) ([]*Product, error) {
+func ProductsByProductName(ctx context.Context, db DB, productName string) iter.Seq2[*Product, error] {
 	// query
 	const sqlstr = `SELECT ` +
 		`product_id, product_name, supplier_id, category_id, quantity_per_unit, unit_price, units_in_stock, units_on_order, reorder_level, discontinued ` +
 		`FROM products ` +
 		`WHERE product_name = ?`
 	// run
-	logf(sqlstr, productName)
-	rows, err := db.QueryContext(ctx, sqlstr, productName)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// process
-	var res []*Product
-	for rows.Next() {
-		p := Product{
-			_exists: true,
-		}
-		// scan
-		if err := rows.Scan(&p.ProductID, &p.ProductName, &p.SupplierID, &p.CategoryID, &p.QuantityPerUnit, &p.UnitPrice, &p.UnitsInStock, &p.UnitsOnOrder, &p.ReorderLevel, &p.Discontinued); err != nil {
-			return nil, logerror(err)
-		}
-		res = append(res, &p)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scanProduct, sqlstr, productName)
 }
 
 // Category returns the [Category] associated with the [Product]'s (CategoryID).

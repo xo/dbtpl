@@ -15,6 +15,16 @@ type Tag struct {
 	_exists, _deleted bool
 }
 
+// scanTag reads a [Tag] from a row.
+func scanTag(s rowScanner) (*Tag, error) {
+	var v Tag
+	if err := s.Scan(&v.TagID, &v.Tag); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
+}
+
 // Exists returns true when the [Tag] exists in the database.
 func (t *Tag) Exists() bool {
 	return t._exists
@@ -155,12 +165,5 @@ func TagByTagID(ctx context.Context, db DB, tagID int64) (*Tag, error) {
 		`FROM django.tags ` +
 		`WHERE tag_id = @p1`
 	// run
-	logf(sqlstr, tagID)
-	t := Tag{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, tagID).Scan(&t.TagID, &t.Tag); err != nil {
-		return nil, logerror(err)
-	}
-	return &t, nil
+	return queryRow(ctx, db, scanTag, sqlstr, tagID)
 }

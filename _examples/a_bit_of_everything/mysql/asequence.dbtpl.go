@@ -13,6 +13,16 @@ type ASequence struct {
 	_exists, _deleted bool
 }
 
+// scanASequence reads a [ASequence] from a row.
+func scanASequence(s rowScanner) (*ASequence, error) {
+	var v ASequence
+	if err := s.Scan(&v.ASeq); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
+}
+
 // Exists returns true when the [ASequence] exists in the database.
 func (as *ASequence) Exists() bool {
 	return as._exists
@@ -88,12 +98,5 @@ func ASequenceByASeq(ctx context.Context, db DB, aSeq int) (*ASequence, error) {
 		`FROM a_bit_of_everything.a_sequence ` +
 		`WHERE a_seq = ?`
 	// run
-	logf(sqlstr, aSeq)
-	as := ASequence{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, aSeq).Scan(&as.ASeq); err != nil {
-		return nil, logerror(err)
-	}
-	return &as, nil
+	return queryRow(ctx, db, scanASequence, sqlstr, aSeq)
 }

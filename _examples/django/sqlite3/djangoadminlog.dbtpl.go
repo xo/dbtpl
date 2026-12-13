@@ -5,6 +5,7 @@ package sqlite3
 import (
 	"context"
 	"database/sql"
+	"iter"
 )
 
 // DjangoAdminLog represents a row from 'django_admin_log'.
@@ -19,6 +20,16 @@ type DjangoAdminLog struct {
 	ActionTime    Time           `json:"action_time"`     // action_time
 	// xo fields
 	_exists, _deleted bool
+}
+
+// scanDjangoAdminLog reads a [DjangoAdminLog] from a row.
+func scanDjangoAdminLog(s rowScanner) (*DjangoAdminLog, error) {
+	var v DjangoAdminLog
+	if err := s.Scan(&v.ID, &v.ObjectID, &v.ObjectRepr, &v.ActionFlag, &v.ChangeMessage, &v.ContentTypeID, &v.UserID, &v.ActionTime); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
 }
 
 // Exists returns true when the [DjangoAdminLog] exists in the database.
@@ -137,38 +148,19 @@ func (dal *DjangoAdminLog) Delete(ctx context.Context, db DB) error {
 	return nil
 }
 
-// DjangoAdminLogByContentTypeID retrieves a row from 'django_admin_log' as a [DjangoAdminLog].
+// DjangoAdminLogByContentTypeID returns an iterator over the rows of 'django_admin_log' as [DjangoAdminLog].
+// The iterator holds a connection until the loop ends. To run another query
+// for each row, read the rows with [Collect] first.
 //
 // Generated from index 'django_admin_log_content_type_id_c4bce8eb'.
-func DjangoAdminLogByContentTypeID(ctx context.Context, db DB, contentTypeID sql.NullInt64) ([]*DjangoAdminLog, error) {
+func DjangoAdminLogByContentTypeID(ctx context.Context, db DB, contentTypeID sql.NullInt64) iter.Seq2[*DjangoAdminLog, error] {
 	// query
 	const sqlstr = `SELECT ` +
 		`id, object_id, object_repr, action_flag, change_message, content_type_id, user_id, action_time ` +
 		`FROM django_admin_log ` +
 		`WHERE content_type_id = $1`
 	// run
-	logf(sqlstr, contentTypeID)
-	rows, err := db.QueryContext(ctx, sqlstr, contentTypeID)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// process
-	var res []*DjangoAdminLog
-	for rows.Next() {
-		dal := DjangoAdminLog{
-			_exists: true,
-		}
-		// scan
-		if err := rows.Scan(&dal.ID, &dal.ObjectID, &dal.ObjectRepr, &dal.ActionFlag, &dal.ChangeMessage, &dal.ContentTypeID, &dal.UserID, &dal.ActionTime); err != nil {
-			return nil, logerror(err)
-		}
-		res = append(res, &dal)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scanDjangoAdminLog, sqlstr, contentTypeID)
 }
 
 // DjangoAdminLogByID retrieves a row from 'django_admin_log' as a [DjangoAdminLog].
@@ -181,48 +173,22 @@ func DjangoAdminLogByID(ctx context.Context, db DB, id int) (*DjangoAdminLog, er
 		`FROM django_admin_log ` +
 		`WHERE id = $1`
 	// run
-	logf(sqlstr, id)
-	dal := DjangoAdminLog{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, id).Scan(&dal.ID, &dal.ObjectID, &dal.ObjectRepr, &dal.ActionFlag, &dal.ChangeMessage, &dal.ContentTypeID, &dal.UserID, &dal.ActionTime); err != nil {
-		return nil, logerror(err)
-	}
-	return &dal, nil
+	return queryRow(ctx, db, scanDjangoAdminLog, sqlstr, id)
 }
 
-// DjangoAdminLogByUserID retrieves a row from 'django_admin_log' as a [DjangoAdminLog].
+// DjangoAdminLogByUserID returns an iterator over the rows of 'django_admin_log' as [DjangoAdminLog].
+// The iterator holds a connection until the loop ends. To run another query
+// for each row, read the rows with [Collect] first.
 //
 // Generated from index 'django_admin_log_user_id_c564eba6'.
-func DjangoAdminLogByUserID(ctx context.Context, db DB, userID int) ([]*DjangoAdminLog, error) {
+func DjangoAdminLogByUserID(ctx context.Context, db DB, userID int) iter.Seq2[*DjangoAdminLog, error] {
 	// query
 	const sqlstr = `SELECT ` +
 		`id, object_id, object_repr, action_flag, change_message, content_type_id, user_id, action_time ` +
 		`FROM django_admin_log ` +
 		`WHERE user_id = $1`
 	// run
-	logf(sqlstr, userID)
-	rows, err := db.QueryContext(ctx, sqlstr, userID)
-	if err != nil {
-		return nil, logerror(err)
-	}
-	defer rows.Close()
-	// process
-	var res []*DjangoAdminLog
-	for rows.Next() {
-		dal := DjangoAdminLog{
-			_exists: true,
-		}
-		// scan
-		if err := rows.Scan(&dal.ID, &dal.ObjectID, &dal.ObjectRepr, &dal.ActionFlag, &dal.ChangeMessage, &dal.ContentTypeID, &dal.UserID, &dal.ActionTime); err != nil {
-			return nil, logerror(err)
-		}
-		res = append(res, &dal)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, logerror(err)
-	}
-	return res, nil
+	return queryRows(ctx, db, scanDjangoAdminLog, sqlstr, userID)
 }
 
 // AuthUser returns the [AuthUser] associated with the [DjangoAdminLog]'s (UserID).

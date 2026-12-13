@@ -15,6 +15,16 @@ type ASequenceMulti struct {
 	_exists, _deleted bool
 }
 
+// scanASequenceMulti reads a [ASequenceMulti] from a row.
+func scanASequenceMulti(s rowScanner) (*ASequenceMulti, error) {
+	var v ASequenceMulti
+	if err := s.Scan(&v.ASeq, &v.AText); err != nil {
+		return nil, err
+	}
+	v._exists = true
+	return &v, nil
+}
+
 // Exists returns true when the [ASequenceMulti] exists in the database.
 func (asm *ASequenceMulti) Exists() bool {
 	return asm._exists
@@ -142,12 +152,5 @@ func ASequenceMultiByASeq(ctx context.Context, db DB, aSeq int) (*ASequenceMulti
 		`FROM a_bit_of_everything.a_sequence_multi ` +
 		`WHERE a_seq = :1`
 	// run
-	logf(sqlstr, aSeq)
-	asm := ASequenceMulti{
-		_exists: true,
-	}
-	if err := db.QueryRowContext(ctx, sqlstr, aSeq).Scan(&asm.ASeq, &asm.AText); err != nil {
-		return nil, logerror(err)
-	}
-	return &asm, nil
+	return queryRow(ctx, db, scanASequenceMulti, sqlstr, aSeq)
 }
