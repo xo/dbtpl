@@ -8,6 +8,7 @@ import (
 	"io/fs"
 	"reflect"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"text/template"
@@ -84,9 +85,7 @@ type Proc struct {
 
 // MarshalYAML satisfies the yaml.Marshaler interface.
 func (p Proc) MarshalYAML() (any, error) {
-	v := p
-	v.Definition = forceLineEnd(v.Definition)
-	return reflectStruct(v)
+	return reflectStruct(p, "definition")
 }
 
 // Table is a table or view.
@@ -103,9 +102,7 @@ type Table struct {
 
 // MarshalYAML satisfies the yaml.Marshaler interface.
 func (t Table) MarshalYAML() (any, error) {
-	v := t
-	v.Definition = forceLineEnd(v.Definition)
-	return reflectStruct(v)
+	return reflectStruct(t, "definition")
 }
 
 // Index is a index.
@@ -309,8 +306,33 @@ func forceLineEnd(s string) string {
 	return s
 }
 
-// reflectStruct reflects a struct without its json tag.
-func reflectStruct(z any) (any, error) {
+// block is a string that is written to YAML as a literal block, with the
+// header |-, whatever the string holds. The white space at the end of each
+// line is removed, because a block cannot keep it on the last line.
+type block string
+
+// MarshalYAML satisfies the yaml.BytesMarshaler interface.
+func (b block) MarshalYAML() ([]byte, error) {
+	s := strings.TrimRight(string(b), " \t\r\n")
+	// A first line that starts with a space needs an indentation indicator.
+	header := "|-"
+	if strings.HasPrefix(s, " ") {
+		header = "|2-"
+	}
+	var buf strings.Builder
+	buf.WriteString(header + "\n")
+	for line := range strings.SplitSeq(s, "\n") {
+		if line = strings.TrimRight(line, " \t\r"); line != "" {
+			buf.WriteString("  " + line)
+		}
+		buf.WriteString("\n")
+	}
+	return []byte(buf.String()), nil
+}
+
+// reflectStruct reflects a struct without its json tag. The string fields
+// that blocks names by their json name are written as literal blocks.
+func reflectStruct(z any, blocks ...string) (any, error) {
 	v := reflect.ValueOf(z)
 	n, typ := v.NumField(), v.Type()
 	// build fields
@@ -330,9 +352,13 @@ func reflectStruct(z any) (any, error) {
 		if name == "-" {
 			continue
 		}
-		field := f
+		field, value := f, v.Field(i)
 		field.Tag = reflect.StructTag(`json:"` + name + `,omitempty"`)
-		fields, values = append(fields, field), append(values, v.Field(i))
+		if slices.Contains(blocks, name) {
+			field.Type = reflect.TypeFor[block]()
+			value = value.Convert(field.Type)
+		}
+		fields, values = append(fields, field), append(values, value)
 	}
 	// build value
 	s := reflect.New(reflect.StructOf(fields))

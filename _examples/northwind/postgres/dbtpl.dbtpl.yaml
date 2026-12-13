@@ -47,7 +47,12 @@ schemas:
       datatype:
         type: numeric
     table: true
-    definition: "select p.product_name, round(od.unit_price::numeric, 2), od.quantity,\n    (od.discount * 100)::integer,\n    round((od.quantity * (1 - od.discount) * od.unit_price::numeric)::numeric, 2)\n  from products p join order_details od on od.product_id = p.product_id\n  where od.order_id = cust_orders_detail.order_id"
+    definition: |-
+      select p.product_name, round(od.unit_price::numeric, 2), od.quantity,
+          (od.discount * 100)::integer,
+          round((od.quantity * (1 - od.discount) * od.unit_price::numeric)::numeric, 2)
+        from products p join order_details od on od.product_id = p.product_id
+        where od.order_id = cust_orders_detail.order_id
   - type: function
     name: cust_orders_orders
     params:
@@ -125,7 +130,23 @@ schemas:
       datatype:
         type: numeric
     table: true
-    definition: "begin\n  if ord_year not in ('1996', '1997', '1998') then\n    ord_year := '1998';\n  end if;\n  return query\n    select p.product_name,\n      round(sum((od.quantity * (1 - od.discount) * od.unit_price::numeric)::numeric(14, 2)), 0)\n    from order_details od, orders o, products p, categories c\n    where od.order_id = o.order_id\n      and od.product_id = p.product_id\n      and p.category_id = c.category_id\n      and c.category_name = sales_by_category.category_name\n      and to_char(o.order_date, 'YYYY') = ord_year\n    group by p.product_name\n    order by p.product_name;\nend"
+    definition: |-
+      begin
+        if ord_year not in ('1996', '1997', '1998') then
+          ord_year := '1998';
+        end if;
+        return query
+          select p.product_name,
+            round(sum((od.quantity * (1 - od.discount) * od.unit_price::numeric)::numeric(14, 2)), 0)
+          from order_details od, orders o, products p, categories c
+          where od.order_id = o.order_id
+            and od.product_id = p.product_id
+            and p.category_id = c.category_id
+            and c.category_name = sales_by_category.category_name
+            and to_char(o.order_date, 'YYYY') = ord_year
+          group by p.product_name
+          order by p.product_name;
+      end
   - type: function
     name: sales_by_year
     params:
@@ -163,7 +184,7 @@ schemas:
       datatype:
         type: money
     table: true
-    definition: |
+    definition: |-
       select product_name, unit_price from products order by unit_price desc limit 10
   tables:
   - type: table
@@ -1247,7 +1268,7 @@ schemas:
         prec: 15
         nullable: true
     manual: true
-    definition: |
+    definition: |-
       SELECT products.product_id,     products.product_name,     products.supplier_id,     products.category_id,     products.quantity_per_unit,     products.unit_price,     products.units_in_stock,     products.units_on_order,     products.reorder_level,     products.discontinued,     categories.category_name    FROM categories      JOIN products ON categories.category_id = products.category_id   WHERE products.discontinued = 0;
   - type: view
     name: category_sales_for_1997
@@ -1262,7 +1283,7 @@ schemas:
         type: money
         nullable: true
     manual: true
-    definition: |
+    definition: |-
       SELECT category_name,     sum(product_sales) AS category_sales    FROM product_sales_for_1997   GROUP BY category_name;
   - type: view
     name: current_product_list
@@ -1277,7 +1298,7 @@ schemas:
         prec: 40
         nullable: true
     manual: true
-    definition: |
+    definition: |-
       SELECT product_id,     product_name    FROM products product_list   WHERE discontinued = 0;
   - type: view
     name: customer_and_suppliers_by_city
@@ -1302,7 +1323,7 @@ schemas:
         type: text
         nullable: true
     manual: true
-    definition: |
+    definition: |-
       SELECT customers.city,     customers.company_name,     customers.contact_name,     'Customers'::text AS relationship    FROM customers UNION  SELECT suppliers.city,     suppliers.company_name,     suppliers.contact_name,     'Suppliers'::text AS relationship    FROM suppliers;
   - type: view
     name: invoices
@@ -1427,7 +1448,8 @@ schemas:
         type: money
         nullable: true
     manual: true
-    definition: "SELECT orders.ship_name,     orders.ship_address,     orders.ship_city,     orders.ship_region,     orders.ship_postal_code,     orders.ship_country,     orders.customer_id,     customers.company_name AS customer_name,     customers.address,     customers.city,     customers.region,     customers.postal_code,     customers.country,     (employees.first_name::text || ' '::text) || employees.last_name::text AS salesperson,     orders.order_id,     orders.order_date,     orders.required_date,     orders.shipped_date,     shippers.company_name AS shipper_name,     order_details.product_id,     products.product_name,     order_details.unit_price,     order_details.quantity,     order_details.discount,     order_details.unit_price * order_details.quantity * (1::double precision - order_details.discount)::real AS extended_price,     orders.freight    FROM shippers      JOIN (products      JOIN (employees      JOIN (customers      JOIN orders ON customers.customer_id = orders.customer_id) ON employees.employee_id = orders.employee_id      JOIN order_details ON orders.order_id = order_details.order_id) ON products.product_id = order_details.product_id) ON shippers.shipper_id = orders.ship_via;\n"
+    definition: |-
+      SELECT orders.ship_name,     orders.ship_address,     orders.ship_city,     orders.ship_region,     orders.ship_postal_code,     orders.ship_country,     orders.customer_id,     customers.company_name AS customer_name,     customers.address,     customers.city,     customers.region,     customers.postal_code,     customers.country,     (employees.first_name::text || ' '::text) || employees.last_name::text AS salesperson,     orders.order_id,     orders.order_date,     orders.required_date,     orders.shipped_date,     shippers.company_name AS shipper_name,     order_details.product_id,     products.product_name,     order_details.unit_price,     order_details.quantity,     order_details.discount,     order_details.unit_price * order_details.quantity * (1::double precision - order_details.discount)::real AS extended_price,     orders.freight    FROM shippers      JOIN (products      JOIN (employees      JOIN (customers      JOIN orders ON customers.customer_id = orders.customer_id) ON employees.employee_id = orders.employee_id      JOIN order_details ON orders.order_id = order_details.order_id) ON products.product_id = order_details.product_id) ON shippers.shipper_id = orders.ship_via;
   - type: view
     name: order_details_extended
     columns:
@@ -1461,7 +1483,8 @@ schemas:
         type: money
         nullable: true
     manual: true
-    definition: "SELECT order_details.order_id,     order_details.product_id,     products.product_name,     order_details.unit_price,     order_details.quantity,     order_details.discount,     order_details.unit_price * order_details.quantity * (1::double precision - order_details.discount)::real AS extended_price    FROM products      JOIN order_details ON products.product_id = order_details.product_id;\n"
+    definition: |-
+      SELECT order_details.order_id,     order_details.product_id,     products.product_name,     order_details.unit_price,     order_details.quantity,     order_details.discount,     order_details.unit_price * order_details.quantity * (1::double precision - order_details.discount)::real AS extended_price    FROM products      JOIN order_details ON products.product_id = order_details.product_id;
   - type: view
     name: order_subtotals
     columns:
@@ -1474,7 +1497,8 @@ schemas:
         type: money
         nullable: true
     manual: true
-    definition: "SELECT order_id,     sum(unit_price * quantity * (1::double precision - discount)::real) AS subtotal    FROM order_details   GROUP BY order_id;\n"
+    definition: |-
+      SELECT order_id,     sum(unit_price * quantity * (1::double precision - discount)::real) AS subtotal    FROM order_details   GROUP BY order_id;
   - type: view
     name: orders_qry
     columns:
@@ -1572,7 +1596,7 @@ schemas:
         prec: 15
         nullable: true
     manual: true
-    definition: |
+    definition: |-
       SELECT orders.order_id,     orders.customer_id,     orders.employee_id,     orders.order_date,     orders.required_date,     orders.shipped_date,     orders.ship_via,     orders.freight,     orders.ship_name,     orders.ship_address,     orders.ship_city,     orders.ship_region,     orders.ship_postal_code,     orders.ship_country,     customers.company_name,     customers.address,     customers.city,     customers.region,     customers.postal_code,     customers.country    FROM customers      JOIN orders ON customers.customer_id = orders.customer_id;
   - type: view
     name: product_sales_for_1997
@@ -1592,7 +1616,8 @@ schemas:
         type: money
         nullable: true
     manual: true
-    definition: "SELECT categories.category_name,     products.product_name,     sum(order_details.unit_price * order_details.quantity * (1::double precision - order_details.discount)::real) AS product_sales    FROM categories      JOIN products ON categories.category_id = products.category_id      JOIN (orders      JOIN order_details ON orders.order_id = order_details.order_id) ON products.product_id = order_details.product_id   WHERE orders.shipped_date >= '1997-01-01 00:00:00'::timestamp without time zone AND orders.shipped_date <= '1997-12-31 00:00:00'::timestamp without time zone   GROUP BY categories.category_name, products.product_name;\n"
+    definition: |-
+      SELECT categories.category_name,     products.product_name,     sum(order_details.unit_price * order_details.quantity * (1::double precision - order_details.discount)::real) AS product_sales    FROM categories      JOIN products ON categories.category_id = products.category_id      JOIN (orders      JOIN order_details ON orders.order_id = order_details.order_id) ON products.product_id = order_details.product_id   WHERE orders.shipped_date >= '1997-01-01 00:00:00'::timestamp without time zone AND orders.shipped_date <= '1997-12-31 00:00:00'::timestamp without time zone   GROUP BY categories.category_name, products.product_name;
   - type: view
     name: products_above_average_price
     columns:
@@ -1606,7 +1631,7 @@ schemas:
         type: money
         nullable: true
     manual: true
-    definition: |
+    definition: |-
       SELECT product_name,     unit_price    FROM products   WHERE unit_price > (( SELECT avg(products_1.unit_price::numeric)::money AS avg            FROM products products_1));
   - type: view
     name: products_by_category
@@ -1635,7 +1660,7 @@ schemas:
         type: smallint
         nullable: true
     manual: true
-    definition: |
+    definition: |-
       SELECT categories.category_name,     products.product_name,     products.quantity_per_unit,     products.units_in_stock,     products.discontinued    FROM categories      JOIN products ON categories.category_id = products.category_id   WHERE products.discontinued <> 1;
   - type: view
     name: quarterly_orders
@@ -1661,7 +1686,7 @@ schemas:
         prec: 15
         nullable: true
     manual: true
-    definition: |
+    definition: |-
       SELECT DISTINCT customers.customer_id,     customers.company_name,     customers.city,     customers.country    FROM customers      RIGHT JOIN orders ON customers.customer_id = orders.customer_id   WHERE orders.order_date >= '1997-01-01 00:00:00'::timestamp without time zone AND orders.order_date <= '1997-12-31 00:00:00'::timestamp without time zone;
   - type: view
     name: sales_by_category
@@ -1685,7 +1710,7 @@ schemas:
         type: money
         nullable: true
     manual: true
-    definition: |
+    definition: |-
       SELECT categories.category_id,     categories.category_name,     products.product_name,     sum(order_details_extended.extended_price) AS product_sales    FROM categories      JOIN (products      JOIN (orders      JOIN order_details_extended ON orders.order_id = order_details_extended.order_id) ON products.product_id = order_details_extended.product_id) ON categories.category_id = products.category_id   WHERE orders.order_date >= '1997-01-01 00:00:00'::timestamp without time zone AND orders.order_date <= '1997-12-31 00:00:00'::timestamp without time zone   GROUP BY categories.category_id, categories.category_name, products.product_name;
   - type: view
     name: sales_totals_by_amount
@@ -1708,7 +1733,7 @@ schemas:
         type: timestamp without time zone
         nullable: true
     manual: true
-    definition: |
+    definition: |-
       SELECT order_subtotals.subtotal AS sale_amount,     orders.order_id,     customers.company_name,     orders.shipped_date    FROM customers      JOIN (orders      JOIN order_subtotals ON orders.order_id = order_subtotals.order_id) ON customers.customer_id = orders.customer_id   WHERE order_subtotals.subtotal > 2500::money AND orders.shipped_date >= '1997-01-01 00:00:00'::timestamp without time zone AND orders.shipped_date <= '1997-12-31 00:00:00'::timestamp without time zone;
   - type: view
     name: summary_of_sales_by_quarter
@@ -1726,7 +1751,7 @@ schemas:
         type: money
         nullable: true
     manual: true
-    definition: |
+    definition: |-
       SELECT orders.shipped_date,     orders.order_id,     order_subtotals.subtotal    FROM orders      JOIN order_subtotals ON orders.order_id = order_subtotals.order_id   WHERE orders.shipped_date IS NOT NULL;
   - type: view
     name: summary_of_sales_by_year
@@ -1744,5 +1769,5 @@ schemas:
         type: money
         nullable: true
     manual: true
-    definition: |
+    definition: |-
       SELECT orders.shipped_date,     orders.order_id,     order_subtotals.subtotal    FROM orders      JOIN order_subtotals ON orders.order_id = order_subtotals.order_id   WHERE orders.shipped_date IS NOT NULL;

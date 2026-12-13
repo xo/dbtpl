@@ -1447,7 +1447,7 @@ schemas:
         type: xml
         nullable: true
     manual: true
-    definition: |
+    definition: |-
       SELECT a_enum,     a_enum_nullable,     a_bigint,     a_bigint_nullable,     a_bigserial,     a_bigserial_nullable,     a_bit,     a_bit_nullable,     a_bit_varying,     a_bit_varying_nullable,     a_bool,     a_bool_nullable,     a_boolean,     a_boolean_nullable,     a_box,     a_box_nullable,     a_bpchar,     a_bpchar_nullable,     a_bytea,     a_bytea_nullable,     a_char,     a_char_nullable,     a_character,     a_character_nullable,     a_character_varying,     a_character_varying_nullable,     a_cidr,     a_cidr_nullable,     a_circle,     a_circle_nullable,     a_date,     a_date_nullable,     a_datemultirange,     a_datemultirange_nullable,     a_daterange,     a_daterange_nullable,     a_decimal,     a_decimal_nullable,     a_double_precision,     a_double_precision_nullable,     a_inet,     a_inet_nullable,     a_int,     a_int_nullable,     a_int4multirange,     a_int4multirange_nullable,     a_int4range,     a_int4range_nullable,     a_int8multirange,     a_int8multirange_nullable,     a_int8range,     a_int8range_nullable,     a_integer,     a_integer_nullable,     a_integer_array,     a_integer_array_nullable,     a_interval,     a_interval_nullable,     a_json,     a_json_nullable,     a_jsonb,     a_jsonb_nullable,     a_jsonpath,     a_jsonpath_nullable,     a_line,     a_line_nullable,     a_lseg,     a_lseg_nullable,     a_macaddr,     a_macaddr_nullable,     a_macaddr8,     a_macaddr8_nullable,     a_money,     a_money_nullable,     a_numeric,     a_numeric_nullable,     a_nummultirange,     a_nummultirange_nullable,     a_numrange,     a_numrange_nullable,     a_path,     a_path_nullable,     a_pg_lsn,     a_pg_lsn_nullable,     a_pg_snapshot,     a_pg_snapshot_nullable,     a_point,     a_point_nullable,     a_polygon,     a_polygon_nullable,     a_real,     a_real_nullable,     a_serial,     a_serial_nullable,     a_smallint,     a_smallint_nullable,     a_smallserial,     a_smallserial_nullable,     a_text,     a_text_nullable,     a_text_array,     a_text_array_nullable,     a_time,     a_time_nullable,     a_timestamp,     a_timestamp_nullable,     a_timestamptz,     a_timestamptz_nullable,     a_timetz,     a_timetz_nullable,     a_tsmultirange,     a_tsmultirange_nullable,     a_tsquery,     a_tsquery_nullable,     a_tsrange,     a_tsrange_nullable,     a_tstzmultirange,     a_tstzmultirange_nullable,     a_tstzrange,     a_tstzrange_nullable,     a_tsvector,     a_tsvector_nullable,     a_uuid,     a_uuid_nullable,     a_varchar,     a_varchar_nullable,     a_xml,     a_xml_nullable    FROM a_bit_of_everything;
   - type: view
     name: a_view_of_everything_some
@@ -1461,5 +1461,5 @@ schemas:
         type: text
         nullable: true
     manual: true
-    definition: |
+    definition: |-
       SELECT a_bool,     a_text    FROM a_bit_of_everything;

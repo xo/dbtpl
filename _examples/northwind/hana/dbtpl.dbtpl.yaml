@@ -58,7 +58,16 @@ schemas:
         prec: 19
         scale: 2
     table: true
-    definition: "create function cust_orders_detail(order_id_in integer)\nreturns table (product_name nvarchar(40), unit_price decimal(19,2), quantity smallint, discount integer,\n  extended_price decimal(19,2)) as\nbegin\n  return select p.product_name, round(od.unit_price, 2) as unit_price, od.quantity, cast(od.discount * 100 as integer) as discount,\n      round(od.quantity * (1 - od.discount) * od.unit_price, 2) as extended_price\n    from products p join order_details od on od.product_id = p.product_id\n    where od.order_id = :order_id_in;\nend;"
+    definition: |-
+      create function cust_orders_detail(order_id_in integer)
+      returns table (product_name nvarchar(40), unit_price decimal(19,2), quantity smallint, discount integer,
+        extended_price decimal(19,2)) as
+      begin
+        return select p.product_name, round(od.unit_price, 2) as unit_price, od.quantity, cast(od.discount * 100 as integer) as discount,
+            round(od.quantity * (1 - od.discount) * od.unit_price, 2) as extended_price
+          from products p join order_details od on od.product_id = p.product_id
+          where od.order_id = :order_id_in;
+      end;
   - type: function
     name: cust_orders_orders
     params:
@@ -153,7 +162,20 @@ schemas:
         type: decimal
         prec: 19
     table: true
-    definition: "create function sales_by_category_for_year(category_name_in nvarchar(15), ord_year nvarchar(4))\nreturns table (product_name nvarchar(40), total_purchase decimal(19,0)) as\nbegin\n  return select p.product_name, round(sum(round(od.quantity * (1 - od.discount) * od.unit_price, 2)), 0) as total_purchase\n    from order_details od, orders o, products p, categories c\n    where od.order_id = o.order_id\n      and od.product_id = p.product_id\n      and p.category_id = c.category_id\n      and c.category_name = :category_name_in\n      and to_nvarchar(o.order_date, 'YYYY') = case when :ord_year in ('1996', '1997', '1998') then :ord_year else '1998' end\n    group by p.product_name\n    order by p.product_name;\nend;"
+    definition: |-
+      create function sales_by_category_for_year(category_name_in nvarchar(15), ord_year nvarchar(4))
+      returns table (product_name nvarchar(40), total_purchase decimal(19,0)) as
+      begin
+        return select p.product_name, round(sum(round(od.quantity * (1 - od.discount) * od.unit_price, 2)), 0) as total_purchase
+          from order_details od, orders o, products p, categories c
+          where od.order_id = o.order_id
+            and od.product_id = p.product_id
+            and p.category_id = c.category_id
+            and c.category_name = :category_name_in
+            and to_nvarchar(o.order_date, 'YYYY') = case when :ord_year in ('1996', '1997', '1998') then :ord_year else '1998' end
+          group by p.product_name
+          order by p.product_name;
+      end;
   - type: function
     name: sales_by_year
     params:
@@ -1254,7 +1276,7 @@ schemas:
         type: nvarchar
         prec: 15
     manual: true
-    definition: |
+    definition: |-
       SELECT "PRODUCTS"."PRODUCT_ID" , "PRODUCTS"."PRODUCT_NAME" , "PRODUCTS"."SUPPLIER_ID" , "PRODUCTS"."CATEGORY_ID" , "PRODUCTS"."QUANTITY_PER_UNIT" , "PRODUCTS"."UNIT_PRICE" , "PRODUCTS"."UNITS_IN_STOCK" , "PRODUCTS"."UNITS_ON_ORDER" , "PRODUCTS"."REORDER_LEVEL" , "PRODUCTS"."DISCONTINUED" , "CATEGORIES"."CATEGORY_NAME" from categories inner join products on categories.category_id = products.category_id   where (((products.discontinued)=0))
   - type: view
     name: category_sales_for_1997
@@ -1270,7 +1292,7 @@ schemas:
         scale: 2
         nullable: true
     manual: true
-    definition: |
+    definition: |-
       select product_sales_for_1997.category_name, sum(product_sales_for_1997.product_sales) as category_sales   from product_sales_for_1997   group by product_sales_for_1997.category_name
   - type: view
     name: current_product_list
@@ -1283,7 +1305,7 @@ schemas:
         type: nvarchar
         prec: 40
     manual: true
-    definition: |
+    definition: |-
       select product_list.product_id, product_list.product_name   from products as product_list   where (((product_list.discontinued)=0))
   - type: view
     name: customer_and_suppliers_by_city
@@ -1307,7 +1329,7 @@ schemas:
         type: varchar
         prec: 9
     manual: true
-    definition: |
+    definition: |-
       (select city, company_name, contact_name, 'Customers' as relationship   from customers) UNION (select city, company_name, contact_name, 'Suppliers'   from suppliers)
   - type: view
     name: invoices
@@ -1433,7 +1455,7 @@ schemas:
         nullable: true
       default: "0"
     manual: true
-    definition: |
+    definition: |-
       select orders.ship_name, orders.ship_address, orders.ship_city, orders.ship_region, orders.ship_postal_code,     orders.ship_country, orders.customer_id, customers.company_name as customer_name, customers.address, customers.city,     customers.region, customers.postal_code, customers.country,     (first_name || ' ' || last_name) as salesperson,     orders.order_id, orders.order_date, orders.required_date, orders.shipped_date, shippers.company_name as shipper_name,     order_details.product_id, products.product_name, order_details.unit_price, order_details.quantity,     order_details.discount,     ((cast(round(order_details.unit_price*quantity*(1-cast(discount as double)), 2) as decimal(19,2)))) as extended_price, orders.freight   from 	shippers inner join       (products inner join         (           (employees inner join             (customers inner join orders on customers.customer_id = orders.customer_id)           on employees.employee_id = orders.employee_id)         inner join order_details on orders.order_id = order_details.order_id)       on products.product_id = order_details.product_id)     on shippers.shipper_id = orders.ship_via
   - type: view
     name: order_details_extended
@@ -1469,7 +1491,7 @@ schemas:
         scale: 2
         nullable: true
     manual: true
-    definition: |
+    definition: |-
       select order_details.order_id, order_details.product_id, products.product_name,     order_details.unit_price, order_details.quantity, order_details.discount,     ((cast(round(order_details.unit_price*quantity*(1-cast(discount as double)), 2) as decimal(19,2)))) as extended_price   from products inner join order_details on products.product_id = order_details.product_id
   - type: view
     name: order_subtotals
@@ -1484,7 +1506,7 @@ schemas:
         scale: 2
         nullable: true
     manual: true
-    definition: |
+    definition: |-
       select order_details.order_id, sum((cast(round(order_details.unit_price*quantity*(1-cast(discount as double)), 2) as decimal(19,2)))) as subtotal   from order_details   group by order_details.order_id
   - type: view
     name: orders_qry
@@ -1583,7 +1605,7 @@ schemas:
         prec: 15
         nullable: true
     manual: true
-    definition: |
+    definition: |-
       select orders.order_id, orders.customer_id, orders.employee_id, orders.order_date, orders.required_date,     orders.shipped_date, orders.ship_via, orders.freight, orders.ship_name, orders.ship_address, orders.ship_city,     orders.ship_region, orders.ship_postal_code, orders.ship_country,     customers.company_name, customers.address, customers.city, customers.region, customers.postal_code, customers.country   from customers inner join orders on customers.customer_id = orders.customer_id
   - type: view
     name: product_sales_for_1997
@@ -1603,7 +1625,7 @@ schemas:
         scale: 2
         nullable: true
     manual: true
-    definition: |
+    definition: |-
       select categories.category_name, products.product_name,   sum((cast(round(order_details.unit_price*quantity*(1-cast(discount as double)), 2) as decimal(19,2)))) as product_sales   from (categories inner join products on categories.category_id = products.category_id)     inner join (orders       inner join order_details on orders.order_id = order_details.order_id)     on products.product_id = order_details.product_id   where (((orders.shipped_date) between '1997-01-01' and '1997-12-31'))   group by categories.category_name, products.product_name
   - type: view
     name: products_above_average_price
@@ -1619,7 +1641,7 @@ schemas:
         scale: 4
       default: "0"
     manual: true
-    definition: |
+    definition: |-
       select products.product_name, products.unit_price   from products   where products.unit_price>(select avg(unit_price) from products)
   - type: view
     name: products_by_category
@@ -1647,7 +1669,7 @@ schemas:
         type: smallint
       default: "0"
     manual: true
-    definition: |
+    definition: |-
       select categories.category_name, products.product_name, products.quantity_per_unit, products.units_in_stock, products.discontinued   from categories inner join products on categories.category_id = products.category_id   where products.discontinued <> 1
   - type: view
     name: quarterly_orders
@@ -1673,7 +1695,7 @@ schemas:
         prec: 15
         nullable: true
     manual: true
-    definition: |
+    definition: |-
       select distinct customers.customer_id, customers.company_name, customers.city, customers.country   from customers right join orders on customers.customer_id = orders.customer_id   where orders.order_date between '1997-01-01' and '1997-12-31'
   - type: view
     name: sales_by_category
@@ -1696,7 +1718,7 @@ schemas:
         scale: 2
         nullable: true
     manual: true
-    definition: |
+    definition: |-
       select categories.category_id, categories.category_name, products.product_name,     sum(order_details_extended.extended_price) as product_sales   from 	categories inner join       (products inner join         (orders inner join order_details_extended on orders.order_id = order_details_extended.order_id)       on products.product_id = order_details_extended.product_id)     on categories.category_id = products.category_id   where orders.order_date between '1997-01-01' and '1997-12-31'   group by categories.category_id, categories.category_name, products.product_name
   - type: view
     name: sales_totals_by_amount
@@ -1717,7 +1739,7 @@ schemas:
       datatype:
         type: timestamp
     manual: true
-    definition: |
+    definition: |-
       select order_subtotals.subtotal as sale_amount, orders.order_id, customers.company_name, orders.shipped_date   from 	customers inner join       (orders inner join order_subtotals on orders.order_id = order_subtotals.order_id)     on customers.customer_id = orders.customer_id   where (order_subtotals.subtotal > 2500) and (orders.shipped_date between '1997-01-01' and '1997-12-31')
   - type: view
     name: summary_of_sales_by_quarter
@@ -1735,7 +1757,7 @@ schemas:
         scale: 2
         nullable: true
     manual: true
-    definition: |
+    definition: |-
       select orders.shipped_date, orders.order_id, order_subtotals.subtotal   from orders inner join order_subtotals on orders.order_id = order_subtotals.order_id   where orders.shipped_date is not null
   - type: view
     name: summary_of_sales_by_year
@@ -1753,5 +1775,5 @@ schemas:
         scale: 2
         nullable: true
     manual: true
-    definition: |
+    definition: |-
       select orders.shipped_date, orders.order_id, order_subtotals.subtotal   from orders inner join order_subtotals on orders.order_id = order_subtotals.order_id   where orders.shipped_date is not null

@@ -21,7 +21,7 @@ schemas:
     - name: r0
       datatype:
         type: any
-    definition: |
+    definition: |-
       CREATE MACRO say_hello(name) AS ('hello ' || "name")
   tables:
   - type: table

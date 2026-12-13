@@ -1023,7 +1023,7 @@ schemas:
         type: varchar
         nullable: true
     manual: true
-    definition: |
+    definition: |-
       CREATE VIEW alphabetical_list_of_products AS SELECT products.*, categories.category_name FROM (categories INNER JOIN products ON ((categories.category_id = products.category_id))) WHERE (products.discontinued = 0);
   - type: view
     name: category_sales_for_1997
@@ -1039,7 +1039,7 @@ schemas:
         scale: 2
         nullable: true
     manual: true
-    definition: |
+    definition: |-
       CREATE VIEW category_sales_for_1997 AS SELECT product_sales_for_1997.category_name, sum(product_sales_for_1997.product_sales) AS category_sales FROM product_sales_for_1997 GROUP BY product_sales_for_1997.category_name;
   - type: view
     name: current_product_list
@@ -1053,7 +1053,7 @@ schemas:
         type: varchar
         nullable: true
     manual: true
-    definition: |
+    definition: |-
       CREATE VIEW current_product_list AS SELECT product_list.product_id, product_list.product_name FROM products AS product_list WHERE (product_list.discontinued = 0);
   - type: view
     name: customer_and_suppliers_by_city
@@ -1075,7 +1075,7 @@ schemas:
         type: varchar
         nullable: true
     manual: true
-    definition: |
+    definition: |-
       CREATE VIEW customer_and_suppliers_by_city AS (SELECT city, company_name, contact_name, 'Customers' AS relationship FROM customers) UNION (SELECT city, company_name, contact_name, 'Suppliers' FROM suppliers);
   - type: view
     name: invoices
@@ -1191,7 +1191,8 @@ schemas:
         scale: 4
         nullable: true
     manual: true
-    definition: "CREATE VIEW invoices AS SELECT orders.ship_name, orders.ship_address, orders.ship_city, orders.ship_region, orders.ship_postal_code, orders.ship_country, orders.customer_id, customers.company_name AS customer_name, customers.address, customers.city, customers.region, customers.postal_code, customers.country, ((first_name || ' ') || last_name) AS salesperson, orders.order_id, orders.order_date, orders.required_date, orders.shipped_date, shippers.company_name AS shipper_name, order_details.product_id, products.product_name, order_details.unit_price, order_details.quantity, order_details.discount, CAST(round(((order_details.unit_price * quantity) * (1 - CAST(discount AS double))), 2) AS DECIMAL(19, 2)) AS extended_price, orders.freight FROM (shippers INNER JOIN (products INNER JOIN ((employees INNER JOIN (customers INNER JOIN orders ON ((customers.customer_id = orders.customer_id))) ON ((employees.employee_id = orders.employee_id))) INNER JOIN order_details ON ((orders.order_id = order_details.order_id))) ON ((products.product_id = order_details.product_id))) ON ((shippers.shipper_id = orders.ship_via)));\n"
+    definition: |-
+      CREATE VIEW invoices AS SELECT orders.ship_name, orders.ship_address, orders.ship_city, orders.ship_region, orders.ship_postal_code, orders.ship_country, orders.customer_id, customers.company_name AS customer_name, customers.address, customers.city, customers.region, customers.postal_code, customers.country, ((first_name || ' ') || last_name) AS salesperson, orders.order_id, orders.order_date, orders.required_date, orders.shipped_date, shippers.company_name AS shipper_name, order_details.product_id, products.product_name, order_details.unit_price, order_details.quantity, order_details.discount, CAST(round(((order_details.unit_price * quantity) * (1 - CAST(discount AS double))), 2) AS DECIMAL(19, 2)) AS extended_price, orders.freight FROM (shippers INNER JOIN (products INNER JOIN ((employees INNER JOIN (customers INNER JOIN orders ON ((customers.customer_id = orders.customer_id))) ON ((employees.employee_id = orders.employee_id))) INNER JOIN order_details ON ((orders.order_id = order_details.order_id))) ON ((products.product_id = order_details.product_id))) ON ((shippers.shipper_id = orders.ship_via)));
   - type: view
     name: order_details_extended
     columns:
@@ -1228,7 +1229,8 @@ schemas:
         scale: 2
         nullable: true
     manual: true
-    definition: "CREATE VIEW order_details_extended AS SELECT order_details.order_id, order_details.product_id, products.product_name, order_details.unit_price, order_details.quantity, order_details.discount, CAST(round(((order_details.unit_price * quantity) * (1 - CAST(discount AS double))), 2) AS DECIMAL(19, 2)) AS extended_price FROM (products INNER JOIN order_details ON ((products.product_id = order_details.product_id)));\n"
+    definition: |-
+      CREATE VIEW order_details_extended AS SELECT order_details.order_id, order_details.product_id, products.product_name, order_details.unit_price, order_details.quantity, order_details.discount, CAST(round(((order_details.unit_price * quantity) * (1 - CAST(discount AS double))), 2) AS DECIMAL(19, 2)) AS extended_price FROM (products INNER JOIN order_details ON ((products.product_id = order_details.product_id)));
   - type: view
     name: order_subtotals
     columns:
@@ -1243,7 +1245,8 @@ schemas:
         scale: 2
         nullable: true
     manual: true
-    definition: "CREATE VIEW order_subtotals AS SELECT order_details.order_id, sum(CAST(round(((order_details.unit_price * quantity) * (1 - CAST(discount AS double))), 2) AS DECIMAL(19, 2))) AS subtotal FROM order_details GROUP BY order_details.order_id;\n"
+    definition: |-
+      CREATE VIEW order_subtotals AS SELECT order_details.order_id, sum(CAST(round(((order_details.unit_price * quantity) * (1 - CAST(discount AS double))), 2) AS DECIMAL(19, 2))) AS subtotal FROM order_details GROUP BY order_details.order_id;
   - type: view
     name: orders_qry
     columns:
@@ -1330,7 +1333,7 @@ schemas:
         type: varchar
         nullable: true
     manual: true
-    definition: |
+    definition: |-
       CREATE VIEW orders_qry AS SELECT orders.order_id, orders.customer_id, orders.employee_id, orders.order_date, orders.required_date, orders.shipped_date, orders.ship_via, orders.freight, orders.ship_name, orders.ship_address, orders.ship_city, orders.ship_region, orders.ship_postal_code, orders.ship_country, customers.company_name, customers.address, customers.city, customers.region, customers.postal_code, customers.country FROM (customers INNER JOIN orders ON ((customers.customer_id = orders.customer_id)));
   - type: view
     name: product_sales_for_1997
@@ -1350,7 +1353,8 @@ schemas:
         scale: 2
         nullable: true
     manual: true
-    definition: "CREATE VIEW product_sales_for_1997 AS SELECT categories.category_name, products.product_name, sum(CAST(round(((order_details.unit_price * quantity) * (1 - CAST(discount AS double))), 2) AS DECIMAL(19, 2))) AS product_sales FROM ((categories INNER JOIN products ON ((categories.category_id = products.category_id))) INNER JOIN (orders INNER JOIN order_details ON ((orders.order_id = order_details.order_id))) ON ((products.product_id = order_details.product_id))) WHERE (orders.shipped_date BETWEEN '1997-01-01' AND '1997-12-31') GROUP BY categories.category_name, products.product_name;\n"
+    definition: |-
+      CREATE VIEW product_sales_for_1997 AS SELECT categories.category_name, products.product_name, sum(CAST(round(((order_details.unit_price * quantity) * (1 - CAST(discount AS double))), 2) AS DECIMAL(19, 2))) AS product_sales FROM ((categories INNER JOIN products ON ((categories.category_id = products.category_id))) INNER JOIN (orders INNER JOIN order_details ON ((orders.order_id = order_details.order_id))) ON ((products.product_id = order_details.product_id))) WHERE (orders.shipped_date BETWEEN '1997-01-01' AND '1997-12-31') GROUP BY categories.category_name, products.product_name;
   - type: view
     name: products_above_average_price
     columns:
@@ -1365,7 +1369,7 @@ schemas:
         scale: 4
         nullable: true
     manual: true
-    definition: |
+    definition: |-
       CREATE VIEW products_above_average_price AS SELECT products.product_name, products.unit_price FROM products WHERE (products.unit_price > (SELECT avg(unit_price) FROM products));
   - type: view
     name: products_by_category
@@ -1391,7 +1395,7 @@ schemas:
         type: smallint
         nullable: true
     manual: true
-    definition: |
+    definition: |-
       CREATE VIEW products_by_category AS SELECT categories.category_name, products.product_name, products.quantity_per_unit, products.units_in_stock, products.discontinued FROM (categories INNER JOIN products ON ((categories.category_id = products.category_id))) WHERE (products.discontinued != 1);
   - type: view
     name: quarterly_orders
@@ -1413,7 +1417,7 @@ schemas:
         type: varchar
         nullable: true
     manual: true
-    definition: |
+    definition: |-
       CREATE VIEW quarterly_orders AS SELECT DISTINCT customers.customer_id, customers.company_name, customers.city, customers.country FROM (customers RIGHT JOIN orders ON ((customers.customer_id = orders.customer_id))) WHERE (orders.order_date BETWEEN '1997-01-01' AND '1997-12-31');
   - type: view
     name: sales_by_category
@@ -1437,7 +1441,7 @@ schemas:
         scale: 2
         nullable: true
     manual: true
-    definition: |
+    definition: |-
       CREATE VIEW sales_by_category AS SELECT categories.category_id, categories.category_name, products.product_name, sum(order_details_extended.extended_price) AS product_sales FROM (categories INNER JOIN (products INNER JOIN (orders INNER JOIN order_details_extended ON ((orders.order_id = order_details_extended.order_id))) ON ((products.product_id = order_details_extended.product_id))) ON ((categories.category_id = products.category_id))) WHERE (orders.order_date BETWEEN '1997-01-01' AND '1997-12-31') GROUP BY categories.category_id, categories.category_name, products.product_name;
   - type: view
     name: sales_totals_by_amount
@@ -1461,7 +1465,7 @@ schemas:
         type: timestamp
         nullable: true
     manual: true
-    definition: |
+    definition: |-
       CREATE VIEW sales_totals_by_amount AS SELECT order_subtotals.subtotal AS sale_amount, orders.order_id, customers.company_name, orders.shipped_date FROM (customers INNER JOIN (orders INNER JOIN order_subtotals ON ((orders.order_id = order_subtotals.order_id))) ON ((customers.customer_id = orders.customer_id))) WHERE ((order_subtotals.subtotal > 2500) AND (orders.shipped_date BETWEEN '1997-01-01' AND '1997-12-31'));
   - type: view
     name: summary_of_sales_by_quarter
@@ -1481,7 +1485,7 @@ schemas:
         scale: 2
         nullable: true
     manual: true
-    definition: |
+    definition: |-
       CREATE VIEW summary_of_sales_by_quarter AS SELECT orders.shipped_date, orders.order_id, order_subtotals.subtotal FROM (orders INNER JOIN order_subtotals ON ((orders.order_id = order_subtotals.order_id))) WHERE (orders.shipped_date IS NOT NULL);
   - type: view
     name: summary_of_sales_by_year
@@ -1501,5 +1505,5 @@ schemas:
         scale: 2
         nullable: true
     manual: true
-    definition: |
+    definition: |-
       CREATE VIEW summary_of_sales_by_year AS SELECT orders.shipped_date, orders.order_id, order_subtotals.subtotal FROM (orders INNER JOIN order_subtotals ON ((orders.order_id = order_subtotals.order_id))) WHERE (orders.shipped_date IS NOT NULL);
