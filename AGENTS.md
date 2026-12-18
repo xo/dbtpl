@@ -68,6 +68,7 @@ yourself and do not write it as though it were settled.
 | `loader/` | The read through dbmeta, query mode and the Go type mappings. |
 | `dialect/` | One profile per dialect. |
 | `internal/drivers/` | One generated file per driver. |
+| `internal/sqlite/` | Gives every SQLite3 URL to modernc.org/sqlite, for dbtpl and the examples. |
 | `internal/` | The yaegi symbols for custom templates, written by `internal/gen.sh`. |
 | `templates/` | The built in templates. |
 | `types/` | The types a template reads. |

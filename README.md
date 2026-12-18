@@ -572,25 +572,40 @@ And when opening a database connection:
 db, err := dburl.Open("mysql://user:pass@host/dbname?parseTime=true")
 ```
 
-### SQLite3 (moderncsqlite)
+### SQLite3
 
 `dbtpl` reads SQLite3 with [modernc.org/sqlite](https://gitlab.com/cznic/sqlite),
 a driver in pure Go that needs no cgo. Every SQLite3 URL opens it, such as
-`sq:mydatabase.sqlite3`, and so does the path of a SQLite3 file:
+`sqlite:mydatabase.sqlite3`, `sqlite:///abs/path/mydatabase.sqlite3` or
+`file:mydatabase.sqlite3`. The path of a SQLite3 file opens it too:
 
 ```sh
-$ dbtpl schema sq:mydatabase.sqlite3 -o models
+$ dbtpl schema sqlite:mydatabase.sqlite3 -o models
 ```
 
-In code that uses the generated types, import the driver, and open the
-database with the scheme `moderncsqlite`, which names the driver for
-`dburl`:
+In a program that uses the generated types, import the driver. `dburl` gives
+the schemes `sqlite`, `sqlite3`, `sq` and `file` to the driver
+[github.com/mattn/go-sqlite3](https://github.com/mattn/go-sqlite3), which
+needs cgo. To open those URLs with modernc.org/sqlite, point the scheme
+`sqlite3` at it once, before the first open, as `dbtpl` and `usql` do:
 
 ```go
-import _ "modernc.org/sqlite"
+import (
+	"github.com/xo/dburl"
+	_ "modernc.org/sqlite"
+)
 
-db, err := dburl.Open("moderncsqlite:mydatabase.sqlite3")
+func init() {
+	if s := dburl.Unregister("sqlite3"); s != nil {
+		s.Generator = dburl.GenModernCSqlite
+		dburl.Register(*s)
+	}
+}
+
+db, err := dburl.Open("sqlite:mydatabase.sqlite3")
 ```
+
+The scheme `moderncsqlite` names the driver without this step.
 
 The generated `Time` type writes a time in the first of `TimestampFormats`, so
 it needs no option of the driver to read the time back.

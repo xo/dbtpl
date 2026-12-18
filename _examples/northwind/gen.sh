@@ -65,7 +65,7 @@ dsn() {
     mysql|mariadb) echo "${url%/}/$TEST" ;;
     postgres)  echo "$url" | sed -e "s|/postgres?|/$TEST?|" ;;
     sqlserver) echo "$url" | sed -e "s|database=master|database=$TEST|" ;;
-    sqlite3)   echo "moderncsqlite:$(dirname ${url#sqlite3:})/$TEST.db" ;;
+    sqlite3)   echo "sqlite:$(dirname ${url#sqlite3:})/$TEST.db" ;;
     duckdb)    echo "duckdb:$(dirname ${url#duckdb:})/$TEST.duckdb" ;;
     oracle|firebird|hana) echo "$url" ;;
   esac

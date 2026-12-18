@@ -109,7 +109,9 @@ func TestGenerateSQLite(t *testing.T) {
 	if err := os.Mkdir(out, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	url := "moderncsqlite:" + dbfile
+	// the build has only modernc.org/sqlite, which opens a URL with the scheme
+	// sqlite
+	url := "sqlite:" + dbfile
 	run(t, dir, nil, bin, "schema", url, "-o", out)
 	run(t, dir, strings.NewReader(generateQuery), bin, "query", url, "-o", out,
 		"-M", "-B", "-2", "-T", "AuthorTitle", "-F", "AuthorTitlesByYear")

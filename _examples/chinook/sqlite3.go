@@ -5,7 +5,8 @@ import (
 	"database/sql"
 	"fmt"
 
-	_ "modernc.org/sqlite"
+	// the SQLite3 driver, which opens every SQLite3 URL
+	_ "github.com/xo/dbtpl/internal/sqlite"
 
 	models "github.com/xo/dbtpl/_examples/chinook/sqlite3"
 )

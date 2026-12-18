@@ -20,8 +20,8 @@ admin_url() {
 test_url() {
   local typ=$1 name=$2 url hostport
   if [ "$typ" = "sqlite3" ]; then
-    # the examples link modernc.org/sqlite, which this scheme names
-    echo "moderncsqlite:$name.db"
+    # the examples open every SQLite3 URL with modernc.org/sqlite
+    echo "sqlite:$name.db"
     return
   fi
   url=$(admin_url $typ)

@@ -16,8 +16,8 @@ import (
 	_ "github.com/go-sql-driver/mysql"
 	_ "github.com/jackc/pgx/v5/stdlib"
 	_ "github.com/microsoft/go-mssqldb"
+	_ "github.com/xo/dbtpl/internal/sqlite" // SQLite3, for every SQLite3 URL
 	_ "github.com/xo/oracle"
-	_ "modernc.org/sqlite"
 
 	// models
 	"github.com/xo/dbtpl/_examples/a_bit_of_everything/mysql"
