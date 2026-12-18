@@ -15,6 +15,17 @@ yet (D029):
   `northwind.employees`. A second `dbrun fixture northwind mysql` cannot drop
   `northwind`.
 
+One fact is not asked yet:
+
+- On Azure Cosmos DB, dbmeta gives a container no column and no key (dbmeta
+  D233). So the Go template writes no Insert, Update, Delete or Save for it,
+  although the driver can write from dbimp v0.27.2 (dbimp D242). Ask dbmeta
+  for the columns, and for a key of `id` and the partition key. The key must
+  hold both, because an UPDATE of the driver cannot SET either one, and its
+  WHERE takes only those two columns. The generic profile already writes SQL
+  that the driver reads: a qualified name, quoted names and `@p1`
+  placeholders.
+
 ## Go template
 
 - A list read that `slices.Collect` can read (D030). `slices.Collect` takes
