@@ -1,0 +1,41 @@
+# The nFPM configuration of the dbtpl package for RHEL, CentOS Stream, Rocky,
+# Alma, Fedora and Amazon Linux (D031). The rpm workflow runs nFPM in a
+# directory that holds the binary dbtpl_static and its LICENSE, from the
+# static archive of one release, and sets the variables below.
+#
+# The binary is static, so the package depends on nothing, and one package for
+# each architecture installs on every release of these systems.
+#
+# nFPM signs the package with the key in RPM_KEY_FILE, which is the key of the
+# apt repository, and reads its passphrase from NFPM_RPM_PASSPHRASE.
+name: dbtpl
+arch: ${ARCH}
+platform: linux
+version: ${VERSION}
+release: 1
+maintainer: ${MAINTAINER}
+homepage: https://dbtpl.xoxo.sh
+license: MIT
+description: |-
+  generate code from the schema of a database
+  dbtpl reads the schema of a database, or the result of a query, and
+  writes Go code and other files from templates.
+disable_globbing: true
+rpm:
+  # xz makes a smaller package than gzip, and rpm reads it on every release
+  # that dnf or yum can reach the repository from
+  compression: xz
+  signature:
+    key_file: ${RPM_KEY_FILE}
+contents:
+  # the static archive names the binary dbtpl_static
+  - src: ./dbtpl_static
+    dst: /usr/bin/dbtpl
+    file_info:
+      mode: 0755
+  # an RPM package keeps its license in this directory
+  - src: ./LICENSE
+    dst: /usr/share/licenses/dbtpl/LICENSE
+    type: license
+    file_info:
+      mode: 0644

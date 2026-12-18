@@ -99,9 +99,10 @@ build tag of each database.
 
 ## Installing
 
-`dbtpl` can be installed [via Release][] or [via Go][]:
+`dbtpl` can be installed [via Release][], [via Homebrew][] or [via Go][]:
 
 [via Release]: #installing-via-release
+[via Homebrew]: #installing-via-homebrew
 [via Go]: #installing-via-go
 
 ### Installing via Release
@@ -110,6 +111,19 @@ build tag of each database.
 2. Extract the `dbtpl` or `dbtpl.exe` file from the `.tar.bz2` or `.zip` file
 3. Move the extracted executable to somewhere on your `$PATH` (Linux/macOS) or
    `%PATH%` (Windows)
+
+### Installing via Homebrew
+
+On macOS and Linux, install `dbtpl` from the [`xo/xo` tap][homebrew-xo]:
+
+```sh
+$ brew install xo/xo/dbtpl
+```
+
+The formula builds `dbtpl` from source. It replaces the `xo` formula, so
+`brew upgrade` replaces an installed `xo` with `dbtpl`.
+
+[homebrew-xo]: https://github.com/xo/homebrew-xo
 
 ### Installing via Go
 

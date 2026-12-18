@@ -1,0 +1,41 @@
+# The nFPM configuration of the dbtpl package for Debian and Ubuntu (D031).
+# The apt workflow runs nFPM in a directory that holds the binary
+# dbtpl_static and its LICENSE, from the static archive of one release, and
+# sets the variables below.
+#
+# The binary is static, so the package depends on nothing, and one package for
+# each architecture installs on every release of Debian and Ubuntu. The other
+# Linux archive of a release holds a binary that needs a recent glibc.
+#
+# The workflow sets SOURCE_DATE_EPOCH to the time of the release. nFPM then
+# gives each file that time, so a package that the workflow builds again for
+# the same release is the same file, with the same checksum.
+name: dbtpl
+arch: ${ARCH}
+platform: linux
+version: ${VERSION}
+section: devel
+priority: optional
+maintainer: ${MAINTAINER}
+homepage: https://dbtpl.xoxo.sh
+license: MIT
+description: |-
+  generate code from the schema of a database
+  dbtpl reads the schema of a database, or the result of a query, and
+  writes Go code and other files from templates.
+disable_globbing: true
+deb:
+  # xz makes a smaller package than gzip, and dpkg reads it on every release
+  # of Debian and Ubuntu that apt can reach the repository from
+  compression: xz
+contents:
+  # the static archive names the binary dbtpl_static
+  - src: ./dbtpl_static
+    dst: /usr/bin/dbtpl
+    file_info:
+      mode: 0755
+  # Debian keeps the license of a package in this file
+  - src: ./LICENSE
+    dst: /usr/share/doc/dbtpl/copyright
+    file_info:
+      mode: 0644

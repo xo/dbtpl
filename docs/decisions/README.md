@@ -39,3 +39,4 @@ prints the row to add.
 | [D028](D028-the-chinook-example-runs-on-nine-databases.md) | The chinook example runs on nine databases | Decided |
 | [D029](D029-reserved-words-and-table-functions-come-from-dbmeta.md) | Reserved words and table functions come from dbmeta | Decided |
 | [D030](D030-a-func-that-reads-many-rows-returns-an-iterator.md) | A func that reads many rows returns an iterator | Decided. Amends D020 |
+| [D031](D031-a-release-updates-homebrew-apt-and-rpm.md) | A release updates Homebrew, apt and rpm | Decided |
