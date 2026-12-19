@@ -99,10 +99,13 @@ build tag of each database.
 
 ## Installing
 
-`dbtpl` can be installed [via Release][], [via Homebrew][] or [via Go][]:
+`dbtpl` can be installed [via Release][], [via Homebrew][], [via apt][],
+[via dnf][] or [via Go][]:
 
 [via Release]: #installing-via-release
 [via Homebrew]: #installing-via-homebrew
+[via apt]: #installing-via-apt
+[via dnf]: #installing-via-dnf
 [via Go]: #installing-via-go
 
 ### Installing via Release
@@ -124,6 +127,40 @@ The formula builds `dbtpl` from source. It replaces the `xo` formula, so
 `brew upgrade` replaces an installed `xo` with `dbtpl`.
 
 [homebrew-xo]: https://github.com/xo/homebrew-xo
+
+### Installing via apt
+
+On Debian and Ubuntu, install `dbtpl` from the apt repository at
+`apt.xoxo.sh`, for amd64 and arm64. The package holds the static binary of a
+release, so it depends on nothing. The repository holds the other programs of
+xo too, so the key and the source take the name `xo`:
+
+```sh
+$ sudo install -d -m 0755 /etc/apt/keyrings
+$ sudo curl -fsSLo /etc/apt/keyrings/xo.gpg https://apt.xoxo.sh/dbtpl.gpg
+$ echo 'deb [signed-by=/etc/apt/keyrings/xo.gpg] https://apt.xoxo.sh stable main' \
+  | sudo tee /etc/apt/sources.list.d/xo.list
+$ sudo apt update
+$ sudo apt install dbtpl
+```
+
+If you added the repository for another program of xo, run only
+`sudo apt install dbtpl`. A second source for the same repository with
+another key file stops `apt update` with the error "Conflicting values set
+for option Signed-By".
+
+### Installing via dnf
+
+On RHEL, Fedora and other systems that use dnf, install `dbtpl` from the RPM
+repository at `rpm.xoxo.sh`, for x86_64 and aarch64:
+
+```sh
+$ sudo curl -fsSLo /etc/yum.repos.d/dbtpl.repo https://rpm.xoxo.sh/dbtpl.repo
+$ sudo dnf install dbtpl
+```
+
+Both repositories sign with the key whose fingerprint is
+`676217B50889051349CA59A528421EF60123BBBF`.
 
 ### Installing via Go
 
