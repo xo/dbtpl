@@ -62,5 +62,9 @@ nFPM v2.49.0 built a deb and an rpm from the static archive of v1.4.1, with
 these two configurations. Each holds `/usr/bin/dbtpl` and the license. The
 rpm was not signed, because the key is a secret of the repository. The
 static binary of v1.4.1 reports `dbtpl 1.4.1`, as the workflows check, and
-reads DuckDB. actionlint finds no problem in the three workflows. None of
-them has run on GitHub yet.
+reads DuckDB. actionlint finds no problem in the three workflows.
+
+The three workflows first ran on GitHub on 2026-12-19, and passed. They
+passed again on 2026-12-24. On 2026-12-25 the formula in the tap named
+v1.4.1, and `apt.xoxo.sh` and `rpm.xoxo.sh` each held v1.3.1, v1.4.0 and
+v1.4.1, for 64 bit x86 and 64 bit arm.
