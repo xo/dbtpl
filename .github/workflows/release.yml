@@ -102,11 +102,14 @@ jobs:
     name: Build for macOS (universal)
     needs:
       - build_for_macos
-    runs-on: macos-latest
+    # this only joins the two finished binaries, so it needs no macOS runner,
+    # which GitHub often does not have free. llvm-lipo does what lipo does
+    runs-on: ubuntu-latest
     steps:
       - name: Install build dependencies
         run: |
-          brew install --quiet coreutils gnu-tar
+          sudo apt-get -qq update
+          sudo apt-get install -y file llvm
       - name: Download artifacts
         uses: actions/download-artifact@v8
       - name: Build universal
@@ -114,21 +117,21 @@ jobs:
           WORKDIR=$PWD/build/darwin/universal/${VER#v}
           mkdir -p $WORKDIR
 
-          gtar -jxvf dist-darwin-amd64/*/*/*.tar.bz2 -C $WORKDIR $APP LICENSE
+          tar -jxvf dist-darwin-amd64/*/*/*.tar.bz2 -C $WORKDIR $APP LICENSE
           mv $WORKDIR/$APP $WORKDIR/$APP-amd64
 
-          gtar -jxvf dist-darwin-arm64/*/*/*.tar.bz2 -C $WORKDIR $APP
+          tar -jxvf dist-darwin-arm64/*/*/*.tar.bz2 -C $WORKDIR $APP
           mv $WORKDIR/$APP $WORKDIR/$APP-arm64
 
           file $WORKDIR/$APP-{amd64,arm64}
 
-          lipo -create -output $WORKDIR/$APP $WORKDIR/$APP-amd64 $WORKDIR/$APP-arm64
+          llvm-lipo -create -output $WORKDIR/$APP $WORKDIR/$APP-amd64 $WORKDIR/$APP-arm64
           chmod +x $WORKDIR/$APP
           file $WORKDIR/$APP
 
           rm $WORKDIR/$APP-{amd64,arm64}
 
-          gtar -C $WORKDIR -cjf $WORKDIR/$APP-${VER#v}-darwin-universal.tar.bz2 $APP LICENSE
+          tar -C $WORKDIR -cjf $WORKDIR/$APP-${VER#v}-darwin-universal.tar.bz2 $APP LICENSE
           ls -alh $WORKDIR/*
           sha256sum $WORKDIR/*
       - name: Archive artifacts
