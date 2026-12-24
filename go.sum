@@ -201,10 +201,10 @@ github.com/vertica/vertica-sql-go v1.4.0 h1:hEiNRuDn3wQ6oc5iv0EqSXOToGqFw5XiXKmR
 github.com/vertica/vertica-sql-go v1.4.0/go.mod h1:c4OZ8lq1Ztc18w8a0nG+dzQh69BzJRcKN2LZOnYbERI=
 github.com/xo/cassandra v0.3.0 h1:jJXBOkdz1pikF8Aybj8QAECfUpILEB5rWuBZ89xn/9I=
 github.com/xo/cassandra v0.3.0/go.mod h1:A0bXo7bbdK0NKKva03LHjZ9dmPowb6OwFpqH3T5gFUQ=
-github.com/xo/dbimp v0.26.2 h1:DuanSQCEpEDX+SlxR1R/Rkw4PRXnrxaFoPvMOJ5mmUY=
-github.com/xo/dbimp v0.26.2/go.mod h1:aQzslxgd1TByjLVc5Whe8EuKQsq8SAgse4tQz1jWXd0=
-github.com/xo/dbmeta v0.55.8 h1:d0SN2h16PA0+2tSUiJB8R2J3pf7HLSQJbA7K9uAvfZc=
-github.com/xo/dbmeta v0.55.8/go.mod h1:MDuDrRxVooo2zNsM8kOFfDrJ7Y0N4998MlaKDEvegk4=
+github.com/xo/dbimp v0.28.0 h1:h2+fjPUgZ8HpQzacnM/mGb2Cvr0XuRBRUu3it7A54JY=
+github.com/xo/dbimp v0.28.0/go.mod h1:aQzslxgd1TByjLVc5Whe8EuKQsq8SAgse4tQz1jWXd0=
+github.com/xo/dbmeta v0.55.11 h1:K47XIUQjG02XE1vBKHkn6lTOCdZQCNEu2Ng7touwO2Q=
+github.com/xo/dbmeta v0.55.11/go.mod h1:MDuDrRxVooo2zNsM8kOFfDrJ7Y0N4998MlaKDEvegk4=
 github.com/xo/dburl v0.61.0 h1:cX6GCRt4FTam1zo/UjwORdrgBmi97Uo5IlNc5rmZJ4g=
 github.com/xo/dburl v0.61.0/go.mod h1:uazlaAQxj4gkshhfuuYyvwCBouOmNnG2aDxTCFZpmL4=
 github.com/xo/oracle v0.4.4 h1:dlHsY37aRQn6ckGeRRcvXRBhxWipQxgojshCjf8MG4c=
