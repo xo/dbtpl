@@ -265,8 +265,9 @@ func introspect(ctx context.Context, query []string, allowNulls, flat bool) ([]x
 // numberRE matches the Go number types that a query parameter can have.
 var numberRE = regexp.MustCompile(`^u?int(8|16|32|64)?$|^float(32|64)$`)
 
-// identRE matches a name that a Go field can be made from.
-var identRE = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
+// identRE matches a name that a Go field can be made from. The name must hold
+// a letter, because the name of a field starts with one, and _ or _1 has none.
+var identRE = regexp.MustCompile(`^(_[0-9_]*)?[A-Za-z][A-Za-z0-9_]*$`)
 
 // callRE matches a call to a function with nothing after it, such as
 // count(*), whose name a database gives a column that has no AS.
@@ -274,8 +275,8 @@ var callRE = regexp.MustCompile(`^([A-Za-z_][A-Za-z0-9_]*)\s*\(.*\)$`)
 
 // fieldName returns the name of the field for column n of a query, named
 // name. A call such as count(*) gives the name of the function. Any other
-// name that is not a word, such as 1 or a + b, cannot name a Go field, and
-// the column must be named with AS.
+// name that is not a word with a letter, such as 1, _ or a + b, cannot name a
+// Go field, and the column must be named with AS.
 func fieldName(n int, name string) (string, error) {
 	switch m := callRE.FindStringSubmatch(name); {
 	case identRE.MatchString(name):
