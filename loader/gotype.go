@@ -143,8 +143,9 @@ func GenericGoType(d xo.Type, schema, itype, utype string) (string, string, erro
 		goType, zero, null = "time.Time", "time.Time{}", "sql.NullTime"
 	case typ == "uuid", typ == "uniqueidentifier":
 		goType, zero, null = "string", `""`, "sql.NullString"
-	case typ == "any":
-		// a value of any type, as a DuckDB macro takes and returns
+	case typ == "any", typ == "":
+		// a value of any type, as a DuckDB macro takes and returns, or a column
+		// whose type the catalog does not give, as in Azure Cosmos DB
 		return "any", "nil", nil
 	case typ == "json", typ == "jsonb", typ == "variant", typ == "object", typ == "map", typ == "struct",
 		typ == "super", strings.HasPrefix(typ, "map"), strings.HasPrefix(typ, "struct"), strings.HasPrefix(typ, "tuple"):

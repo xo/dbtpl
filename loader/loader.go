@@ -638,13 +638,14 @@ func Tables(ctx context.Context, typ string) ([]*Table, error) {
 
 // tableType returns table, view or the empty string for the type that a
 // database gives a relation.
+// A container is the table of Azure Cosmos DB.
 func tableType(typ string) string {
 	switch t := strings.ToLower(typ); {
 	case strings.Contains(t, "materialized"):
 		return ""
 	case strings.Contains(t, "view"):
 		return "view"
-	case t == "table", t == "base table", t == "partitioned table",
+	case t == "table", t == "base table", t == "container", t == "partitioned table",
 		strings.HasSuffix(t, " table") && !strings.Contains(t, "temp") && !strings.Contains(t, "foreign") && !strings.Contains(t, "system"):
 		return "table"
 	}

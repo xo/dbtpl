@@ -144,6 +144,9 @@ type Profile struct {
 	// RoutineHead says that the catalog holds only the body of a routine, so
 	// the script must write its name, its parameters and its result.
 	RoutineHead bool
+	// TypesOnly says that the Go template writes the type of a row, and no
+	// func that reads or writes a row or calls a routine.
+	TypesOnly bool
 	// Tier says how far the generator is known to work.
 	Tier Tier
 	// Numbered writes a bind parameter as $1, $2 and so on, in place of the
@@ -311,6 +314,16 @@ func firebird() Profile {
 	return p
 }
 
+// cosmos returns the profile of Azure Cosmos DB. A container declares only the
+// columns of its key, so a method cannot write the rest of a document. The
+// driver also binds each parameter by name, and reads the container from its
+// DSN, so a func written for the generic family does not run (D036).
+func cosmos() Profile {
+	p := generic(InsertNone, UpsertNone, `"`, `"`, false)
+	p.TypesOnly = true
+	return p
+}
+
 // duckdb returns the profile of DuckDB. The driver reads a LIST as []any, and
 // writes a slice as a LIST (D018).
 func duckdb() Profile {
@@ -412,5 +425,6 @@ var profiles = map[dbmeta.Dialect]Profile{
 	dbmeta.Impala:     generic(InsertNone, UpsertNone, "`", "`", true),
 	dbmeta.Athena:     generic(InsertNone, UpsertNone, `"`, `"`, false),
 	dbmeta.MaxCompute: generic(InsertNone, UpsertNone, "`", "`", false),
+	dbmeta.Cosmos:     cosmos(),
 	dbmeta.Tablestore: generic(InsertNone, UpsertNone, "`", "`", false),
 }

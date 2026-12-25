@@ -44,3 +44,4 @@ prints the row to add.
 | [D033](D033-a-createdb-script-writes-a-view-after-the-views-it-reads.md) | A createdb script writes a view after the views it reads | Decided |
 | [D034](D034-a-createdb-script-runs-on-oracle-postgresql-and-sql-server.md) | A createdb script runs on Oracle, PostgreSQL and SQL Server | Decided |
 | [D035](D035-the-release-workflow-publishes-the-release.md) | The release workflow publishes the release | Decided |
+| [D036](D036-cosmos-db-gets-row-types-only.md) | Cosmos DB gets row types only | Decided |

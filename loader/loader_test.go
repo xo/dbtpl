@@ -68,6 +68,28 @@ func TestEnumKey(t *testing.T) {
 
 // TestGenericGoType checks the type mapping of a database with no mapping of
 // its own, for the names that several products use for one type.
+func TestTableType(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		typ, want string
+	}{
+		{"table", "table"},
+		{"BASE TABLE", "table"},
+		{"partitioned table", "table"},
+		{"container", "table"},
+		{"view", "view"},
+		{"materialized view", ""},
+		{"foreign table", ""},
+		{"temporary table", ""},
+		{"sequence", ""},
+	}
+	for _, test := range tests {
+		if got := tableType(test.typ); got != test.want {
+			t.Errorf("%s is a %q, want %q", test.typ, got, test.want)
+		}
+	}
+}
+
 func TestGenericGoType(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
@@ -75,6 +97,8 @@ func TestGenericGoType(t *testing.T) {
 		nullable bool
 		want     string
 	}{
+		{"", false, "any"},
+		{"", true, "any"},
 		{"BIGINT", false, "int64"},
 		{"Int64", false, "int64"},
 		{"Nullable(Int32)", false, "sql.NullInt64"},

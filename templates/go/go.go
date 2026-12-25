@@ -470,6 +470,9 @@ func buildQueryName(query xo.Query) string {
 
 // emitSchema emits the xo schema for the template set.
 func emitSchema(ctx context.Context, schema xo.Schema, emit func(xo.Template)) error {
+	if loader.Profile(ctx).TypesOnly {
+		schema = typesOnly(schema)
+	}
 	// emit enums
 	for _, e := range schema.Enums {
 		enum := convertEnum(e)
@@ -576,6 +579,29 @@ func emitSchema(ctx context.Context, schema xo.Schema, emit func(xo.Template)) e
 		}
 	}
 	return nil
+}
+
+// typesOnly returns the schema with nothing in it that the template writes a
+// func for: no routine, view, key or index. The methods that write a row need
+// a primary key, so no column is in one.
+func typesOnly(schema xo.Schema) xo.Schema {
+	var tables []xo.Table
+	for _, t := range schema.Tables {
+		var cols []xo.Field
+		for _, z := range t.Columns {
+			z.IsPrimary = false
+			cols = append(cols, z)
+		}
+		// one at a time, because yaegi cannot assign nil in a list
+		t.Columns = cols
+		t.Indexes = nil
+		t.ForeignKeys = nil
+		tables = append(tables, t)
+	}
+	schema.Tables = tables
+	schema.Views = nil
+	schema.Procs = nil
+	return schema
 }
 
 // convertEnum converts a xo.Enum.
