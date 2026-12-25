@@ -43,3 +43,4 @@ prints the row to add.
 | [D032](D032-a-createdb-script-runs-on-duckdb-firebird-and-sap-hana.md) | A createdb script runs on DuckDB, Firebird and SAP HANA | Decided |
 | [D033](D033-a-createdb-script-writes-a-view-after-the-views-it-reads.md) | A createdb script writes a view after the views it reads | Decided |
 | [D034](D034-a-createdb-script-runs-on-oracle-postgresql-and-sql-server.md) | A createdb script runs on Oracle, PostgreSQL and SQL Server | Decided |
+| [D035](D035-the-release-workflow-publishes-the-release.md) | The release workflow publishes the release | Decided |

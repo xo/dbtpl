@@ -187,8 +187,8 @@ jobs:
           path: build/windows/**/*
           if-no-files-found: error
 
-  draft_release:
-    name: Draft Release
+  release:
+    name: Release
     needs:
       - build_for_linux
       - build_for_macos
@@ -198,14 +198,42 @@ jobs:
     permissions:
       contents: write
     steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      # the notes are the message of the tag after its first paragraph, which
+      # is the title. A tag with no more than a title gets the notes that
+      # GitHub writes. The fetch gets the tag itself, because the checkout can
+      # leave a tag that names only the commit
+      - name: Read the notes
+        id: notes
+        run: |
+          git fetch --force origin "refs/tags/$VER:refs/tags/$VER"
+          git tag -l --format='%(contents:body)' "$VER" > "$RUNNER_TEMP/notes.md"
+          if grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md"; then
+            echo "generate=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "generate=true" >> "$GITHUB_OUTPUT"
+          fi
       - name: Download artifacts
         uses: actions/download-artifact@v8
+      # this publishes the release, with no draft for a maintainer to publish
+      # (D035). The workflows of Homebrew, apt and rpm find it on their schedule
       - name: Release
         uses: softprops/action-gh-release@v3
         with:
           name: ${{ env.APP }} ${{ env.VER }}
-          draft: true
-          generate_release_notes: true
+          body_path: ${{ runner.temp }}/notes.md
+          generate_release_notes: ${{ steps.notes.outputs.generate }}
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          fail_on_unmatched_files: true
           files: |
             dist-*/*/*/*.tar.bz2
             dist-*/*/*/*.zip
+
+  # a release that a workflow publishes starts no other workflow, so this calls
+  # the announcement
+  announce:
+    name: Announce
+    needs: release
+    uses: ./.github/workflows/announce.yml
+    secrets: inherit

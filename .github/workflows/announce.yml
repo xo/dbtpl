@@ -1,7 +1,10 @@
 name: Announce Release
 # The Homebrew tap and the AUR have no package for dbtpl, so this workflow only
 # announces the release.
+# The Release workflow calls it, because a release that a workflow publishes
+# does not start it. The release event starts it when a person publishes one.
 on:
+  workflow_call:
   release:
     types: [published]
 env:
