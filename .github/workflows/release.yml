@@ -66,16 +66,14 @@ jobs:
 
   build_for_macos:
     name: Build for macOS (${{ matrix.arch }})
-    runs-on: ${{ matrix.os }}
+    # both build on Intel, because GitHub often has no free arm64 runner. The
+    # C compiler of macOS builds for either arch, so arm64 cross builds here,
+    # and build.sh cannot run that binary to check its version
+    runs-on: macos-15-intel
     strategy:
       fail-fast: false
       matrix:
-        # each arch builds natively, with the C compiler of its runner
-        include:
-          - arch: amd64
-            os: macos-15-intel
-          - arch: arm64
-            os: macos-latest
+        arch: [amd64, arm64]
     steps:
       # build.sh packs with gtar and reports with sha256sum, neither of which
       # macOS ships
@@ -88,6 +86,18 @@ jobs:
         uses: actions/setup-go@v7
         with:
           go-version: ${{ env.GO_VERSION }}
+      # an Intel runner is slow to unpack the large modules, and other downloads
+      # can time out while it does, so this tries again before the build
+      - name: Download modules
+        env:
+          CGO_ENABLED: 1
+          GOARCH: ${{ matrix.arch }}
+        run: |
+          for i in 1 2 3; do
+            go list -deps . > /dev/null && exit 0
+            sleep 15
+          done
+          exit 1
       - name: Build ${{ matrix.arch }}
         run: |
           ./build.sh -v $VER -a ${{ matrix.arch }}
