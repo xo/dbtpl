@@ -170,7 +170,7 @@
                 "type": "varchar",
                 "array": true
               },
-              "default": "list_value()"
+              "default": "main.list_value()"
             }
           ],
           "primary_keys": [

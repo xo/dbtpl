@@ -97,7 +97,7 @@ schemas:
       datatype:
         type: varchar
         array: true
-      default: list_value()
+      default: main.list_value()
     primary_keys:
     - name: book_id
       datatype:

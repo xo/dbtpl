@@ -32,7 +32,7 @@ CREATE TABLE books (
   year INTEGER DEFAULT 2000 NOT NULL,
   available TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
   description VARCHAR DEFAULT '' NOT NULL,
-  tags VARCHAR[] DEFAULT list_value() NOT NULL,
+  tags VARCHAR[] DEFAULT main.list_value() NOT NULL,
   PRIMARY KEY (book_id),
   UNIQUE (isbn)
 );
