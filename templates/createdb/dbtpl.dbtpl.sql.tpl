@@ -5,7 +5,7 @@
 
 {{ define "createdb" -}}
 {{- $s := .Data -}}
-{{ if and $s.Enums (family "postgres") }}
+{{ if and $s.Enums (createEnum) }}
 {{ range $e := $s.Enums }}
 -- enum {{ $e.Name }}
 CREATE TYPE {{ esc $e.Name }} AS ENUM (
@@ -17,6 +17,10 @@ CREATE TYPE {{ esc $e.Name }} AS ENUM (
 {{- end -}}
 {{- if $s.Tables }}
 {{- range $t := $s.Tables }}
+{{- range $q := sequences $t }}
+-- sequence {{ $q }}
+CREATE SEQUENCE {{ $q }};
+{{ end }}
 -- table {{ $t.Name }}
 CREATE TABLE {{ esc $t.Name }} (
 {{- range $i, $c := $t.Columns }}
@@ -25,7 +29,7 @@ CREATE TABLE {{ esc $t.Name }} (
 {{- range $idx := $t.Indexes -}}{{- if isEndConstraint $idx }},
   {{ constraint $idx.Name -}} {{ if $idx.IsPrimary }}PRIMARY KEY{{ else }}UNIQUE{{ end }} ({{ fields $idx.Fields }})
 {{- end -}}{{- end -}}
-{{- range $fk := $t.ForeignKeys -}}{{- if gt (len $fk.Fields) 1 }},
+{{- range $fk := $t.ForeignKeys -}}{{- if tableKey $t $fk }},
   {{ constraint $fk.Name -}} FOREIGN KEY ({{ fields $fk.Fields }}) REFERENCES {{ esc $fk.RefTable }} ({{ fields $fk.RefFields }})
 {{- end -}}{{- end }}
 ){{ engine }};

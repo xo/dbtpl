@@ -244,6 +244,9 @@ func NewFuncs(ctx context.Context, _ string) (template.FuncMap, error) {
 	}
 	return template.FuncMap{
 		"coldef":          funcs.coldef,
+		"tableKey":        funcs.tableKey,
+		"sequences":       funcs.sequences,
+		"createEnum":      funcs.createEnum,
 		"viewdef":         funcs.viewdef,
 		"procdef":         funcs.procdef,
 		"driver":          funcs.driverfn,
@@ -264,7 +267,7 @@ func (f *Funcs) coldef(table xo.Table, field xo.Field) string {
 	typ := f.normalize(field.Type)
 	// add sequence definition
 	if field.IsSequence {
-		typ = f.resolveSequence(typ, field)
+		typ = f.resolveSequence(typ, table, field)
 	}
 	// column def
 	def := []string{f.escCol(field.Name), typ}
@@ -312,8 +315,10 @@ var postgresDefaultCastRE = regexp.MustCompile(`(.*)::[a-zA-Z_ ]*(\[\])?$`)
 // does not need to be quoted with parenthesis.
 var sqliteDefaultNeedsParenRE = regexp.MustCompile(`^([\('"].*[\)'"]|\d+)$`)
 
-// resolveSequence resolves a sequence name.
-func (f *Funcs) resolveSequence(typ string, field xo.Field) string {
+// resolveSequence returns the type of a column that the database numbers. A
+// family that is not named here takes the form of its profile. A database whose
+// profile has no form keeps the type, and the script numbers no column.
+func (f *Funcs) resolveSequence(typ string, table xo.Table, field xo.Field) string {
 	switch f.driver {
 	case "postgres":
 		switch typ {
@@ -337,13 +342,47 @@ func (f *Funcs) resolveSequence(typ string, field xo.Field) string {
 	case "oracle":
 		return typ + " GENERATED ALWAYS AS IDENTITY"
 	}
-	return ""
+	if f.profile.Identity == "" {
+		return typ
+	}
+	return fmt.Sprintf(f.profile.Identity, typ, strings.ReplaceAll(f.sequenceName(table, field), "'", "''"))
 }
 
-// colFKey
+// sequenceName returns the name of the sequence that numbers a column.
+func (f *Funcs) sequenceName(table xo.Table, field xo.Field) string {
+	return f.escType(table.Name + "_" + field.Name + "_seq")
+}
+
+// sequences returns the names of the sequences that a table reads, which the
+// script makes before the table.
+func (f *Funcs) sequences(table xo.Table) []string {
+	if !f.profile.CreateSequence {
+		return nil
+	}
+	var v []string
+	for _, field := range table.Columns {
+		if field.IsSequence {
+			v = append(v, f.sequenceName(table, field))
+		}
+	}
+	return v
+}
+
+// createEnum reports whether the script makes an enum with CREATE TYPE.
+func (f *Funcs) createEnum() bool {
+	return f.driver == "postgres" || f.profile.CreateEnum
+}
+
+// tableKey reports whether a foreign key is written after the columns of its
+// table. Any other foreign key is written in its column.
+func (f *Funcs) tableKey(table xo.Table, fk xo.ForeignKey) bool {
+	return len(fk.Fields) != 1 || (f.profile.SelfKeyLast && fk.RefTable == table.Name)
+}
+
+// colFKey returns the foreign key that is written in a column, if any.
 func (f *Funcs) colFKey(table xo.Table, field xo.Field) string {
 	for _, fk := range table.ForeignKeys {
-		if len(fk.Fields) == 1 && fk.Fields[0] == field {
+		if !f.tableKey(table, fk) && fk.Fields[0] == field {
 			tblName, fieldName := f.escType(fk.RefTable), fk.RefFields[0].Name
 			return fmt.Sprintf("%sREFERENCES %s (%s)", f.constraintfn(fk.Name), tblName, fieldName)
 		}
@@ -351,11 +390,11 @@ func (f *Funcs) colFKey(table xo.Table, field xo.Field) string {
 	return ""
 }
 
-// viewdef generates a view definition.
+// viewdef generates a view definition. The catalog of some databases holds the
+// whole statement, and the catalog of others holds only the query.
 func (f *Funcs) viewdef(view xo.Table) string {
 	def := view.Definition
-	switch f.driver {
-	case "postgres", "mysql", "oracle":
+	if !createRE.MatchString(def) {
 		def = fmt.Sprintf("CREATE VIEW %s AS\n%s", f.escType(view.Name), view.Definition)
 	}
 	if f.trimComment {
@@ -366,11 +405,15 @@ func (f *Funcs) viewdef(view xo.Table) string {
 	return strings.TrimSuffix(def, ";")
 }
 
+// createRE is the regexp to test whether a definition is a whole CREATE
+// statement, after any comments.
+var createRE = regexp.MustCompile(`(?is)^(\s|--[^\n]*\n|/\*.*?\*/)*CREATE\s`)
+
 // procdef generates a proc definition.
 func (f *Funcs) procdef(proc xo.Proc) string {
 	def := f.cleanProcDef(proc.Definition)
 	// prepend signature definition
-	if f.driver == "postgres" || f.driver == "mysql" {
+	if f.driver == "postgres" || f.driver == "mysql" || f.profile.RoutineHead {
 		def = f.procSignature(proc) + "\n" + def
 	}
 	return def
@@ -383,8 +426,9 @@ func (f *Funcs) cleanProcDef(def string) string {
 	// only add the query language suffix
 	case "postgres":
 		return def + "\n$$ LANGUAGE plpgsql"
-	// the trailing semicolon shouldn't be escaped for sqlserver
-	case "sqlserver":
+	// the trailing semicolon ends the statement, so it is not escaped. SAP HANA,
+	// of the generic family, refuses one inside the statement.
+	case "sqlserver", "generic":
 		def = strings.TrimSuffix(def, ";")
 	// oracle only just needs the CREATE prefix
 	case "oracle":
@@ -412,14 +456,31 @@ func (f *Funcs) procSignature(proc xo.Proc) string {
 		params = append(params, fmt.Sprintf("%s %s", f.escCol(field.Name), f.normalize(field.Type)))
 	}
 	// add return values
-	if len(proc.Returns) == 1 && proc.Returns[0].Name == "r0" {
+	switch {
+	case len(proc.Returns) == 1 && proc.Returns[0].Name == "r0":
 		end += " RETURNS " + f.normalize(proc.Returns[0].Type)
-	} else {
+	case f.profile.RoutineHead:
+		// a procedure names its results after its parameters
+		var results []string
+		for _, field := range proc.Returns {
+			results = append(results, fmt.Sprintf("%s %s", f.escCol(field.Name), f.normalize(field.Type)))
+		}
+		if len(results) != 0 {
+			end += " RETURNS (" + strings.Join(results, ", ") + ")"
+		}
+	default:
 		for _, field := range proc.Returns {
 			params = append(params, fmt.Sprintf("OUT %s %s", f.escCol(field.Name), f.normalize(field.Type)))
 		}
 	}
 	signature := fmt.Sprintf("CREATE %s %s(%s)%s", typ, f.escType(proc.Name), strings.Join(params, ", "), end)
+	if f.profile.RoutineHead {
+		if len(params) == 0 {
+			// Firebird takes no empty parentheses
+			signature = fmt.Sprintf("CREATE %s %s%s", typ, f.escType(proc.Name), end)
+		}
+		signature += " AS"
+	}
 	if f.driver == "postgres" {
 		signature += " AS $$"
 	}

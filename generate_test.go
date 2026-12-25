@@ -12,7 +12,8 @@ import (
 	"strings"
 	"testing"
 
-	_ "modernc.org/sqlite" // the pure Go SQLite driver, for the test database
+	_ "github.com/duckdb/duckdb-go/v2" // the DuckDB driver, for the test database
+	_ "modernc.org/sqlite"             // the pure Go SQLite driver, for the test database
 )
 
 // generateSchema is the schema of the generation test. It has a key the
@@ -391,6 +392,73 @@ func TestIterators(t *testing.T) {
 	}
 }
 `
+
+// createdbSchema is the schema of TestCreatedbDuckDB. DuckDB numbers a column
+// with a sequence, and one column takes an enum type. The view a_titles reads
+// one table.
+const createdbSchema = `
+CREATE SEQUENCE authors_author_id_seq;
+CREATE TABLE authors (
+  author_id INTEGER DEFAULT nextval('authors_author_id_seq') PRIMARY KEY,
+  name VARCHAR DEFAULT '' NOT NULL
+);
+CREATE TYPE book_type AS ENUM ('FICTION', 'NONFICTION');
+CREATE SEQUENCE books_book_id_seq;
+CREATE TABLE books (
+  book_id INTEGER DEFAULT nextval('books_book_id_seq') PRIMARY KEY,
+  author_id INTEGER NOT NULL REFERENCES authors (author_id),
+  book_type book_type DEFAULT 'FICTION' NOT NULL,
+  title VARCHAR DEFAULT '' NOT NULL
+);
+CREATE INDEX books_title_idx ON books (title);
+CREATE VIEW a_titles AS SELECT book_id, title FROM books;
+`
+
+// TestCreatedbDuckDB checks that DuckDB runs the script of the createdb
+// template, that the script of the new database is the same, and that the new
+// database numbers a row.
+func TestCreatedbDuckDB(t *testing.T) {
+	if testing.Short() {
+		t.Skip("builds dbtpl")
+	}
+	t.Parallel()
+	dir := t.TempDir()
+	bin := filepath.Join(dir, "dbtpl")
+	run(t, ".", nil, "go", "build", "-tags", "no_drivers duckdb", "-o", bin, ".")
+	script := createdbSchema
+	var scripts []string
+	for _, name := range []string{"a", "b"} {
+		file := filepath.Join(dir, name+".duckdb")
+		db, err := sql.Open("duckdb", file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := db.ExecContext(t.Context(), script); err != nil {
+			t.Fatalf("database %s: %v\n%s", name, err, script)
+		}
+		var id int
+		const q = "INSERT INTO authors (name) VALUES ('a') RETURNING author_id"
+		if err := db.QueryRowContext(t.Context(), q).Scan(&id); err != nil {
+			t.Fatalf("database %s: %v", name, err)
+		}
+		if id != 1 {
+			t.Errorf("database %s: the first author has the key %d, want 1", name, id)
+		}
+		if err := db.Close(); err != nil {
+			t.Fatal(err)
+		}
+		run(t, dir, nil, bin, "schema", "duckdb:"+file, "-t", "createdb", "--createdb-fmt=", "-o", dir)
+		buf, err := os.ReadFile(filepath.Join(dir, "dbtpl.dbtpl.sql"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		script = string(buf)
+		scripts = append(scripts, script)
+	}
+	if scripts[0] != scripts[1] {
+		t.Errorf("the script of the new database differs:\n%s\nwant:\n%s", scripts[1], scripts[0])
+	}
+}
 
 // output runs a command in a folder and returns its standard output. It fails
 // the test when the command fails.

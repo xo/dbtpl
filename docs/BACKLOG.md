@@ -33,11 +33,10 @@ limits of the driver decide what the Go template can write (dbimp D242):
 
 ## createdb template
 
-- On DuckDB, Firebird and SAP HANA, a column that the database numbers has no
-  type. The script holds `author_id ,` and the database refuses it.
-  `resolveSequence` in `templates/createdb/createdb.go` returns an empty
-  string for a driver that it does not name. Write the form of each database,
-  and run the script of the booktest example on each one.
+- The script writes the views in the order of their names, so a view can come
+  before a view that it reads. In northwind, `category_sales_for_1997` reads
+  `product_sales_for_1997`, and the database refuses it (D032). Write a view
+  after the views that it reads, as the template does for tables.
 
 ## Go template
 

@@ -40,3 +40,4 @@ prints the row to add.
 | [D029](D029-reserved-words-and-table-functions-come-from-dbmeta.md) | Reserved words and table functions come from dbmeta | Decided |
 | [D030](D030-a-func-that-reads-many-rows-returns-an-iterator.md) | A func that reads many rows returns an iterator | Decided. Amends D020 |
 | [D031](D031-a-release-updates-homebrew-apt-and-rpm.md) | A release updates Homebrew, apt and rpm | Decided |
+| [D032](D032-a-createdb-script-runs-on-duckdb-firebird-and-sap-hana.md) | A createdb script runs on DuckDB, Firebird and SAP HANA | Decided |

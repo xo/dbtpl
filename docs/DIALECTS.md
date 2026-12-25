@@ -21,6 +21,10 @@ links.
 | `Call`, `Func` | How a procedure and a function are called. |
 | `TableFunc` | How a function that returns a table is called, or empty where the database has none (D020). |
 | `View`, `TempView` | How query mode learns the columns of a query (D005). |
+| `Identity`, `CreateSequence` | How a script of the `createdb` template writes a column that the database numbers, and whether it makes a sequence first (D032). |
+| `CreateEnum` | Whether a script makes an enum with `CREATE TYPE` (D032). |
+| `SelfKeyLast` | Whether a script writes a foreign key to its own table after the primary key (D032). |
+| `RoutineHead` | Whether a script writes the head of a routine, because the catalog holds only its body (D032). |
 | `Numbered` | Whether a parameter is `$1` in place of the form dbmeta gives. |
 | `Types`, `Import` | The types that only the driver scans, and the package of the driver that holds their Go types. The key `[]` is any array (D018). |
 | `Tier` | How far the generated code was checked. |

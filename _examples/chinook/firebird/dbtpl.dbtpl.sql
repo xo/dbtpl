@@ -27,7 +27,7 @@ CREATE TABLE employee (
   last_name VARCHAR(20) NOT NULL,
   first_name VARCHAR(20) NOT NULL,
   title VARCHAR(30),
-  reports_to INTEGER REFERENCES employee (employee_id),
+  reports_to INTEGER,
   birth_date TIMESTAMP,
   hire_date TIMESTAMP,
   address VARCHAR(70),
@@ -38,7 +38,8 @@ CREATE TABLE employee (
   phone VARCHAR(24),
   fax VARCHAR(24),
   email VARCHAR(60),
-  PRIMARY KEY (employee_id)
+  PRIMARY KEY (employee_id),
+  FOREIGN KEY (reports_to) REFERENCES employee (employee_id)
 );
 
 -- index employee_reports_to_fkey
