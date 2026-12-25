@@ -234,6 +234,9 @@ CREATE INDEX ProductsOrder_Details ON order_details (ProductID);
 -- view Alphabetical list of products
 CREATE VIEW [Alphabetical list of products] AS   SELECT Products.*, Categories.CategoryName   FROM Categories INNER JOIN Products ON Categories.CategoryID = Products.CategoryID   WHERE (((Products.Discontinued)=0)) ;
 
+-- view Product Sales for 1997
+CREATE VIEW [Product Sales for 1997] AS   SELECT Categories.CategoryName, Products.ProductName,   SUM(CONVERT(money,(order_details.UnitPrice*Quantity*(1-Discount)/100))*100) AS ProductSales   FROM (Categories INNER JOIN Products ON Categories.CategoryID = Products.CategoryID)     INNER JOIN (Orders       INNER JOIN order_details ON Orders.OrderID = order_details.OrderID)     ON Products.ProductID = order_details.ProductID   WHERE (((Orders.ShippedDate) Between '19970101' AND '19971231'))   GROUP BY Categories.CategoryName, Products.ProductName ;
+
 -- view Category Sales for 1997
 CREATE VIEW [Category Sales for 1997] AS   SELECT [Product Sales for 1997].CategoryName, Sum([Product Sales for 1997].ProductSales) AS CategorySales   FROM [Product Sales for 1997]   GROUP BY [Product Sales for 1997].CategoryName ;
 
@@ -254,9 +257,6 @@ CREATE VIEW [Order Subtotals] AS   SELECT order_details.OrderID, Sum(CONVERT(mon
 
 -- view Orders Qry
 CREATE VIEW [Orders Qry] AS   SELECT Orders.OrderID, Orders.CustomerID, Orders.EmployeeID, Orders.OrderDate, Orders.RequiredDate,     Orders.ShippedDate, Orders.ShipVia, Orders.Freight, Orders.ShipName, Orders.ShipAddress, Orders.ShipCity,     Orders.ShipRegion, Orders.ShipPostalCode, Orders.ShipCountry,     Customers.CompanyName, Customers.Address, Customers.City, Customers.Region, Customers.PostalCode, Customers.Country   FROM Customers INNER JOIN Orders ON Customers.CustomerID = Orders.CustomerID ;
-
--- view Product Sales for 1997
-CREATE VIEW [Product Sales for 1997] AS   SELECT Categories.CategoryName, Products.ProductName,   SUM(CONVERT(money,(order_details.UnitPrice*Quantity*(1-Discount)/100))*100) AS ProductSales   FROM (Categories INNER JOIN Products ON Categories.CategoryID = Products.CategoryID)     INNER JOIN (Orders       INNER JOIN order_details ON Orders.OrderID = order_details.OrderID)     ON Products.ProductID = order_details.ProductID   WHERE (((Orders.ShippedDate) Between '19970101' AND '19971231'))   GROUP BY Categories.CategoryName, Products.ProductName ;
 
 -- view Products Above Average Price
 CREATE VIEW [Products Above Average Price] AS   SELECT Products.ProductName, Products.UnitPrice   FROM Products   WHERE Products.UnitPrice>(SELECT AVG(UnitPrice) From Products)   --ORDER BY Products.UnitPrice DESC ;

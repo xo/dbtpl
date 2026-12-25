@@ -33,10 +33,19 @@ limits of the driver decide what the Go template can write (dbimp D242):
 
 ## createdb template
 
-- The script writes the views in the order of their names, so a view can come
-  before a view that it reads. In northwind, `category_sales_for_1997` reads
-  `product_sales_for_1997`, and the database refuses it (D032). Write a view
-  after the views that it reads, as the template does for tables.
+The northwind script has these faults on an empty database. The scripts of the
+other six databases run whole.
+
+- Oracle refuses the table `order_details`, because the script gives it two
+  primary keys. The index `order_details_order_id_idx`, on the first column of
+  the key, is written as a key too. Every view and routine that reads the table
+  then fails.
+- PostgreSQL refuses seven functions. For six, the script writes
+  `LANGUAGE plpgsql` and the body is plain SQL. The other returns a set, and the
+  script leaves out `SETOF`.
+- SQL Server refuses five statements, and views are missing. The definition of a view is
+  written on one line, so a comment that starts with `--` hides the rest of the
+  line and the `;` at its end.
 
 ## Go template
 

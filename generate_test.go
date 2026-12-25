@@ -394,8 +394,8 @@ func TestIterators(t *testing.T) {
 `
 
 // createdbSchema is the schema of TestCreatedbDuckDB. DuckDB numbers a column
-// with a sequence, and one column takes an enum type. The view a_titles reads
-// one table.
+// with a sequence, and one column takes an enum type. The view a_titles
+// reads the view titles, which comes after it by name.
 const createdbSchema = `
 CREATE SEQUENCE authors_author_id_seq;
 CREATE TABLE authors (
@@ -411,7 +411,8 @@ CREATE TABLE books (
   title VARCHAR DEFAULT '' NOT NULL
 );
 CREATE INDEX books_title_idx ON books (title);
-CREATE VIEW a_titles AS SELECT book_id, title FROM books;
+CREATE VIEW titles AS SELECT book_id, title FROM books;
+CREATE VIEW a_titles AS SELECT title FROM titles;
 `
 
 // TestCreatedbDuckDB checks that DuckDB runs the script of the createdb

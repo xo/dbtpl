@@ -275,6 +275,10 @@ CREATE INDEX order_details_products_order_details_idx ON order_details (product_
 CREATE VIEW alphabetical_list_of_products AS
 select products.*, categories.category_name   from categories inner join products on categories.category_id = products.category_id   where (((products.discontinued)=0));
 
+-- view product_sales_for_1997
+CREATE VIEW product_sales_for_1997 AS
+select categories.category_name, products.product_name,   sum((round(order_details.unit_price*quantity*(1-discount), 2))) as product_sales   from (categories inner join products on categories.category_id = products.category_id)     inner join (orders       inner join order_details on orders.order_id = order_details.order_id)     on products.product_id = order_details.product_id   where (((orders.shipped_date) between '1997-01-01' and '1997-12-31'))   group by categories.category_name, products.product_name;
+
 -- view category_sales_for_1997
 CREATE VIEW category_sales_for_1997 AS
 select product_sales_for_1997.category_name, sum(product_sales_for_1997.product_sales) as category_sales   from product_sales_for_1997   group by product_sales_for_1997.category_name;
@@ -302,10 +306,6 @@ select order_details.order_id, sum((round(order_details.unit_price*quantity*(1-d
 -- view orders_qry
 CREATE VIEW orders_qry AS
 select orders.order_id, orders.customer_id, orders.employee_id, orders.order_date, orders.required_date,     orders.shipped_date, orders.ship_via, orders.freight, orders.ship_name, orders.ship_address, orders.ship_city,     orders.ship_region, orders.ship_postal_code, orders.ship_country,     customers.company_name, customers.address, customers.city, customers.region, customers.postal_code, customers.country   from customers inner join orders on customers.customer_id = orders.customer_id;
-
--- view product_sales_for_1997
-CREATE VIEW product_sales_for_1997 AS
-select categories.category_name, products.product_name,   sum((round(order_details.unit_price*quantity*(1-discount), 2))) as product_sales   from (categories inner join products on categories.category_id = products.category_id)     inner join (orders       inner join order_details on orders.order_id = order_details.order_id)     on products.product_id = order_details.product_id   where (((orders.shipped_date) between '1997-01-01' and '1997-12-31'))   group by categories.category_name, products.product_name;
 
 -- view products_above_average_price
 CREATE VIEW products_above_average_price AS

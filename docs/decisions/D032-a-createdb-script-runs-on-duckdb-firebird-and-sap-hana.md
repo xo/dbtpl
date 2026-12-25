@@ -38,9 +38,8 @@ last `END` of a routine, because SAP HANA refuses one.
 
 The scripts of booktest and northwind ran on Firebird 5.0 and SAP HANA 2.00.088
 in an empty database or schema. Every statement ran but one, the view
-`category_sales_for_1997`. It reads a view that the script makes later. The
-backlog holds that fault, which is older and is in the scripts of every
-database.
+`category_sales_for_1997`. It read a view that the script made later. D033
+corrects that order for every database.
 
 `TestCreatedbDuckDB` runs a script on DuckDB, and checks that the script of the
 new database is the same. `TestIdentity` checks the three forms.

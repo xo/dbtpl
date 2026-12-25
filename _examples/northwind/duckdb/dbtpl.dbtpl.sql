@@ -260,6 +260,9 @@ CREATE TABLE sales_by_country (
 -- view alphabetical_list_of_products
 CREATE VIEW alphabetical_list_of_products AS SELECT products.*, categories.category_name FROM (categories INNER JOIN products ON ((categories.category_id = products.category_id))) WHERE (products.discontinued = 0);
 
+-- view product_sales_for_1997
+CREATE VIEW product_sales_for_1997 AS SELECT categories.category_name, products.product_name, sum(CAST(round(((order_details.unit_price * quantity) * (1 - CAST(discount AS double))), 2) AS DECIMAL(19, 2))) AS product_sales FROM ((categories INNER JOIN products ON ((categories.category_id = products.category_id))) INNER JOIN (orders INNER JOIN order_details ON ((orders.order_id = order_details.order_id))) ON ((products.product_id = order_details.product_id))) WHERE (orders.shipped_date BETWEEN '1997-01-01' AND '1997-12-31') GROUP BY categories.category_name, products.product_name;
+
 -- view category_sales_for_1997
 CREATE VIEW category_sales_for_1997 AS SELECT product_sales_for_1997.category_name, sum(product_sales_for_1997.product_sales) AS category_sales FROM product_sales_for_1997 GROUP BY product_sales_for_1997.category_name;
 
@@ -280,9 +283,6 @@ CREATE VIEW order_subtotals AS SELECT order_details.order_id, sum(CAST(round(((o
 
 -- view orders_qry
 CREATE VIEW orders_qry AS SELECT orders.order_id, orders.customer_id, orders.employee_id, orders.order_date, orders.required_date, orders.shipped_date, orders.ship_via, orders.freight, orders.ship_name, orders.ship_address, orders.ship_city, orders.ship_region, orders.ship_postal_code, orders.ship_country, customers.company_name, customers.address, customers.city, customers.region, customers.postal_code, customers.country FROM (customers INNER JOIN orders ON ((customers.customer_id = orders.customer_id)));
-
--- view product_sales_for_1997
-CREATE VIEW product_sales_for_1997 AS SELECT categories.category_name, products.product_name, sum(CAST(round(((order_details.unit_price * quantity) * (1 - CAST(discount AS double))), 2) AS DECIMAL(19, 2))) AS product_sales FROM ((categories INNER JOIN products ON ((categories.category_id = products.category_id))) INNER JOIN (orders INNER JOIN order_details ON ((orders.order_id = order_details.order_id))) ON ((products.product_id = order_details.product_id))) WHERE (orders.shipped_date BETWEEN '1997-01-01' AND '1997-12-31') GROUP BY categories.category_name, products.product_name;
 
 -- view products_above_average_price
 CREATE VIEW products_above_average_price AS SELECT products.product_name, products.unit_price FROM products WHERE (products.unit_price > (SELECT avg(unit_price) FROM products));

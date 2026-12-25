@@ -238,6 +238,10 @@ CREATE INDEX order_details_products_order_details_idx ON order_details (product_
 CREATE VIEW alphabetical_list_of_products AS
 SELECT products.product_id,     products.product_name,     products.supplier_id,     products.category_id,     products.quantity_per_unit,     products.unit_price,     products.units_in_stock,     products.units_on_order,     products.reorder_level,     products.discontinued,     categories.category_name    FROM categories      JOIN products ON categories.category_id = products.category_id   WHERE products.discontinued = 0;
 
+-- view product_sales_for_1997
+CREATE VIEW product_sales_for_1997 AS
+SELECT categories.category_name,     products.product_name,     sum(order_details.unit_price * order_details.quantity * (1::double precision - order_details.discount)::real) AS product_sales    FROM categories      JOIN products ON categories.category_id = products.category_id      JOIN (orders      JOIN order_details ON orders.order_id = order_details.order_id) ON products.product_id = order_details.product_id   WHERE orders.shipped_date >= '1997-01-01 00:00:00'::timestamp without time zone AND orders.shipped_date <= '1997-12-31 00:00:00'::timestamp without time zone   GROUP BY categories.category_name, products.product_name;
+
 -- view category_sales_for_1997
 CREATE VIEW category_sales_for_1997 AS
 SELECT category_name,     sum(product_sales) AS category_sales    FROM product_sales_for_1997   GROUP BY category_name;
@@ -265,10 +269,6 @@ SELECT order_id,     sum(unit_price * quantity * (1::double precision - discount
 -- view orders_qry
 CREATE VIEW orders_qry AS
 SELECT orders.order_id,     orders.customer_id,     orders.employee_id,     orders.order_date,     orders.required_date,     orders.shipped_date,     orders.ship_via,     orders.freight,     orders.ship_name,     orders.ship_address,     orders.ship_city,     orders.ship_region,     orders.ship_postal_code,     orders.ship_country,     customers.company_name,     customers.address,     customers.city,     customers.region,     customers.postal_code,     customers.country    FROM customers      JOIN orders ON customers.customer_id = orders.customer_id;
-
--- view product_sales_for_1997
-CREATE VIEW product_sales_for_1997 AS
-SELECT categories.category_name,     products.product_name,     sum(order_details.unit_price * order_details.quantity * (1::double precision - order_details.discount)::real) AS product_sales    FROM categories      JOIN products ON categories.category_id = products.category_id      JOIN (orders      JOIN order_details ON orders.order_id = order_details.order_id) ON products.product_id = order_details.product_id   WHERE orders.shipped_date >= '1997-01-01 00:00:00'::timestamp without time zone AND orders.shipped_date <= '1997-12-31 00:00:00'::timestamp without time zone   GROUP BY categories.category_name, products.product_name;
 
 -- view products_above_average_price
 CREATE VIEW products_above_average_price AS

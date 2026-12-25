@@ -117,6 +117,7 @@ func Init(ctx context.Context, f func(xo.TemplateType)) error {
 			}
 			for _, schema := range set.Schemas {
 				schema.Tables = sortTables(schema.Tables)
+				schema.Views = sortViews(schema.Views)
 
 				emit(xo.Template{
 					Partial:  "createdb",
@@ -207,6 +208,71 @@ func sortAppendTable(m map[string]xo.Table, seen map[string]bool, sorted []xo.Ta
 	seen[table.Name] = true
 	return append(sorted, table)
 }
+
+// sortViews returns the views with each one after the views that it reads, and
+// otherwise in the order that they came. Views that read each other have no right
+// order, and all of them are kept.
+func sortViews(views []xo.Table) []xo.Table {
+	// a name in a definition can differ in case from the name in the catalog
+	m := make(map[string][]int)
+	for i, view := range views {
+		name := strings.ToLower(view.Name)
+		m[name] = append(m[name], i)
+	}
+	seen := make([]bool, len(views))
+	sorted := make([]xo.Table, 0, len(views))
+	var add func(int)
+	add = func(i int) {
+		if seen[i] {
+			return
+		}
+		seen[i] = true
+		for _, name := range viewNames(views[i].Definition) {
+			for _, j := range m[name] {
+				add(j)
+			}
+		}
+		sorted = append(sorted, views[i])
+	}
+	for i := range views {
+		add(i)
+	}
+	return sorted
+}
+
+// viewNames returns the names in a view definition, in lower case. No catalog
+// that dbtpl reads says which views a view reads, so the definition is the one
+// source. A string, a comment and a name after AS, which is an alias, are left
+// out. A name that is a column and also a view stays, and changes only the
+// order.
+func viewNames(def string) []string {
+	var names []string
+	var alias bool
+	for _, tok := range nameRE.FindAllString(def, -1) {
+		var name string
+		switch {
+		case strings.HasPrefix(tok, "--"), strings.HasPrefix(tok, "/*"):
+			continue
+		case tok[0] == '"', tok[0] == '`':
+			q := tok[:1]
+			name = strings.ReplaceAll(tok[1:len(tok)-1], q+q, q)
+		case tok[0] == '[':
+			name = tok[1 : len(tok)-1]
+		case tok[0] != '\'' && tok[0] != '(':
+			name = tok
+		}
+		if name != "" && !alias {
+			names = append(names, strings.ToLower(name))
+		}
+		alias = strings.EqualFold(tok, "AS")
+	}
+	return names
+}
+
+// nameRE is the regexp to split a view definition into its strings, comments,
+// quoted names, plain names and open parentheses.
+var nameRE = regexp.MustCompile(`(?s)'(?:[^']|'')*'|--[^\n]*|/\*.*?\*/|"(?:[^"]|"")*"|` +
+	"`(?:[^`]|``)*`" + `|\[[^\]]*\]|[\pL_][\pL\pN_$#]*|\(`)
 
 // Funcs is a set of template funcs.
 type Funcs struct {

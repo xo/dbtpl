@@ -91,19 +91,20 @@ First run `go run gen.go`. It writes the list of databases in `README.md`
 from the driver list and the profiles. `go generate .` runs it after the
 driver files. `TestReadmeIsGenerated` fails when the list is out of date.
 
-All five must pass:
+All six must pass:
 
 ```sh
 go build ./...
 go vet ./...
 go vet -tags dbtpl ./templates/...
 go test ./...
+go test -tags dbtpl ./templates/...
 golangci-lint run ./...
 ```
 
 The built in templates build only with the tag `dbtpl`, because yaegi runs
-them. The second `go vet` and the configuration of golangci-lint read them
-with that tag.
+them. The second `go vet`, the second `go test` and the configuration of
+golangci-lint read them with that tag.
 
 When a template changed, generate the booktest example again for SQLite, then
 build and run it. `-a` applies the schema and `-b` builds the result:
