@@ -46,7 +46,7 @@
                 "type": "varchar",
                 "prec": 255
               },
-              "default": "DEFAULT ''"
+              "default": "''"
             }
           ],
           "primary_keys": [
@@ -69,7 +69,7 @@
                     "type": "varchar",
                     "prec": 255
                   },
-                  "default": "DEFAULT ''"
+                  "default": "''"
                 }
               ]
             },
@@ -114,7 +114,7 @@
                 "type": "varchar",
                 "prec": 255
               },
-              "default": "DEFAULT ''"
+              "default": "''"
             },
             {
               "name": "title",
@@ -122,21 +122,21 @@
                 "type": "varchar",
                 "prec": 255
               },
-              "default": "DEFAULT ''"
+              "default": "''"
             },
             {
               "name": "year",
               "datatype": {
                 "type": "integer"
               },
-              "default": "DEFAULT 2000"
+              "default": "2000"
             },
             {
               "name": "available",
               "datatype": {
                 "type": "timestamp"
               },
-              "default": "DEFAULT CURRENT_TIMESTAMP"
+              "default": "CURRENT_TIMESTAMP"
             },
             {
               "name": "description",
@@ -144,7 +144,7 @@
                 "type": "varchar",
                 "prec": 4000
               },
-              "default": "DEFAULT ''"
+              "default": "''"
             },
             {
               "name": "tags",
@@ -152,7 +152,7 @@
                 "type": "varchar",
                 "prec": 4000
               },
-              "default": "DEFAULT ''"
+              "default": "''"
             }
           ],
           "primary_keys": [
@@ -186,7 +186,7 @@
                     "type": "varchar",
                     "prec": 255
                   },
-                  "default": "DEFAULT ''"
+                  "default": "''"
                 }
               ],
               "is_unique": true
@@ -215,14 +215,14 @@
                     "type": "varchar",
                     "prec": 255
                   },
-                  "default": "DEFAULT ''"
+                  "default": "''"
                 },
                 {
                   "name": "year",
                   "datatype": {
                     "type": "integer"
                   },
-                  "default": "DEFAULT 2000"
+                  "default": "2000"
                 }
               ]
             }

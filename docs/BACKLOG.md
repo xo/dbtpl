@@ -5,16 +5,6 @@ a decision when the work decided something.
 
 ## Asked of dbmeta
 
-dbmeta v0.55.13 fixes two faults that dbtpl found (D029). dbtpl uses v0.55.11.
-When dbtpl moves to v0.55.13 or later, test both and remove them here:
-
-- On Firebird, the default of a column starts with the word `DEFAULT`, such
-  as `DEFAULT ''`. The createdb template writes `DEFAULT DEFAULT ''`. dbmeta
-  now gives the value alone (dbmeta D335).
-- On MySQL, the northwind fixture makes `hr.staff`, which refers to
-  `northwind.employees`. A second `dbrun fixture northwind mysql` cannot drop
-  `northwind`. dbrun now drops `hr` first.
-
 One fact is asked, and no release of dbmeta gives it yet:
 
 - On Azure Cosmos DB, dbmeta gives a container no column and no key (dbmeta
@@ -40,6 +30,14 @@ limits of the driver decide what the Go template can write (dbimp D242):
 - The driver does not support a partition key with more than one path.
 - A container with its partition key on `/id` has a key of one column. UPDATE
   and DELETE by `id` alone need dbimp v0.29.0 or later.
+
+## createdb template
+
+- On DuckDB, Firebird and SAP HANA, a column that the database numbers has no
+  type. The script holds `author_id ,` and the database refuses it.
+  `resolveSequence` in `templates/createdb/createdb.go` returns an empty
+  string for a driver that it does not name. Write the form of each database,
+  and run the script of the booktest example on each one.
 
 ## Go template
 

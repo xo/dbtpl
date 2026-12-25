@@ -140,7 +140,7 @@ CREATE TABLE orders (
   required_date TIMESTAMP,
   shipped_date TIMESTAMP,
   ship_via INTEGER REFERENCES shippers (shipper_id),
-  freight DECIMAL(18, 4) DEFAULT default 0,
+  freight DECIMAL(18, 4) DEFAULT 0,
   ship_name VARCHAR(40),
   ship_address VARCHAR(60),
   ship_city VARCHAR(15),
@@ -213,11 +213,11 @@ CREATE TABLE products (
   supplier_id INTEGER REFERENCES suppliers (supplier_id),
   category_id INTEGER REFERENCES categories (category_id),
   quantity_per_unit VARCHAR(20),
-  unit_price DECIMAL(18, 4) DEFAULT default 0,
-  units_in_stock SMALLINT DEFAULT default 0,
-  units_on_order SMALLINT DEFAULT default 0,
-  reorder_level SMALLINT DEFAULT default 0,
-  discontinued SMALLINT DEFAULT default 0 NOT NULL,
+  unit_price DECIMAL(18, 4) DEFAULT 0,
+  units_in_stock SMALLINT DEFAULT 0,
+  units_on_order SMALLINT DEFAULT 0,
+  reorder_level SMALLINT DEFAULT 0,
+  discontinued SMALLINT DEFAULT 0 NOT NULL,
   PRIMARY KEY (product_id)
 );
 
@@ -246,9 +246,9 @@ CREATE INDEX products_suppliers_products_idx ON products (supplier_id);
 CREATE TABLE order_details (
   order_id INTEGER NOT NULL REFERENCES orders (order_id),
   product_id INTEGER NOT NULL REFERENCES products (product_id),
-  unit_price DECIMAL(18, 4) DEFAULT default 0 NOT NULL,
-  quantity SMALLINT DEFAULT default 1 NOT NULL,
-  discount FLOAT DEFAULT default 0 NOT NULL,
+  unit_price DECIMAL(18, 4) DEFAULT 0 NOT NULL,
+  quantity SMALLINT DEFAULT 1 NOT NULL,
+  discount FLOAT DEFAULT 0 NOT NULL,
   PRIMARY KEY (order_id, product_id)
 );
 

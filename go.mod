@@ -15,8 +15,8 @@ require (
 	github.com/traefik/yaegi v0.16.3
 	github.com/vertica/vertica-sql-go v1.4.0
 	github.com/xo/cassandra v0.3.0
-	github.com/xo/dbimp v0.28.0
-	github.com/xo/dbmeta v0.55.11
+	github.com/xo/dbimp v0.29.0
+	github.com/xo/dbmeta v0.55.13
 	github.com/xo/dburl v0.61.0
 	github.com/xo/oracle v0.4.4
 	github.com/xo/ox v0.10.2

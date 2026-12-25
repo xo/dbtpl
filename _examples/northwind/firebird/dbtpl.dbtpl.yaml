@@ -705,15 +705,15 @@ schemas:
         type: decimal
         prec: 18
         scale: 4
-      default: default 0
+      default: "0"
     - name: quantity
       datatype:
         type: smallint
-      default: default 1
+      default: "1"
     - name: discount
       datatype:
         type: float
-      default: default 0
+      default: "0"
     primary_keys:
     - name: order_id
       datatype:
@@ -839,7 +839,7 @@ schemas:
         prec: 18
         scale: 4
         nullable: true
-      default: default 0
+      default: "0"
     - name: ship_name
       datatype:
         type: varchar
@@ -1028,26 +1028,26 @@ schemas:
         prec: 18
         scale: 4
         nullable: true
-      default: default 0
+      default: "0"
     - name: units_in_stock
       datatype:
         type: smallint
         nullable: true
-      default: default 0
+      default: "0"
     - name: units_on_order
       datatype:
         type: smallint
         nullable: true
-      default: default 0
+      default: "0"
     - name: reorder_level
       datatype:
         type: smallint
         nullable: true
-      default: default 0
+      default: "0"
     - name: discontinued
       datatype:
         type: smallint
-      default: default 0
+      default: "0"
     primary_keys:
     - name: product_id
       datatype:
