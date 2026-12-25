@@ -8,7 +8,7 @@ import (
 	"iter"
 )
 
-// CREATE VIEW [Products by Category] AS   SELECT Categories.CategoryName, Products.ProductName, Products.QuantityPerUnit, Products.UnitsInStock, Products.Discontinued   FROM Categories INNER JOIN Products ON Categories.CategoryID = Products.CategoryID   WHERE Products.Discontinued <> 1 --ORDER BY Categories.CategoryName, Products.ProductName ;
+// CREATE VIEW [Products by Category] AS   SELECT Categories.CategoryName, Products.ProductName, Products.QuantityPerUnit, Products.UnitsInStock, Products.Discontinued   FROM Categories INNER JOIN Products ON Categories.CategoryID = Products.CategoryID   WHERE Products.Discontinued <> 1 /* ORDER BY Categories.CategoryName, Products.ProductName */ ;
 type ProductsByCategory struct {
 	CategoryName    string         `json:"CategoryName"`    // CategoryName
 	ProductName     string         `json:"ProductName"`     // ProductName

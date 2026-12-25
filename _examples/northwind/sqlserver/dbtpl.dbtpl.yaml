@@ -1224,7 +1224,7 @@ schemas:
         type: nvarchar
         prec: 40
     definition: |-
-      CREATE VIEW [Current Product List] AS   SELECT Product_List.ProductID, Product_List.ProductName   FROM Products AS Product_List   WHERE (((Product_List.Discontinued)=0))   --ORDER BY Product_List.ProductName ;
+      CREATE VIEW [Current Product List] AS   SELECT Product_List.ProductID, Product_List.ProductName   FROM Products AS Product_List   WHERE (((Product_List.Discontinued)=0))   /* ORDER BY Product_List.ProductName */ ;
   - type: view
     name: Customer and Suppliers by City
     columns:
@@ -1248,7 +1248,7 @@ schemas:
         prec: 9
     manual: true
     definition: |-
-      CREATE VIEW [Customer and Suppliers by City] AS   SELECT City, CompanyName, ContactName, 'Customers' AS Relationship   FROM Customers   UNION SELECT City, CompanyName, ContactName, 'Suppliers'   FROM Suppliers   --ORDER BY City, CompanyName ;
+      CREATE VIEW [Customer and Suppliers by City] AS   SELECT City, CompanyName, ContactName, 'Customers' AS Relationship   FROM Customers   UNION SELECT City, CompanyName, ContactName, 'Suppliers'   FROM Suppliers   /* ORDER BY City, CompanyName */ ;
   - type: view
     name: Invoices
     columns:
@@ -1394,7 +1394,7 @@ schemas:
         nullable: true
     manual: true
     definition: |-
-      CREATE VIEW [Order Details Extended] AS   SELECT order_details.OrderID, order_details.ProductID, Products.ProductName,     order_details.UnitPrice, order_details.Quantity, order_details.Discount,     (CONVERT(money,(order_details.UnitPrice*Quantity*(1-Discount)/100))*100) AS ExtendedPrice   FROM Products INNER JOIN order_details ON Products.ProductID = order_details.ProductID   --ORDER BY order_details.OrderID ;
+      CREATE VIEW [Order Details Extended] AS   SELECT order_details.OrderID, order_details.ProductID, Products.ProductName,     order_details.UnitPrice, order_details.Quantity, order_details.Discount,     (CONVERT(money,(order_details.UnitPrice*Quantity*(1-Discount)/100))*100) AS ExtendedPrice   FROM Products INNER JOIN order_details ON Products.ProductID = order_details.ProductID   /* ORDER BY order_details.OrderID */ ;
   - type: view
     name: Order Subtotals
     columns:
@@ -1536,7 +1536,7 @@ schemas:
         nullable: true
     manual: true
     definition: |-
-      CREATE VIEW [Products Above Average Price] AS   SELECT Products.ProductName, Products.UnitPrice   FROM Products   WHERE Products.UnitPrice>(SELECT AVG(UnitPrice) From Products)   --ORDER BY Products.UnitPrice DESC ;
+      CREATE VIEW [Products Above Average Price] AS   SELECT Products.ProductName, Products.UnitPrice   FROM Products   WHERE Products.UnitPrice>(SELECT AVG(UnitPrice) From Products)   /* ORDER BY Products.UnitPrice DESC */ ;
   - type: view
     name: Products by Category
     columns:
@@ -1562,7 +1562,7 @@ schemas:
         type: bit
     manual: true
     definition: |-
-      CREATE VIEW [Products by Category] AS   SELECT Categories.CategoryName, Products.ProductName, Products.QuantityPerUnit, Products.UnitsInStock, Products.Discontinued   FROM Categories INNER JOIN Products ON Categories.CategoryID = Products.CategoryID   WHERE Products.Discontinued <> 1 --ORDER BY Categories.CategoryName, Products.ProductName ;
+      CREATE VIEW [Products by Category] AS   SELECT Categories.CategoryName, Products.ProductName, Products.QuantityPerUnit, Products.UnitsInStock, Products.Discontinued   FROM Categories INNER JOIN Products ON Categories.CategoryID = Products.CategoryID   WHERE Products.Discontinued <> 1 /* ORDER BY Categories.CategoryName, Products.ProductName */ ;
   - type: view
     name: Quarterly Orders
     columns:
@@ -1630,7 +1630,7 @@ schemas:
         nullable: true
     manual: true
     definition: |-
-      CREATE VIEW [Sales by Category] AS   SELECT Categories.CategoryID, Categories.CategoryName, Products.ProductName,     SUM([Order Details Extended].ExtendedPrice) AS ProductSales   FROM 	Categories INNER JOIN       (Products INNER JOIN         (Orders INNER JOIN [Order Details Extended] ON Orders.OrderID = [Order Details Extended].OrderID)       ON Products.ProductID = [Order Details Extended].ProductID)     ON Categories.CategoryID = Products.CategoryID   WHERE Orders.OrderDate BETWEEN '19970101' AND '19971231'   GROUP BY Categories.CategoryID, Categories.CategoryName, Products.ProductName   --ORDER BY Products.ProductName ;
+      CREATE VIEW [Sales by Category] AS   SELECT Categories.CategoryID, Categories.CategoryName, Products.ProductName,     SUM([Order Details Extended].ExtendedPrice) AS ProductSales   FROM 	Categories INNER JOIN       (Products INNER JOIN         (Orders INNER JOIN [Order Details Extended] ON Orders.OrderID = [Order Details Extended].OrderID)       ON Products.ProductID = [Order Details Extended].ProductID)     ON Categories.CategoryID = Products.CategoryID   WHERE Orders.OrderDate BETWEEN '19970101' AND '19971231'   GROUP BY Categories.CategoryID, Categories.CategoryName, Products.ProductName   /* ORDER BY Products.ProductName */ ;
   - type: view
     name: Summary of Sales by Quarter
     columns:
@@ -1647,7 +1647,7 @@ schemas:
         nullable: true
     manual: true
     definition: |-
-      CREATE VIEW [Summary of Sales by Quarter] AS   SELECT Orders.ShippedDate, Orders.OrderID, [Order Subtotals].Subtotal   FROM Orders INNER JOIN [Order Subtotals] ON Orders.OrderID = [Order Subtotals].OrderID   WHERE Orders.ShippedDate IS NOT NULL   --ORDER BY Orders.ShippedDate ;
+      CREATE VIEW [Summary of Sales by Quarter] AS   SELECT Orders.ShippedDate, Orders.OrderID, [Order Subtotals].Subtotal   FROM Orders INNER JOIN [Order Subtotals] ON Orders.OrderID = [Order Subtotals].OrderID   WHERE Orders.ShippedDate IS NOT NULL   /* ORDER BY Orders.ShippedDate */ ;
   - type: view
     name: Summary of Sales by Year
     columns:
@@ -1664,7 +1664,7 @@ schemas:
         nullable: true
     manual: true
     definition: |-
-      CREATE VIEW [Summary of Sales by Year] AS   SELECT Orders.ShippedDate, Orders.OrderID, [Order Subtotals].Subtotal   FROM Orders INNER JOIN [Order Subtotals] ON Orders.OrderID = [Order Subtotals].OrderID   WHERE Orders.ShippedDate IS NOT NULL   --ORDER BY Orders.ShippedDate ;
+      CREATE VIEW [Summary of Sales by Year] AS   SELECT Orders.ShippedDate, Orders.OrderID, [Order Subtotals].Subtotal   FROM Orders INNER JOIN [Order Subtotals] ON Orders.OrderID = [Order Subtotals].OrderID   WHERE Orders.ShippedDate IS NOT NULL   /* ORDER BY Orders.ShippedDate */ ;
   - type: view
     name: sales_by_country
     columns:

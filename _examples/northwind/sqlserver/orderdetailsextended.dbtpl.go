@@ -8,7 +8,7 @@ import (
 	"iter"
 )
 
-// CREATE VIEW [Order Details Extended] AS   SELECT order_details.OrderID, order_details.ProductID, Products.ProductName,     order_details.UnitPrice, order_details.Quantity, order_details.Discount,     (CONVERT(money,(order_details.UnitPrice*Quantity*(1-Discount)/100))*100) AS ExtendedPrice   FROM Products INNER JOIN order_details ON Products.ProductID = order_details.ProductID   --ORDER BY order_details.OrderID ;
+// CREATE VIEW [Order Details Extended] AS   SELECT order_details.OrderID, order_details.ProductID, Products.ProductName,     order_details.UnitPrice, order_details.Quantity, order_details.Discount,     (CONVERT(money,(order_details.UnitPrice*Quantity*(1-Discount)/100))*100) AS ExtendedPrice   FROM Products INNER JOIN order_details ON Products.ProductID = order_details.ProductID   /* ORDER BY order_details.OrderID */ ;
 type OrderDetailsExtended struct {
 	OrderID       int            `json:"OrderID"`       // OrderID
 	ProductID     int            `json:"ProductID"`     // ProductID

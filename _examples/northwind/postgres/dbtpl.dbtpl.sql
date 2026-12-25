@@ -299,42 +299,42 @@ CREATE VIEW summary_of_sales_by_year AS
 SELECT orders.shipped_date,     orders.order_id,     order_subtotals.subtotal    FROM orders      JOIN order_subtotals ON orders.order_id = order_subtotals.order_id   WHERE orders.shipped_date IS NOT NULL;
 
 -- function cust_order_hist
-CREATE FUNCTION cust_order_hist(customer_id CHAR, OUT product_name VARCHAR, OUT total BIGINT) AS $$
+CREATE FUNCTION cust_order_hist(customer_id CHAR) RETURNS TABLE (product_name VARCHAR, total BIGINT) AS $$
 select p.product_name, sum(od.quantity)
   from products p, order_details od, orders o, customers c
   where c.customer_id = cust_order_hist.customer_id
     and c.customer_id = o.customer_id and o.order_id = od.order_id and od.product_id = p.product_id
   group by p.product_name
-$$ LANGUAGE plpgsql;
+$$ LANGUAGE sql;
 
 -- function cust_orders_detail
-CREATE FUNCTION cust_orders_detail(order_id INTEGER, OUT product_name VARCHAR, OUT unit_price NUMERIC, OUT quantity SMALLINT, OUT discount INTEGER, OUT extended_price NUMERIC) AS $$
+CREATE FUNCTION cust_orders_detail(order_id INTEGER) RETURNS TABLE (product_name VARCHAR, unit_price NUMERIC, quantity SMALLINT, discount INTEGER, extended_price NUMERIC) AS $$
 select p.product_name, round(od.unit_price::numeric, 2), od.quantity,
     (od.discount * 100)::integer,
     round((od.quantity * (1 - od.discount) * od.unit_price::numeric)::numeric, 2)
   from products p join order_details od on od.product_id = p.product_id
   where od.order_id = cust_orders_detail.order_id
-$$ LANGUAGE plpgsql;
+$$ LANGUAGE sql;
 
 -- function cust_orders_orders
-CREATE FUNCTION cust_orders_orders(customer_id CHAR, OUT order_id INTEGER, OUT order_date TIMESTAMP, OUT required_date TIMESTAMP, OUT shipped_date TIMESTAMP) AS $$
+CREATE FUNCTION cust_orders_orders(customer_id CHAR) RETURNS TABLE (order_id INTEGER, order_date TIMESTAMP, required_date TIMESTAMP, shipped_date TIMESTAMP) AS $$
 select o.order_id, o.order_date, o.required_date, o.shipped_date
   from orders o
   where o.customer_id = cust_orders_orders.customer_id
   order by o.order_id
-$$ LANGUAGE plpgsql;
+$$ LANGUAGE sql;
 
 -- function employee_sales_by_country
-CREATE FUNCTION employee_sales_by_country(beginning_date TIMESTAMP, ending_date TIMESTAMP, OUT country VARCHAR, OUT last_name VARCHAR, OUT first_name VARCHAR, OUT shipped_date TIMESTAMP, OUT order_id INTEGER, OUT sale_amount MONEY) AS $$
+CREATE FUNCTION employee_sales_by_country(beginning_date TIMESTAMP, ending_date TIMESTAMP) RETURNS TABLE (country VARCHAR, last_name VARCHAR, first_name VARCHAR, shipped_date TIMESTAMP, order_id INTEGER, sale_amount MONEY) AS $$
 select e.country, e.last_name, e.first_name, o.shipped_date, o.order_id, s.subtotal
   from employees e
     join orders o on e.employee_id = o.employee_id
     join order_subtotals s on o.order_id = s.order_id
   where o.shipped_date between beginning_date and ending_date
-$$ LANGUAGE plpgsql;
+$$ LANGUAGE sql;
 
 -- function sales_by_category
-CREATE FUNCTION sales_by_category(category_name VARCHAR, ord_year VARCHAR, OUT product_name VARCHAR, OUT total_purchase NUMERIC) AS $$
+CREATE FUNCTION sales_by_category(category_name VARCHAR, ord_year VARCHAR) RETURNS TABLE (product_name VARCHAR, total_purchase NUMERIC) AS $$
 begin
   if ord_year not in ('1996', '1997', '1998') then
     ord_year := '1998';
@@ -354,13 +354,13 @@ end
 $$ LANGUAGE plpgsql;
 
 -- function sales_by_year
-CREATE FUNCTION sales_by_year(beginning_date TIMESTAMP, ending_date TIMESTAMP, OUT shipped_date TIMESTAMP, OUT order_id INTEGER, OUT subtotal MONEY, OUT year TEXT) AS $$
+CREATE FUNCTION sales_by_year(beginning_date TIMESTAMP, ending_date TIMESTAMP) RETURNS TABLE (shipped_date TIMESTAMP, order_id INTEGER, subtotal MONEY, year TEXT) AS $$
 select o.shipped_date, o.order_id, s.subtotal, to_char(o.shipped_date, 'YYYY')
   from orders o join order_subtotals s on o.order_id = s.order_id
   where o.shipped_date between beginning_date and ending_date
-$$ LANGUAGE plpgsql;
+$$ LANGUAGE sql;
 
 -- function ten_most_expensive_products
-CREATE FUNCTION ten_most_expensive_products(OUT ten_most_expensive_products VARCHAR, OUT unit_price MONEY) AS $$
+CREATE FUNCTION ten_most_expensive_products() RETURNS TABLE (ten_most_expensive_products VARCHAR, unit_price MONEY) AS $$
 select product_name, unit_price from products order by unit_price desc limit 10
-$$ LANGUAGE plpgsql;
+$$ LANGUAGE sql;

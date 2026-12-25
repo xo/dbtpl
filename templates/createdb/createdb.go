@@ -477,7 +477,7 @@ var createRE = regexp.MustCompile(`(?is)^(\s|--[^\n]*\n|/\*.*?\*/)*CREATE\s`)
 
 // procdef generates a proc definition.
 func (f *Funcs) procdef(proc xo.Proc) string {
-	def := f.cleanProcDef(proc.Definition)
+	def := f.cleanProcDef(proc.Definition, proc.Language)
 	// prepend signature definition
 	if f.driver == "postgres" || f.driver == "mysql" || f.profile.RoutineHead {
 		def = f.procSignature(proc) + "\n" + def
@@ -485,13 +485,16 @@ func (f *Funcs) procdef(proc xo.Proc) string {
 	return def
 }
 
-// celanProcDef cleans a proc definition.
-func (f *Funcs) cleanProcDef(def string) string {
+// cleanProcDef cleans a proc definition, whose body is in a language.
+func (f *Funcs) cleanProcDef(def, language string) string {
 	switch f.driver {
 	// nothing needs to be done for postgres
 	// only add the query language suffix
 	case "postgres":
-		return def + "\n$$ LANGUAGE plpgsql"
+		if language == "" {
+			language = "plpgsql"
+		}
+		return def + "\n$$ LANGUAGE " + f.esc(language, false)
 	// the trailing semicolon ends the statement, so it is not escaped. SAP HANA,
 	// of the generic family, refuses one inside the statement.
 	case "sqlserver", "generic":
@@ -522,17 +525,23 @@ func (f *Funcs) procSignature(proc xo.Proc) string {
 		params = append(params, fmt.Sprintf("%s %s", f.escCol(field.Name), f.normalize(field.Type)))
 	}
 	// add return values
+	table := proc.Table && f.driver == "postgres"
 	switch {
 	case len(proc.Returns) == 1 && proc.Returns[0].Name == "r0":
 		end += " RETURNS " + f.normalize(proc.Returns[0].Type)
-	case f.profile.RoutineHead:
-		// a procedure names its results after its parameters
+	case f.profile.RoutineHead || table:
+		// a procedure of Firebird names its results after its parameters, and
+		// a function that returns a table names its columns there
 		var results []string
 		for _, field := range proc.Returns {
 			results = append(results, fmt.Sprintf("%s %s", f.escCol(field.Name), f.normalize(field.Type)))
 		}
 		if len(results) != 0 {
-			end += " RETURNS (" + strings.Join(results, ", ") + ")"
+			end += " RETURNS "
+			if table {
+				end += "TABLE "
+			}
+			end += "(" + strings.Join(results, ", ") + ")"
 		}
 	default:
 		for _, field := range proc.Returns {

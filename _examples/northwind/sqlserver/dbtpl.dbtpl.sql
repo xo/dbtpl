@@ -241,16 +241,16 @@ CREATE VIEW [Product Sales for 1997] AS   SELECT Categories.CategoryName, Produc
 CREATE VIEW [Category Sales for 1997] AS   SELECT [Product Sales for 1997].CategoryName, Sum([Product Sales for 1997].ProductSales) AS CategorySales   FROM [Product Sales for 1997]   GROUP BY [Product Sales for 1997].CategoryName ;
 
 -- view Current Product List
-CREATE VIEW [Current Product List] AS   SELECT Product_List.ProductID, Product_List.ProductName   FROM Products AS Product_List   WHERE (((Product_List.Discontinued)=0))   --ORDER BY Product_List.ProductName ;
+CREATE VIEW [Current Product List] AS   SELECT Product_List.ProductID, Product_List.ProductName   FROM Products AS Product_List   WHERE (((Product_List.Discontinued)=0))   /* ORDER BY Product_List.ProductName */ ;
 
 -- view Customer and Suppliers by City
-CREATE VIEW [Customer and Suppliers by City] AS   SELECT City, CompanyName, ContactName, 'Customers' AS Relationship   FROM Customers   UNION SELECT City, CompanyName, ContactName, 'Suppliers'   FROM Suppliers   --ORDER BY City, CompanyName ;
+CREATE VIEW [Customer and Suppliers by City] AS   SELECT City, CompanyName, ContactName, 'Customers' AS Relationship   FROM Customers   UNION SELECT City, CompanyName, ContactName, 'Suppliers'   FROM Suppliers   /* ORDER BY City, CompanyName */ ;
 
 -- view Invoices
 CREATE VIEW Invoices AS   SELECT Orders.ShipName, Orders.ShipAddress, Orders.ShipCity, Orders.ShipRegion, Orders.ShipPostalCode,     Orders.ShipCountry, Orders.CustomerID, Customers.CompanyName AS CustomerName, Customers.Address, Customers.City,     Customers.Region, Customers.PostalCode, Customers.Country,     (FirstName + ' ' + LastName) AS Salesperson,     Orders.OrderID, Orders.OrderDate, Orders.RequiredDate, Orders.ShippedDate, Shippers.CompanyName As ShipperName,     order_details.ProductID, Products.ProductName, order_details.UnitPrice, order_details.Quantity,     order_details.Discount,     (CONVERT(money,(order_details.UnitPrice*Quantity*(1-Discount)/100))*100) AS ExtendedPrice, Orders.Freight   FROM 	Shippers INNER JOIN       (Products INNER JOIN         (           (Employees INNER JOIN             (Customers INNER JOIN Orders ON Customers.CustomerID = Orders.CustomerID)           ON Employees.EmployeeID = Orders.EmployeeID)         INNER JOIN order_details ON Orders.OrderID = order_details.OrderID)       ON Products.ProductID = order_details.ProductID)     ON Shippers.ShipperID = Orders.ShipVia ;
 
 -- view Order Details Extended
-CREATE VIEW [Order Details Extended] AS   SELECT order_details.OrderID, order_details.ProductID, Products.ProductName,     order_details.UnitPrice, order_details.Quantity, order_details.Discount,     (CONVERT(money,(order_details.UnitPrice*Quantity*(1-Discount)/100))*100) AS ExtendedPrice   FROM Products INNER JOIN order_details ON Products.ProductID = order_details.ProductID   --ORDER BY order_details.OrderID ;
+CREATE VIEW [Order Details Extended] AS   SELECT order_details.OrderID, order_details.ProductID, Products.ProductName,     order_details.UnitPrice, order_details.Quantity, order_details.Discount,     (CONVERT(money,(order_details.UnitPrice*Quantity*(1-Discount)/100))*100) AS ExtendedPrice   FROM Products INNER JOIN order_details ON Products.ProductID = order_details.ProductID   /* ORDER BY order_details.OrderID */ ;
 
 -- view Order Subtotals
 CREATE VIEW [Order Subtotals] AS   SELECT order_details.OrderID, Sum(CONVERT(money,(order_details.UnitPrice*Quantity*(1-Discount)/100))*100) AS Subtotal   FROM order_details   GROUP BY order_details.OrderID ;
@@ -259,10 +259,10 @@ CREATE VIEW [Order Subtotals] AS   SELECT order_details.OrderID, Sum(CONVERT(mon
 CREATE VIEW [Orders Qry] AS   SELECT Orders.OrderID, Orders.CustomerID, Orders.EmployeeID, Orders.OrderDate, Orders.RequiredDate,     Orders.ShippedDate, Orders.ShipVia, Orders.Freight, Orders.ShipName, Orders.ShipAddress, Orders.ShipCity,     Orders.ShipRegion, Orders.ShipPostalCode, Orders.ShipCountry,     Customers.CompanyName, Customers.Address, Customers.City, Customers.Region, Customers.PostalCode, Customers.Country   FROM Customers INNER JOIN Orders ON Customers.CustomerID = Orders.CustomerID ;
 
 -- view Products Above Average Price
-CREATE VIEW [Products Above Average Price] AS   SELECT Products.ProductName, Products.UnitPrice   FROM Products   WHERE Products.UnitPrice>(SELECT AVG(UnitPrice) From Products)   --ORDER BY Products.UnitPrice DESC ;
+CREATE VIEW [Products Above Average Price] AS   SELECT Products.ProductName, Products.UnitPrice   FROM Products   WHERE Products.UnitPrice>(SELECT AVG(UnitPrice) From Products)   /* ORDER BY Products.UnitPrice DESC */ ;
 
 -- view Products by Category
-CREATE VIEW [Products by Category] AS   SELECT Categories.CategoryName, Products.ProductName, Products.QuantityPerUnit, Products.UnitsInStock, Products.Discontinued   FROM Categories INNER JOIN Products ON Categories.CategoryID = Products.CategoryID   WHERE Products.Discontinued <> 1 --ORDER BY Categories.CategoryName, Products.ProductName ;
+CREATE VIEW [Products by Category] AS   SELECT Categories.CategoryName, Products.ProductName, Products.QuantityPerUnit, Products.UnitsInStock, Products.Discontinued   FROM Categories INNER JOIN Products ON Categories.CategoryID = Products.CategoryID   WHERE Products.Discontinued <> 1 /* ORDER BY Categories.CategoryName, Products.ProductName */ ;
 
 -- view Quarterly Orders
 CREATE VIEW [Quarterly Orders] AS   SELECT DISTINCT Customers.CustomerID, Customers.CompanyName, Customers.City, Customers.Country   FROM Customers RIGHT JOIN Orders ON Customers.CustomerID = Orders.CustomerID   WHERE Orders.OrderDate BETWEEN '19970101' AND '19971231' ;
@@ -271,13 +271,13 @@ CREATE VIEW [Quarterly Orders] AS   SELECT DISTINCT Customers.CustomerID, Custom
 CREATE VIEW [Sales Totals by Amount] AS   SELECT [Order Subtotals].Subtotal AS SaleAmount, Orders.OrderID, Customers.CompanyName, Orders.ShippedDate   FROM 	Customers INNER JOIN       (Orders INNER JOIN [Order Subtotals] ON Orders.OrderID = [Order Subtotals].OrderID)     ON Customers.CustomerID = Orders.CustomerID   WHERE ([Order Subtotals].Subtotal >2500) AND (Orders.ShippedDate BETWEEN '19970101' AND '19971231') ;
 
 -- view Sales by Category
-CREATE VIEW [Sales by Category] AS   SELECT Categories.CategoryID, Categories.CategoryName, Products.ProductName,     SUM([Order Details Extended].ExtendedPrice) AS ProductSales   FROM 	Categories INNER JOIN       (Products INNER JOIN         (Orders INNER JOIN [Order Details Extended] ON Orders.OrderID = [Order Details Extended].OrderID)       ON Products.ProductID = [Order Details Extended].ProductID)     ON Categories.CategoryID = Products.CategoryID   WHERE Orders.OrderDate BETWEEN '19970101' AND '19971231'   GROUP BY Categories.CategoryID, Categories.CategoryName, Products.ProductName   --ORDER BY Products.ProductName ;
+CREATE VIEW [Sales by Category] AS   SELECT Categories.CategoryID, Categories.CategoryName, Products.ProductName,     SUM([Order Details Extended].ExtendedPrice) AS ProductSales   FROM 	Categories INNER JOIN       (Products INNER JOIN         (Orders INNER JOIN [Order Details Extended] ON Orders.OrderID = [Order Details Extended].OrderID)       ON Products.ProductID = [Order Details Extended].ProductID)     ON Categories.CategoryID = Products.CategoryID   WHERE Orders.OrderDate BETWEEN '19970101' AND '19971231'   GROUP BY Categories.CategoryID, Categories.CategoryName, Products.ProductName   /* ORDER BY Products.ProductName */ ;
 
 -- view Summary of Sales by Quarter
-CREATE VIEW [Summary of Sales by Quarter] AS   SELECT Orders.ShippedDate, Orders.OrderID, [Order Subtotals].Subtotal   FROM Orders INNER JOIN [Order Subtotals] ON Orders.OrderID = [Order Subtotals].OrderID   WHERE Orders.ShippedDate IS NOT NULL   --ORDER BY Orders.ShippedDate ;
+CREATE VIEW [Summary of Sales by Quarter] AS   SELECT Orders.ShippedDate, Orders.OrderID, [Order Subtotals].Subtotal   FROM Orders INNER JOIN [Order Subtotals] ON Orders.OrderID = [Order Subtotals].OrderID   WHERE Orders.ShippedDate IS NOT NULL   /* ORDER BY Orders.ShippedDate */ ;
 
 -- view Summary of Sales by Year
-CREATE VIEW [Summary of Sales by Year] AS   SELECT Orders.ShippedDate, Orders.OrderID, [Order Subtotals].Subtotal   FROM Orders INNER JOIN [Order Subtotals] ON Orders.OrderID = [Order Subtotals].OrderID   WHERE Orders.ShippedDate IS NOT NULL   --ORDER BY Orders.ShippedDate ;
+CREATE VIEW [Summary of Sales by Year] AS   SELECT Orders.ShippedDate, Orders.OrderID, [Order Subtotals].Subtotal   FROM Orders INNER JOIN [Order Subtotals] ON Orders.OrderID = [Order Subtotals].OrderID   WHERE Orders.ShippedDate IS NOT NULL   /* ORDER BY Orders.ShippedDate */ ;
 
 -- view sales_by_country
 create view dbo.sales_by_country with schemabinding as   select c.Country, count_big(*) as lines, sum(od.UnitPrice * od.Quantity) as gross   from dbo.Customers c     join dbo.Orders o on o.CustomerID = c.CustomerID     join dbo.order_details od on od.OrderID = o.OrderID   group by c.Country;

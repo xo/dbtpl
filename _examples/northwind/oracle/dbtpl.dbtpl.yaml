@@ -646,7 +646,6 @@ schemas:
         datatype:
           type: number
         is_primary: true
-      is_primary: true
     - name: order_details_product_id_idx
       fields:
       - name: product_id

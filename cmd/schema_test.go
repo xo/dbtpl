@@ -67,3 +67,23 @@ func TestValidType(t *testing.T) {
 		}
 	}
 }
+
+// TestOneLine checks that a view definition keeps its meaning on one line.
+func TestOneLine(t *testing.T) {
+	t.Parallel()
+	for _, test := range []struct{ s, exp string }{
+		{"", ""},
+		{"SELECT a\nFROM t", "SELECT a FROM t"},
+		{"SELECT a -- the key\nFROM t", "SELECT a /* the key */ FROM t"},
+		{"SELECT a FROM t\n--ORDER BY a", "SELECT a FROM t /* ORDER BY a */"},
+		{"SELECT a --\nFROM t", "SELECT a  FROM t"},
+		{"SELECT a -- x */ y /* z\nFROM t", "SELECT a /* x  y  z */ FROM t"},
+		{"SELECT 'it''s -- a'\nFROM t", "SELECT 'it''s -- a' FROM t"},
+		{"SELECT \"a--b\", [c--d]\nFROM t", "SELECT \"a--b\", [c--d] FROM t"},
+		{"SELECT a /* b -- c\n*/ FROM t", "SELECT a /* b -- c */ FROM t"},
+	} {
+		if s := oneLine(test.s); s != test.exp {
+			t.Errorf("oneLine(%q) = %q, want %q", test.s, s, test.exp)
+		}
+	}
+}

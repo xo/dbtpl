@@ -204,9 +204,11 @@ CREATE TABLE order_details (
   unit_price NUMBER(19, 4) DEFAULT 0 NOT NULL,
   quantity NUMBER(5) DEFAULT 1 NOT NULL,
   discount BINARY_FLOAT DEFAULT 0 NOT NULL,
-  CONSTRAINT order_details_order_id_idx PRIMARY KEY (order_id),
   CONSTRAINT pk_order_details PRIMARY KEY (order_id, product_id)
 );
+
+-- index order_details_order_id_idx
+CREATE INDEX order_details_order_id_idx ON order_details (order_id);
 
 -- index order_details_product_id_idx
 CREATE INDEX order_details_product_id_idx ON order_details (product_id);

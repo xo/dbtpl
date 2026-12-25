@@ -6,6 +6,9 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/xo/dbmeta"
+
+	"github.com/xo/dbtpl/dialect"
 	xo "github.com/xo/dbtpl/types"
 )
 
@@ -44,6 +47,48 @@ func TestSortViews(t *testing.T) {
 			}
 			if !slices.Equal(names, test.exp) {
 				t.Errorf("expected %q, got %q", test.exp, names)
+			}
+		})
+	}
+}
+
+// TestPostgresFunction checks the language and the result of a function.
+func TestPostgresFunction(t *testing.T) {
+	t.Parallel()
+	p := dialect.For(dbmeta.PostgreSQL)
+	f := &Funcs{driver: "postgres", profile: p, needsQuote: func(string) bool { return false }}
+	in := xo.Field{Name: "a", Type: xo.Type{Type: "integer"}}
+	r0 := xo.Field{Name: "r0", Type: xo.Type{Type: "integer"}}
+	x := xo.Field{Name: "x", Type: xo.Type{Type: "integer"}}
+	y := xo.Field{Name: "y", Type: xo.Type{Type: "text"}}
+	for _, test := range []struct {
+		name string
+		proc xo.Proc
+		exp  string
+	}{
+		{
+			"no language", xo.Proc{Returns: []xo.Field{r0}},
+			"CREATE FUNCTION f(a INTEGER) RETURNS INTEGER AS $$\nbody\n$$ LANGUAGE plpgsql",
+		},
+		{
+			"sql", xo.Proc{Returns: []xo.Field{r0}, Language: "sql"},
+			"CREATE FUNCTION f(a INTEGER) RETURNS INTEGER AS $$\nbody\n$$ LANGUAGE sql",
+		},
+		{
+			"out", xo.Proc{Returns: []xo.Field{x, y}, Language: "plpgsql"},
+			"CREATE FUNCTION f(a INTEGER, OUT x INTEGER, OUT y TEXT) AS $$\nbody\n$$ LANGUAGE plpgsql",
+		},
+		{
+			"table", xo.Proc{Returns: []xo.Field{x, y}, Table: true, Language: "sql"},
+			"CREATE FUNCTION f(a INTEGER) RETURNS TABLE (x INTEGER, y TEXT) AS $$\nbody\n$$ LANGUAGE sql",
+		},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
+			p := test.proc
+			p.Type, p.Name, p.Params, p.Definition = "function", "f", []xo.Field{in}, "body"
+			if s := f.procdef(p); s != test.exp {
+				t.Errorf("expected %q, got %q", test.exp, s)
 			}
 		})
 	}

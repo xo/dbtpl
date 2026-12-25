@@ -135,6 +135,7 @@ func loadProcs(ctx context.Context, args *Args) ([]xo.Proc, error) {
 				Type: d,
 			}),
 			Table:      proc.IsTable,
+			Language:   proc.Language,
 			Definition: strings.TrimSpace(proc.ProcDef),
 		}
 		// load proc parameters
@@ -205,10 +206,7 @@ func loadTables(ctx context.Context, args *Args, typ string) ([]xo.Table, error)
 			Manual:     true,
 			Definition: strings.TrimSpace(table.ViewDef),
 		}
-		// fix multi-line comments
-		if t.Definition != "" {
-			t.Definition = strings.ReplaceAll(t.Definition, "\n", " ")
-		}
+		t.Definition = oneLine(t.Definition)
 
 		// process columns
 		if err := loadColumns(ctx, args, t); err != nil {
@@ -228,6 +226,29 @@ func loadTables(ctx context.Context, args *Args, typ string) ([]xo.Table, error)
 	}
 	return m, nil
 }
+
+// oneLine writes a view definition on one line. A comment that ends at the end
+// of its line becomes a comment in /* and */, so that it does not hide the SQL
+// after it. A /* or a */ inside such a comment is left out, because some
+// databases nest comments.
+func oneLine(def string) string {
+	def = lineCommentRE.ReplaceAllStringFunc(def, func(s string) string {
+		if !strings.HasPrefix(s, "--") {
+			return s
+		}
+		s = strings.NewReplacer("/*", "", "*/", "").Replace(s[2:])
+		if s = strings.TrimSpace(s); s == "" {
+			return ""
+		}
+		return "/* " + s + " */"
+	})
+	return strings.ReplaceAll(def, "\n", " ")
+}
+
+// lineCommentRE is the regexp to find the comments of a view definition that
+// start with --. It also finds strings, quoted names and other comments, which
+// can hold a -- that starts no comment.
+var lineCommentRE = regexp.MustCompile(`(?s)'(?:[^']|'')*'|"(?:[^"]|"")*"|\[[^\]]*\]|/\*.*?\*/|--[^\n]*`)
 
 // loadColumns loads table/view columns.
 func loadColumns(ctx context.Context, args *Args, table *xo.Table) error {
@@ -320,10 +341,7 @@ func loadTableIndexes(ctx context.Context, args *Args, table *xo.Table) error {
 	// if no primary key index loaded, but a primary key column was defined in
 	// the type, then create the definition here. this is needed for sqlite, as
 	// sqlite doesn't define primary keys in its index list.
-	// however, oracle is omitted because indexes for primary keys are not marked
-	// as such from introspection queries.
-	family := loader.Profile(ctx).Family
-	if family != dialect.Oracle && !priIxLoaded && len(pkeys) != 0 {
+	if !priIxLoaded && len(pkeys) != 0 {
 		indexName := table.Name + "_"
 		for _, pkey := range pkeys {
 			indexName += pkey.Name + "_"
@@ -336,17 +354,6 @@ func loadTableIndexes(ctx context.Context, args *Args, table *xo.Table) error {
 		}
 		index.Func = indexFuncName(index, table.Name, args.SchemaParams.UseIndexNames)
 		table.Indexes = append(table.Indexes, index)
-	} else if family == dialect.Oracle && len(table.PrimaryKeys) != 0 {
-	loop:
-		for i, index := range table.Indexes {
-			for _, field := range index.Fields {
-				if !field.IsPrimary {
-					continue loop
-				}
-			}
-			table.Indexes[i].IsPrimary = true
-			break
-		}
 	}
 	return nil
 }

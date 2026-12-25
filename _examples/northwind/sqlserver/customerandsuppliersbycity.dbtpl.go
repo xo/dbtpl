@@ -8,7 +8,7 @@ import (
 	"iter"
 )
 
-// CREATE VIEW [Customer and Suppliers by City] AS   SELECT City, CompanyName, ContactName, 'Customers' AS Relationship   FROM Customers   UNION SELECT City, CompanyName, ContactName, 'Suppliers'   FROM Suppliers   --ORDER BY City, CompanyName ;
+// CREATE VIEW [Customer and Suppliers by City] AS   SELECT City, CompanyName, ContactName, 'Customers' AS Relationship   FROM Customers   UNION SELECT City, CompanyName, ContactName, 'Suppliers'   FROM Suppliers   /* ORDER BY City, CompanyName */ ;
 type CustomerAndSuppliersByCity struct {
 	City         sql.NullString `json:"City"`         // City
 	CompanyName  string         `json:"CompanyName"`  // CompanyName

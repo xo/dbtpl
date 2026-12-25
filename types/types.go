@@ -81,6 +81,7 @@ type Proc struct {
 	Void       bool    `json:"void,omitempty"`
 	Table      bool    `json:"table,omitempty"` // returns the rows of a table
 	Definition string  `json:"definition,omitempty"`
+	Language   string  `json:"-"` // the language of the definition
 }
 
 // MarshalYAML satisfies the yaml.Marshaler interface.

@@ -8,7 +8,7 @@ import (
 	"iter"
 )
 
-// CREATE VIEW [Products Above Average Price] AS   SELECT Products.ProductName, Products.UnitPrice   FROM Products   WHERE Products.UnitPrice>(SELECT AVG(UnitPrice) From Products)   --ORDER BY Products.UnitPrice DESC ;
+// CREATE VIEW [Products Above Average Price] AS   SELECT Products.ProductName, Products.UnitPrice   FROM Products   WHERE Products.UnitPrice>(SELECT AVG(UnitPrice) From Products)   /* ORDER BY Products.UnitPrice DESC */ ;
 type ProductsAboveAveragePrice struct {
 	ProductName string         `json:"ProductName"` // ProductName
 	UnitPrice   sql.NullString `json:"UnitPrice"`   // UnitPrice

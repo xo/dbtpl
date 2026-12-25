@@ -414,6 +414,8 @@ type Proc struct {
 	// IsTable says that the routine returns a table, and the row is one of
 	// its columns.
 	IsTable bool `json:"is_table"`
+	// Language is the language of the body, in lower case, such as plpgsql.
+	Language string `json:"language"`
 }
 
 // ProcParam is one parameter of a procedure.
@@ -473,6 +475,7 @@ func Procs(ctx context.Context) ([]*Proc, error) {
 			ProcName: name(ctx, f.Name),
 			ProcType: kind,
 			ProcDef:  def,
+			Language: strings.ToLower(f.Language),
 		}
 		var outs int
 		for _, rp := range params {

@@ -31,22 +31,6 @@ limits of the driver decide what the Go template can write (dbimp D242):
 - A container with its partition key on `/id` has a key of one column. UPDATE
   and DELETE by `id` alone need dbimp v0.29.0 or later.
 
-## createdb template
-
-The northwind script has these faults on an empty database. The scripts of the
-other six databases run whole.
-
-- Oracle refuses the table `order_details`, because the script gives it two
-  primary keys. The index `order_details_order_id_idx`, on the first column of
-  the key, is written as a key too. Every view and routine that reads the table
-  then fails.
-- PostgreSQL refuses seven functions. For six, the script writes
-  `LANGUAGE plpgsql` and the body is plain SQL. The other returns a set, and the
-  script leaves out `SETOF`.
-- SQL Server refuses five statements, and views are missing. The definition of a view is
-  written on one line, so a comment that starts with `--` hides the rest of the
-  line and the `;` at its end.
-
 ## Go template
 
 - A list read that `slices.Collect` can read (D030). `slices.Collect` takes

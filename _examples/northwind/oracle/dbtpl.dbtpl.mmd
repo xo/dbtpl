@@ -130,7 +130,7 @@ erDiagram
   northwind_employees ||--o{ northwind_employee_territories : "employee_id"
   northwind_territories ||--o{ northwind_employee_territories : "territory_id"
   northwind_employees |o..o{ northwind_employees : "reports_to"
-  northwind_orders ||--o| northwind_order_details : "order_id"
+  northwind_orders ||--o{ northwind_order_details : "order_id"
   northwind_products ||--o{ northwind_order_details : "product_id"
   northwind_customers |o..o{ northwind_orders : "customer_id"
   northwind_employees |o..o{ northwind_orders : "employee_id"
